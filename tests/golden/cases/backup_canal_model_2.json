@@ -1,0 +1,35 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: No Blender set up: put the path of blender.exe in Mod settings (Blender, optional), or use one of the game's models (Kiel, Suez or Panama).",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "gates": 2,
+   "key": "welland",
+   "model": "blender",
+   "op": "canal_model",
+   "points": [
+    [
+     2286,
+     1062
+    ],
+    [
+     2286.5,
+     1057.52
+    ],
+    [
+     2286,
+     1053
+    ]
+   ],
+   "width": 1
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

@@ -1,0 +1,341 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Find Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin). Hover its land: 2 province(s) were moved into it (x28CEC2, x514C51). The border of the state should follow the new shape."
+  ]
+ },
+ "describe": [
+  "Move 2 provinces to Brandenburg (STATE_BRANDENBURG)"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/history/buildings/00_west_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -23059,3 +23059,3 @@",
+    " \t\t\t\t\t\tcountry=\"c:POL\"",
+    "-\t\t\t\t\t\tlevels=4",
+    "+\t\t\t\t\t\tlevels=6",
+    " \t\t\t\t\t}",
+    "@@ -23073,2 +23073,8 @@",
+    " \t\t\t\t\t\tregion=\"STATE_BRANDENBURG\"",
+    "+\t\t\t\t\t}",
+    "+\t\t\t\t\tbuilding={",
+    "+\t\t\t\t\t\ttype=\"building_financial_district\"",
+    "+\t\t\t\t\t\tcountry=\"c:POL\"",
+    "+\t\t\t\t\t\tlevels=1",
+    "+\t\t\t\t\t\tregion=\"STATE_POSEN\"",
+    " \t\t\t\t\t}",
+    "@@ -23127,2 +23133,8 @@",
+    " \t\t\t\t\t}",
+    "+\t\t\t\t\tbuilding={",
+    "+\t\t\t\t\t\ttype=\"building_financial_district\"",
+    "+\t\t\t\t\t\tcountry=\"c:POL\"",
+    "+\t\t\t\t\t\tlevels=1",
+    "+\t\t\t\t\t\tregion=\"STATE_POSEN\"",
+    "+\t\t\t\t\t}",
+    " \t\t\t\t}",
+    "@@ -23141,2 +23153,15 @@",
+    " \t\t\t\treserves=1",
+    "+\t\t\t}",
+    "+\t\t\tcreate_building={",
+    "+\t\t\t\tbuilding=\"building_rye_farm\"",
+    "+\t\t\t\tadd_ownership={",
+    "+\t\t\t\t\tbuilding={",
+    "+\t\t\t\t\t\ttype=\"building_manor_house\"",
+    "+\t\t\t\t\t\tcountry=\"c:POL\"",
+    "+\t\t\t\t\t\tlevels=1",
+    "+\t\t\t\t\t\tregion=\"STATE_POSEN\"",
+    "+\t\t\t\t\t}",
+    "+\t\t\t\t}",
+    "+\t\t\t\treserves=1",
+    "+\t\t\t\tactivate_production_methods={ \"pm_simple_farming_building_rye_farm\" \"pm_apple_orchards\" \"pm_manual_transportation_agro\" \"pm_early_mechanized_harvesting\" }",
+    " \t\t\t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 28411,
+   "sha1": "55ddc80758a109ce5b71239265738be1d2c5d4c6"
+  },
+  "<MOD>/common/history/buildings/02_east_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1650,3 +1650,3 @@",
+    " \t\t\t\t\t\tcountry=\"c:POL\"",
+    "-\t\t\t\t\t\tlevels=14",
+    "+\t\t\t\t\t\tlevels=12",
+    " \t\t\t\t\t}",
+    "@@ -1662,3 +1662,3 @@",
+    " \t\t\t\t\t\tcountry=\"c:POL\"",
+    "-\t\t\t\t\t\tlevels=7",
+    "+\t\t\t\t\t\tlevels=6",
+    " \t\t\t\t\t\tregion=\"STATE_POSEN\"",
+    "@@ -1769,34 +1769,2 @@",
+    " \t\t\t\t\t\tcountry=\"c:POL\"",
+    "-\t\t\t\t\t\tlevels=4",
+    "-\t\t\t\t\t\tregion=\"STATE_POSEN\"",
+    "-\t\t\t\t\t}",
+    "-\t\t\t\t\tbuilding={",
+    "-\t\t\t\t\t\ttype=\"building_financial_district\"",
+    "-\t\t\t\t\t\tcountry=\"c:POL\"",
+    "-\t\t\t\t\t\tlevels=1",
+    "-\t\t\t\t\t\tregion=\"STATE_BRANDENBURG\"",
+    "-\t\t\t\t\t}",
+    "-\t\t\t\t}",
+    "-\t\t\t\treserves=1",
+    "-\t\t\t}",
+    "-\t\t\t# start_history POL labour density: levels / 2.25 (4 -> 2)",
+    "-\t\t\tcreate_building={",
+    "-\t\t\t\tbuilding=\"building_tool_manufactories\"",
+    "-\t\t\t\tadd_ownership={",
+    "-\t\t\t\t\tbuilding={",
+    "-\t\t\t\t\t\ttype=\"building_financial_district\"",
+    "-\t\t\t\t\t\tcountry=\"c:POL\"",
+    "-\t\t\t\t\t\tlevels=2",
+    "-\t\t\t\t\t\tregion=\"STATE_POSEN\"",
+    "-\t\t\t\t\t}",
+    "-\t\t\t\t}",
+    "-\t\t\t\treserves=1",
+    "-\t\t\t}",
+    "-\t\t\t# start_history POL DEV restore: idle war-damaged capacity, returns as devastation clears",
+    "-\t\t\tcreate_building={",
+    "-\t\t\t\tbuilding=\"building_textile_manufactories\"",
+    "-\t\t\t\tadd_ownership={",
+    "-\t\t\t\t\tbuilding={",
+    "-\t\t\t\t\t\ttype=\"building_financial_district\"",
+    "-\t\t\t\t\t\tcountry=\"c:POL\"",
+    " \t\t\t\t\t\tlevels=3",
+    "@@ -1804,2 +1772,34 @@",
+    " \t\t\t\t\t}",
+    "+\t\t\t\t\tbuilding={",
+    "+\t\t\t\t\t\ttype=\"building_financial_district\"",
+    "+\t\t\t\t\t\tcountry=\"c:POL\"",
+    "+\t\t\t\t\t\tlevels=1",
+    "+\t\t\t\t\t\tregion=\"STATE_BRANDENBURG\"",
+    "+\t\t\t\t\t}",
+    "+\t\t\t\t}",
+    "+\t\t\t\treserves=1",
+    "+\t\t\t}",
+    "+\t\t\t# start_history POL labour density: levels / 2.25 (4 -> 2)",
+    "+\t\t\tcreate_building={",
+    "+\t\t\t\tbuilding=\"building_tool_manufactories\"",
+    "+\t\t\t\tadd_ownership={",
+    "+\t\t\t\t\tbuilding={",
+    "+\t\t\t\t\t\ttype=\"building_financial_district\"",
+    "+\t\t\t\t\t\tcountry=\"c:POL\"",
+    "+\t\t\t\t\t\tlevels=2",
+    "+\t\t\t\t\t\tregion=\"STATE_POSEN\"",
+    "+\t\t\t\t\t}",
+    "+\t\t\t\t}",
+    "+\t\t\t\treserves=1",
+    "+\t\t\t}",
+    "+\t\t\t# start_history POL DEV restore: idle war-damaged capacity, returns as devastation clears",
+    "+\t\t\tcreate_building={",
+    "+\t\t\t\tbuilding=\"building_textile_manufactories\"",
+    "+\t\t\t\tadd_ownership={",
+    "+\t\t\t\t\tbuilding={",
+    "+\t\t\t\t\t\ttype=\"building_financial_district\"",
+    "+\t\t\t\t\t\tcountry=\"c:POL\"",
+    "+\t\t\t\t\t\tlevels=3",
+    "+\t\t\t\t\t\tregion=\"STATE_POSEN\"",
+    "+\t\t\t\t\t}",
+    " \t\t\t\t}",
+    "@@ -1850,3 +1850,3 @@",
+    " \t\t\t\t\t\tcountry=\"c:POL\"",
+    "-\t\t\t\t\t\tlevels=5",
+    "+\t\t\t\t\t\tlevels=4",
+    " \t\t\t\t\t\tregion=\"STATE_POSEN\""
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 4685,
+   "sha1": "6b2357a888f121558bf399295bdbbb4ee0830101"
+  },
+  "<MOD>/common/history/pops/00_west_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1023,3 +1023,3 @@",
+    " \t\t\t\tculture = north_german",
+    "-\t\t\t\tsize = 364250",
+    "+\t\t\t\tsize = 599833",
+    " \t\t\t}",
+    "@@ -1027,12 +1027,12 @@",
+    " \t\t\t\tculture = polish",
+    "-\t\t\t\tsize = 334000",
+    "-\t\t\t}",
+    "-\t\t\tcreate_pop = {",
+    "-\t\t\t\tculture = north_german",
+    "-\t\t\t\treligion = catholic",
+    "-\t\t\t\tsize = 38056",
+    "-\t\t\t}",
+    "-\t\t\tcreate_pop = {",
+    "-\t\t\t\tculture = ashkenazi",
+    "-\t\t\t\tsize = 14380",
+    "+\t\t\t\tsize = 535971",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = north_german",
+    "+\t\t\t\treligion = catholic",
+    "+\t\t\t\tsize = 54232",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = ashkenazi",
+    "+\t\t\t\tsize = 18227",
+    " \t\t\t}",
+    "@@ -1041,3 +1041,3 @@",
+    " \t\t\t\treligion = catholic",
+    "-\t\t\t\tsize = 5732",
+    "+\t\t\t\tsize = 6278",
+    " \t\t\t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 1437,
+   "sha1": "3b2ca4254c736461d8135795ca33223908981e8e"
+  },
+  "<MOD>/common/history/pops/02_east_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -222,7 +222,7 @@",
+    " \t\t\t\tculture = north_german",
+    "-\t\t\t\tsize = 1649082",
+    "-\t\t\t}",
+    "-\t\t\tcreate_pop = {",
+    "-\t\t\t\tculture = polish",
+    "-\t\t\t\tsize = 1413798",
+    "+\t\t\t\tsize = 1413499",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = polish",
+    "+\t\t\t\tsize = 1211827",
+    " \t\t\t}",
+    "@@ -231,7 +231,7 @@",
+    " \t\t\t\treligion = catholic",
+    "-\t\t\t\tsize = 113233",
+    "-\t\t\t}",
+    "-\t\t\tcreate_pop = {",
+    "-\t\t\t\tculture = ashkenazi",
+    "-\t\t\t\tsize = 26932",
+    "+\t\t\t\tsize = 97057",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = ashkenazi",
+    "+\t\t\t\tsize = 23085",
+    " \t\t\t}",
+    "@@ -240,3 +240,3 @@",
+    " \t\t\t\treligion = catholic",
+    "-\t\t\t\tsize = 3822",
+    "+\t\t\t\tsize = 3276",
+    " \t\t\t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 760,
+   "sha1": "e001894656fe29d725a41976277b243ec16a5ffd"
+  },
+  "<MOD>/common/history/states/00_states.txt": {
+   "created": false,
+   "diff": [
+    "@@ -2014,2 +2014,4 @@",
+    " \t\t\towned_provinces = {",
+    "+\t\t\t\tx28CEC2",
+    "+\t\t\t\tx514C51",
+    " \t\t\t\tx60BF20",
+    "@@ -3532,6 +3534,4 @@",
+    " \t\t\t\tx2141A0",
+    "-\t\t\t\tx28CEC2",
+    " \t\t\t\tx2E6001",
+    " \t\t\t\tx41E0A0",
+    "-\t\t\t\tx514C51",
+    " \t\t\t\tx635336"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 47528,
+   "sha1": "0e3322d16119dee3d82b7453c8985961b4d4f752"
+  },
+  "<MOD>/map_data/state_regions/00_west_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1956,3 +1956,3 @@",
+    "     subsistence_building = \"building_subsistence_farm\"",
+    "-    provinces = { \"x069CFB\" \"x43E776\" \"x60BF20\" \"x61C0A0\" \"x82F715\" \"x83B1A8\" \"x9B9076\" \"x9E7304\" \"xA040A0\" \"xA41EDD\" \"xA65DA6\" \"xB90BFF\" \"xF77289\" \"xF8D457\" }",
+    "+    provinces = { \"x069CFB\" \"x28CEC2\" \"x43E776\" \"x514C51\" \"x60BF20\" \"x61C0A0\" \"x82F715\" \"x83B1A8\" \"x9B9076\" \"x9E7304\" \"xA040A0\" \"xA41EDD\" \"xA65DA6\" \"xB90BFF\" \"xF77289\" \"xF8D457\" }",
+    "     traits = { \"state_trait_lusatian_lignite\" \"state_trait_berlin_lakes\" }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 2423,
+   "sha1": "ddfd060ab404ab1d98adf376169ac72be155d9ef"
+  },
+  "<MOD>/map_data/state_regions/02_east_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -184,3 +184,3 @@",
+    "     subsistence_building = \"building_subsistence_farm\"",
+    "-    provinces = { \"x085962\" \"x1FA1E1\" \"x2141A0\" \"x28CEC2\" \"x2E6001\" \"x41E0A0\" \"x514C51\" \"x635336\" \"x999CEE\" \"xC02121\" \"xC32D8B\" \"xE513C0\" \"xF962B2\" \"xFCC7B7\" }",
+    "+    provinces = { \"x085962\" \"x1FA1E1\" \"x2141A0\" \"x2E6001\" \"x41E0A0\" \"x635336\" \"x999CEE\" \"xC02121\" \"xC32D8B\" \"xE513C0\" \"xF962B2\" \"xFCC7B7\" }",
+    "     traits = { \"state_trait_good_soils\" }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 707,
+   "sha1": "94d64354d6657cc2d2a702a508500545f28f0898"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "2 province(s) of POL moved from STATE_POSEN to STATE_BRANDENBURG.",
+    "14% of POL's pops in STATE_POSEN (458,123 people) moved to STATE_BRANDENBURG.",
+    "14% of POL's building levels in STATE_POSEN went to STATE_BRANDENBURG: 5 level(s) of 4 building(s), 3 added to POL's buildings already there."
+   ],
+   "what": "Move 2 provinces to Brandenburg (STATE_BRANDENBURG)"
+  }
+ ],
+ "ops": [
+  {
+   "op": "move",
+   "pops": "share",
+   "provinces": [
+    "x28CEC2",
+    "x514C51"
+   ],
+   "to": "STATE_BRANDENBURG"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/history/buildings/00_west_europe.txt",
+   "common/history/buildings/02_east_europe.txt",
+   "common/history/pops/00_west_europe.txt",
+   "common/history/pops/02_east_europe.txt",
+   "common/history/states/00_states.txt",
+   "map_data/state_regions/00_west_europe.txt",
+   "map_data/state_regions/02_east_europe.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

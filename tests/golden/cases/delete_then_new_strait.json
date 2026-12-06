@@ -1,0 +1,65 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [],
+  "steps": [
+   "The strait or canal strait_mackinac should be gone from the map.",
+   "Find the new strait Straits of Mackinac: an arrow or crossing should join x1DCBCB and x1CFDFD."
+  ]
+ },
+ "describe": [
+  "Remove the strait or canal strait_mackinac",
+  "New natural strait Straits of Mackinac: x1DCBCB to x1CFDFD"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Removed strait_mackinac: its definition and 1 adjacencies.csv row(s)."
+   ],
+   "what": "Remove the strait or canal strait_mackinac"
+  },
+  {
+   "notes": [
+    "New natural strait Straits of Mackinac (strait_mackinac): x1DCBCB (Lake Michigan) to x1CFDFD (Lake Huron); adjacencies.csv row type canal_mackinac; definition in common/strait_definitions/cwp_map_editor_straits.txt; land ends xE76A88, x781E75."
+   ],
+   "what": "New natural strait Straits of Mackinac: x1DCBCB to x1CFDFD"
+  }
+ ],
+ "ops": [
+  {
+   "key": "strait_mackinac",
+   "op": "delete_strait"
+  },
+  {
+   "from": "x1DCBCB",
+   "full_control": false,
+   "key": "mackinac",
+   "kind": "natural",
+   "land": [
+    "xE76A88",
+    "x781E75"
+   ],
+   "name": "Straits of Mackinac",
+   "op": "strait",
+   "start": [
+    2164,
+    979
+   ],
+   "stop": [
+    2165,
+    979
+   ],
+   "to": "x1CFDFD"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

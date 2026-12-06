@@ -1,0 +1,46 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_ILLINOIS"
+  ],
+  "steps": [
+   "Find Illinois (owned by United States of America (USA); its town is Chicago). Hover each picture: the names should be town Chicago, port Chicago, farm Springfield, mine Peoria, logging camp Rockford.",
+   "Find the town picture of Illinois (Chicago). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Chicago.",
+   "Find the farm picture of Illinois (Springfield). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Springfield.",
+   "Find the mine picture of Illinois (Peoria). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Peoria.",
+   "Find the logging camp picture of Illinois (Rockford). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Rockford.",
+   "Find the port picture of Illinois (Chicago). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Chicago."
+  ]
+ },
+ "describe": [
+  "Hub names of Illinois: set the default names"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Illinois, the default: no change."
+   ],
+   "what": "Hub names of Illinois: set the default names"
+  }
+ ],
+ "ops": [
+  {
+   "names": {
+    "port": "Chicago"
+   },
+   "op": "hub_names",
+   "state": "STATE_ILLINOIS"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

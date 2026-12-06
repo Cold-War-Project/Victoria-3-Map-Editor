@@ -1,0 +1,46 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_MINNESOTA"
+  ],
+  "steps": [
+   "Find Minnesota (owned by United States of America (USA); its town is Minneapolis). Hover each picture: the names should be town Minneapolis, port Duluth, farm Saint Cloud, mine Duluth, logging camp Aitkin.",
+   "Find the town picture of Minnesota (Minneapolis). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Minneapolis.",
+   "Find the farm picture of Minnesota (Saint Cloud). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Saint Cloud.",
+   "Find the mine picture of Minnesota (Duluth). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Duluth.",
+   "Find the logging camp picture of Minnesota (Aitkin). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Aitkin.",
+   "Find the port picture of Minnesota (Duluth). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Duluth."
+  ]
+ },
+ "describe": [
+  "Hub names of Minnesota: set the default names"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Minnesota, the default: no change."
+   ],
+   "what": "Hub names of Minnesota: set the default names"
+  }
+ ],
+ "ops": [
+  {
+   "names": {
+    "port": "Duluth"
+   },
+   "op": "hub_names",
+   "state": "STATE_MINNESOTA"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [],
+  "steps": [
+   "Open the buildings of the state with the canal: building_st_marys_strait should be there already, owned by United States of America (USA)."
+  ]
+ },
+ "describe": [
+  "Canal building building_st_marys_strait for canal_st_marys (built for USA at the start)"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "building_st_marys_strait: opens canal_st_marys; model cwp_st_marys_canal_entity at cwp_st_marys_canal_locator; can't be built in game; already built at the start in 05_north_america.txt."
+   ],
+   "what": "Canal building building_st_marys_strait for canal_st_marys (built for USA at the start)"
+  }
+ ],
+ "ops": [
+  {
+   "buildable": false,
+   "building": "building_st_marys_strait",
+   "built": {
+    "country": "USA"
+   },
+   "canal": "st_marys",
+   "name": "St. Mary's Canal",
+   "op": "canal_building",
+   "state": "STATE_MICHIGAN",
+   "strait": "canal_st_marys"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

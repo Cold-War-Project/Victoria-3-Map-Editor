@@ -1,0 +1,47 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_YEMEN"
+  ],
+  "steps": [
+   "Find Yemen (split between Aden (ADE), Yemen (YEM); its town is Aden). Hover each picture: the names should be town Aden, port Aden, farm al-Mukalla, mine Sana'a, logging camp Taizz.",
+   "Find the town picture of Yemen (Aden). It stands on Aden (ADE)'s land. Hover it: the tooltip should say Aden.",
+   "Find the farm picture of Yemen (al-Mukalla). It stands on Aden (ADE)'s land. Hover it: the tooltip should say al-Mukalla.",
+   "Find the mine picture of Yemen (Sana'a). It stands on Yemen (YEM)'s land. Hover it: the tooltip should say Sana'a.",
+   "Find the logging camp picture of Yemen (Taizz). It stands on Yemen (YEM)'s land. Hover it: the tooltip should say Taizz.",
+   "Find the port picture of Yemen (Aden). It stands on Aden (ADE)'s land. Hover it: the tooltip should say Aden."
+  ]
+ },
+ "describe": [
+  "Hub names of Yemen: set the default names"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Yemen, the default: no change."
+   ],
+   "what": "Hub names of Yemen: set the default names"
+  }
+ ],
+ "ops": [
+  {
+   "culture": null,
+   "names": {
+    "port": "Aden"
+   },
+   "op": "hub_names",
+   "state": "STATE_YEMEN"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

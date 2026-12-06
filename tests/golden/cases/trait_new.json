@@ -1,0 +1,103 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [],
+  "steps": [
+   "Hover the trait Test Hills on a state that has it: its name, icon and effects should be the new ones."
+  ]
+ },
+ "describe": [
+  "Make the new trait state_trait_test_hills (Test Hills)"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/state_traits/cwp_map_editor_state_traits.txt": {
+   "created": false,
+   "diff": [
+    "@@ -18 +18,9 @@",
+    " ",
+    "+state_trait_test_hills = {",
+    "+\ticon = \"gfx/interface/icons/state_trait_icons/river.dds\"",
+    "+",
+    "+\tmodifier = {",
+    "+\t\tstate_infrastructure_add = 5",
+    "+\t}",
+    "+}",
+    "+"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 26,
+   "sha1": "483a67445ab3eb3733363237cac3df0b95a88889"
+  },
+  "<MOD>/localization/english/replace/map/map_editor_state_traits_l_english.yml": {
+   "created": false,
+   "diff": [
+    "@@ -4,2 +4,3 @@",
+    "  state_trait_berlin_lakes: \"Berlin Lakes\"",
+    "+ state_trait_test_hills: \"Test Hills\"",
+    " "
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 6,
+   "sha1": "458d40fba2f4d13c089faf45061ce0cce968ac2b"
+  },
+  "<MOD>/map_data/state_regions/00_west_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1957,3 +1957,3 @@",
+    "     provinces = { \"x069CFB\" \"x43E776\" \"x60BF20\" \"x61C0A0\" \"x82F715\" \"x83B1A8\" \"x9B9076\" \"x9E7304\" \"xA040A0\" \"xA41EDD\" \"xA65DA6\" \"xB90BFF\" \"xF77289\" \"xF8D457\" }",
+    "-    traits = { \"state_trait_lusatian_lignite\" \"state_trait_berlin_lakes\" }",
+    "+    traits = { \"state_trait_lusatian_lignite\" \"state_trait_berlin_lakes\" \"state_trait_test_hills\" }",
+    "     city = \"xF8D457\""
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 2423,
+   "sha1": "5e10091a98beba1507590e482a705b2b221065e2"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "New trait state_trait_test_hills in common/state_traits/cwp_map_editor_state_traits.txt.",
+    "Added to Brandenburg."
+   ],
+   "what": "Make the new trait state_trait_test_hills (Test Hills)"
+  }
+ ],
+ "ops": [
+  {
+   "icon": "gfx/interface/icons/state_trait_icons/river.dds",
+   "key": "state_trait_test_hills",
+   "modifiers": {
+    "state_infrastructure_add": "5"
+   },
+   "name": "Test Hills",
+   "new": true,
+   "op": "trait",
+   "states": [
+    "STATE_BRANDENBURG"
+   ]
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/state_traits/cwp_map_editor_state_traits.txt",
+   "localization/english/replace/map/map_editor_state_traits_l_english.yml",
+   "map_data/state_regions/00_west_europe.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

@@ -1,0 +1,192 @@
+{
+ "01 loaded": {
+  "canvas": "b4284aa64674f983b1981fbdb4df8c6b0f05e6e7",
+  "legend_sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "panel_sha1": "04b391de03cdd49abdf892c8bf0d51120a7063b9"
+ },
+ "02 mode changes": {
+  "canvas": "3e76f6d2f9b34768a78c0ef8ad464b0dd6d9007f",
+  "legend_sha1": "919e9540a9e6c0df6a7328f5bdb8962abe4452bf",
+  "panel_sha1": "746d2225f272077b4ad4e090dfef087cb768cb5c"
+ },
+ "02 mode owners": {
+  "canvas": "b4284aa64674f983b1981fbdb4df8c6b0f05e6e7",
+  "legend_sha1": "919e9540a9e6c0df6a7328f5bdb8962abe4452bf",
+  "panel_sha1": "746d2225f272077b4ad4e090dfef087cb768cb5c"
+ },
+ "02 mode population": {
+  "canvas": "79106e90563b5709f1d7f8825f27be095a0ad883",
+  "legend_sha1": "92470c53382a7f778fb6383f70dc63373d2e5e5a",
+  "panel_sha1": "04b391de03cdd49abdf892c8bf0d51120a7063b9"
+ },
+ "02 mode provinces": {
+  "canvas": "7c75a552f19c53d2df712900dbdee0a6945a5dfd",
+  "legend_sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "panel_sha1": "04b391de03cdd49abdf892c8bf0d51120a7063b9"
+ },
+ "02 mode states": {
+  "canvas": "1cd5a332e0946fdd9337c98a6d7785a278dcec9f",
+  "legend_sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  "panel_sha1": "04b391de03cdd49abdf892c8bf0d51120a7063b9"
+ },
+ "02 mode terrain": {
+  "canvas": "a67e65435f1818cf1e290bdac50dcbab60906b69",
+  "legend_sha1": "ee512800ebea6f6e840bb2429e5015bcecc33001",
+  "panel_sha1": "04b391de03cdd49abdf892c8bf0d51120a7063b9"
+ },
+ "03 lens arable": {
+  "canvas": "8afb052cc187faba06d0112e6752c1c67d60cd68",
+  "legend_sha1": "69fcbd549060e8acdd94441cd06098e6a630c63e",
+  "panel_sha1": "c5a6a228ed72041de497fd0f530f53cbf0adb02f"
+ },
+ "03 lens countryres": {
+  "canvas": "21fb49343b42306bbc0bba96a53771c3db33c339",
+  "legend_sha1": "12183bb54bd8449bc37cc24c08b2a967763bfcfd",
+  "panel_sha1": "e2349ce6764d994f5fae16bf16d85d82ae950f70"
+ },
+ "03 lens crowding": {
+  "canvas": "43f5330ea46b8e5e9ea1a864ca40ed4b90d7739e",
+  "legend_sha1": "96caebf83391d336ef41920263e544fdd4a02ee5",
+  "panel_sha1": "6b6b137774c136d69eabb328d27aebe1b30a1927"
+ },
+ "03 lens diversity": {
+  "canvas": "0f0a14a3c1c1fa82a548230ae5bd7604bec79b69",
+  "legend_sha1": "dd24ff453ef0d4ae0caabd00ca9723b386ebb9fd",
+  "panel_sha1": "5ec5a7d4beba6b8e46784cf614d8f740dc0bf35e"
+ },
+ "03 lens homeland": {
+  "canvas": "5871b22ea7419c676bd7788963fb1ff535c7da60",
+  "legend_sha1": "13bd09b3ea7c6cd9ee21a99f06df388030c999c3",
+  "panel_sha1": "d94c95284b9bae38aa0746f37d7073e648c224e8"
+ },
+ "03 lens nohomeland": {
+  "canvas": "824fe095da225bbfd6fa6a34d4190b07ed88940f",
+  "legend_sha1": "450b5b067c722a7751488376728637043fd67c95",
+  "panel_sha1": "0e11f4be2123b0c18cb01b87febec6ffe67313d7"
+ },
+ "03 lens noport": {
+  "canvas": "d4976cb09409ce76ad212c184329425c4cecc4e3",
+  "legend_sha1": "36292cfdf1ab497402242e861bb7eb3e6333d4d6",
+  "panel_sha1": "dca92be1d6c34aa7dcf3e79107794384b68ee512"
+ },
+ "03 lens problems": {
+  "canvas": "db070f07cbf542bcd15992c22c5143f9878c3920",
+  "legend_sha1": "f31e333c1231c22ae974e590a06fefcdd22839c7",
+  "panel_sha1": "fe56d139e4d838b1e209c2c396e1dcd1a9b33f43"
+ },
+ "03 lens provsize": {
+  "canvas": "66b3f0e455279698ef658c122bd423dbe6e1f1b0",
+  "legend_sha1": "417ef15256a086b7f2efcb5e534ccf14fab54dd6",
+  "panel_sha1": "4d307a626e9656cf9d1d12357a3c44b2ebaa90a9"
+ },
+ "03 lens resource": {
+  "canvas": "9c713e0da143f1e36beac09376fd87906094870d",
+  "legend_sha1": "93b299ff83444e495d484f67edf752a5dd2e2c0e",
+  "panel_sha1": "e235e36954319efd8aa2b098b3682a0847d07557"
+ },
+ "03 lens richness": {
+  "canvas": "3a9208736935696e8c43430756bc94071a3c8b78",
+  "legend_sha1": "dccd7c80587ee1e8c4fb9bcbdf8387204dd54a4f",
+  "panel_sha1": "4fd185c4d53f2427455461df5e6ba2138aa29161"
+ },
+ "03 lens seazones": {
+  "canvas": "f03c6f6b5c7a96d7c7a349554dbfec04bfcfc122",
+  "legend_sha1": "2e3263d0fd93a7d925235bc195d1025f29a0c6fe",
+  "panel_sha1": "98ae9c492c533ebd6b2ae34ee01f9e885e52d34f"
+ },
+ "03 lens size": {
+  "canvas": "4a301f7f799e83225bfe83ffd5fd875104584d67",
+  "legend_sha1": "3cb30dcc46156781cf73a2682c8c6780ea0f5fe5",
+  "panel_sha1": "cc4c96c8853ae6e89d137e8ca77b2f35ae5367fa"
+ },
+ "03 lens split": {
+  "canvas": "bf61194d846372c538dcefd2e612efb1d12edcd6",
+  "legend_sha1": "2861e3d59a8d953a3df24b320ad098ed656ad85a",
+  "panel_sha1": "ec7e098fcfecab60b2eb0641f42fe8825b3d30f2"
+ },
+ "03 lens terrain": {
+  "canvas": "d3f2d97ede87db2171506e56e360a170c354b589",
+  "legend_sha1": "bc275ed009bf1fad33047c8f36027745cb482d86",
+  "panel_sha1": "2d3768cf72948ec61d8f77de93bdb899146a8cf8"
+ },
+ "03 lens untapped": {
+  "canvas": "e385f61b23d71f4d2e4e1f7a636b89dfafd2f620",
+  "legend_sha1": "844597dec32bf6bb6664c05b505c345c5ba59845",
+  "panel_sha1": "21145d4e56c7714d0ad4fd85f7b0acd19f4cbb03"
+ },
+ "04 straits on": {
+  "canvas": "b4284aa64674f983b1981fbdb4df8c6b0f05e6e7",
+  "legend_sha1": null,
+  "panel_sha1": "fe56d139e4d838b1e209c2c396e1dcd1a9b33f43"
+ },
+ "05 search results": {
+  "canvas": "",
+  "legend_sha1": null,
+  "panel_sha1": "c9e0fb87ea0391d0c2e7cb5db83a15c1126caa65"
+ },
+ "06 search picked": {
+  "canvas": "c6e9efbf63dedac1418d01c247a5bf0ebb129474",
+  "legend_sha1": null,
+  "panel_sha1": "16fd4ce49e23a68d199d07ed2f82725a562b830f"
+ },
+ "07 state clicked": {
+  "canvas": "c6e9efbf63dedac1418d01c247a5bf0ebb129474",
+  "legend_sha1": null,
+  "panel_sha1": "123684aa4438ec28e830a12f0986dbd2dfa146d6"
+ },
+ "08 routes": {
+  "canvas": "c6e9efbf63dedac1418d01c247a5bf0ebb129474",
+  "legend_sha1": null,
+  "panel_sha1": "79a852f396effa68076b1ca7fc315268ac822cf6"
+ },
+ "10 edit open": {
+  "canvas": "0e385ead6f1482491eb289a7b7e70d520bf398f2",
+  "legend_sha1": null,
+  "panel_sha1": "44eb83f8e1300975ce75ae144a65260a1a90b5e2"
+ },
+ "11 edit state selected": {
+  "canvas": "c6e9efbf63dedac1418d01c247a5bf0ebb129474",
+  "legend_sha1": null,
+  "panel_sha1": "10686158622d89a9023b33bfeb0523cb6329239f"
+ },
+ "12 edit one selected": {
+  "canvas": "25f9dc4da263d54fb2c90e7979aa74c59f335cac",
+  "legend_sha1": null,
+  "panel_sha1": "c0e2b78ddad68ef6661b7aa95709d7bb01d539cf"
+ },
+ "13 after move": {
+  "canvas": "25f9dc4da263d54fb2c90e7979aa74c59f335cac",
+  "legend_sha1": null,
+  "panel_sha1": "3e4ead23b8106dd5463d764acacbf1b428d7b703"
+ },
+ "14 after undo": {
+  "canvas": "25f9dc4da263d54fb2c90e7979aa74c59f335cac",
+  "legend_sha1": null,
+  "panel_sha1": "ba0f57f1be25a1d54db23564c914f0d86af025cf"
+ },
+ "15 after redo": {
+  "canvas": "25f9dc4da263d54fb2c90e7979aa74c59f335cac",
+  "legend_sha1": null,
+  "panel_sha1": "3e4ead23b8106dd5463d764acacbf1b428d7b703"
+ },
+ "16 review": {
+  "canvas": "25f9dc4da263d54fb2c90e7979aa74c59f335cac",
+  "legend_sha1": null,
+  "panel_sha1": "01de0a16e2ee1e3937c7c1dc18f7bec4aad7a4d6"
+ },
+ "17 after escape": {
+  "canvas": "25f9dc4da263d54fb2c90e7979aa74c59f335cac",
+  "legend_sha1": null,
+  "panel_sha1": "01de0a16e2ee1e3937c7c1dc18f7bec4aad7a4d6"
+ },
+ "17b edits tab": {
+  "canvas": "25f9dc4da263d54fb2c90e7979aa74c59f335cac",
+  "legend_sha1": null,
+  "panel_sha1": "fa1185e07383e8254ba86a0ae691ab3fdbe6bcdf"
+ },
+ "18 thrown away": {
+  "canvas": "25f9dc4da263d54fb2c90e7979aa74c59f335cac",
+  "legend_sha1": null,
+  "panel_sha1": "e33c39631195021b0a6f2f2e84e9beb1786d68c4"
+ }
+}

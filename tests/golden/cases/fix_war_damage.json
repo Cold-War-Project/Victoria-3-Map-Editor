@@ -1,0 +1,67 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_WALLONIA"
+  ],
+  "steps": [
+   "Click Wallonia (split between Belgium (BEL), Luxembourg (LUX); its town is Luxembourg) and hover each owner's part: every owner should show devastation (war damage), and no country that owns none of the state should be listed."
+  ]
+ },
+ "describe": [
+  "Fix Wallonia's war damage lines"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/history/states/00_states.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1688,2 +1688,3 @@",
+    " \t\tregion_state:BEL = { add_devastation = 11 } # start_history devastation: war damage 0.05, ground",
+    "+\t\tregion_state:LUX = { add_devastation = 11 } # war damage copied by the map editor from BEL",
+    " \t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 47529,
+   "sha1": "3dc5d889dd9442d13ec0e70af120ae4182f8ce5e"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "Wallonia: war damage for LUX (11) from BEL."
+   ],
+   "what": "Fix Wallonia's war damage lines"
+  }
+ ],
+ "ops": [
+  {
+   "fixes": [
+    {
+     "fix": "war_damage",
+     "state": "STATE_WALLONIA"
+    }
+   ],
+   "op": "fix"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/history/states/00_states.txt"
+  ],
+  "fixed": [
+   [
+    "note",
+    "STATE_WALLONIA",
+    "Luxembourg (LUX)'s part of Wallonia has no war damage, but BEL 11 do."
+   ]
+  ],
+  "new": []
+ }
+}

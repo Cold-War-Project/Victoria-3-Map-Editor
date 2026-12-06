@@ -1,0 +1,218 @@
+{
+ "box states no routes": {
+  "area": "box 4300 600 4700 900",
+  "box": [
+   4300,
+   600,
+   4700,
+   900
+  ],
+  "legend": [
+   "CWP Map Sandbox: box 4300 600 4700 900",
+   "states",
+   "map x 4300-4700, y 600-900 (from the top), 1.50 picture px per map px",
+   "gold lines: 6 straits and crossings (dashed: canals)"
+  ],
+  "names": [
+   "STATE_SOUTHERN_BALTIC_SEA",
+   "STATE_NORTHERN_BALTIC_SEA",
+   "STATE_LITHUANIA",
+   "STATE_BREST",
+   "STATE_GOTALAND",
+   "STATE_GREATER_POLAND",
+   "STATE_BALTIC_ENTRANCES",
+   "STATE_BOHEMIA",
+   "STATE_EAST_PRUSSIA",
+   "STATE_POMERANIA",
+   "STATE_MAZOVIA",
+   "STATE_EAST_GALICIA",
+   "STATE_LOWER_SILESIA",
+   "STATE_LESSER_POLAND",
+   "STATE_POSEN",
+   "STATE_COURLAND",
+   "STATE_VOLHYNIA",
+   "STATE_WEST_GALICIA",
+   "STATE_BRANDENBURG",
+   "STATE_RIGA",
+   "STATE_SAXONY",
+   "STATE_MORAVIA",
+   "STATE_SLOVAKIA",
+   "STATE_ANHALT",
+   "STATE_WEST_PRUSSIA",
+   "STATE_JUTLAND",
+   "STATE_SCANIA",
+   "STATE_FRANCONIA",
+   "STATE_SCHLESWIG_HOLSTEIN",
+   "STATE_MECKLENBURG",
+   "STATE_ELBE",
+   "STATE_ZEALAND",
+   "STATE_BAVARIA",
+   "STATE_VILNIUS",
+   "STATE_HESSE",
+   "STATE_HANNOVER",
+   "STATE_SVEALAND",
+   "STATE_TARTU",
+   "STATE_AUSTRIA"
+  ],
+  "pixels": "274c379343fdc291c2316879b1d2d8a013170d85",
+  "scale": 1.5,
+  "size": [
+   600,
+   450
+  ]
+ },
+ "brandenburg arable": {
+  "area": "Brandenburg",
+  "box": [
+   4331,
+   712,
+   4499,
+   856
+  ],
+  "legend": [
+   "CWP Map Sandbox: Brandenburg",
+   "arable (5%-95% range 25 to 261 arable land)",
+   "map x 4331-4499, y 712-856 (from the top), 4.00 picture px per map px",
+   "blue lines: 5 naval routes (thick: sea to sea, thin: port to sea)"
+  ],
+  "names": [
+   "STATE_POMERANIA",
+   "STATE_SOUTHERN_BALTIC_SEA",
+   "STATE_BRANDENBURG",
+   "STATE_LOWER_SILESIA",
+   "STATE_POSEN",
+   "STATE_SAXONY",
+   "STATE_ANHALT",
+   "STATE_MECKLENBURG",
+   "STATE_BOHEMIA",
+   "STATE_LOWER_LUSATIA",
+   "STATE_ELBE",
+   "STATE_SCHLESWIG_HOLSTEIN",
+   "STATE_FRANCONIA",
+   "STATE_WEST_PRUSSIA",
+   "STATE_ZEALAND",
+   "STATE_MORAVIA"
+  ],
+  "pixels": "35f56d294ab0000214f01809fd262dfdc6e2be99",
+  "scale": 4.0,
+  "size": [
+   672,
+   576
+  ]
+ },
+ "brandenburg owners": {
+  "area": "Brandenburg",
+  "box": [
+   4331,
+   712,
+   4499,
+   856
+  ],
+  "legend": [
+   "CWP Map Sandbox: Brandenburg",
+   "owners",
+   "map x 4331-4499, y 712-856 (from the top), 4.00 picture px per map px",
+   "blue lines: 5 naval routes (thick: sea to sea, thin: port to sea)",
+   "owners: East Germany (DDR), Poland (POL), Czechoslovakia (CZH), British Occupation Zone (BOZ), American Occupation Zone (AOZ), Denmark (DEN), United States of America (USA), United Kingdom (GBR), France (FRA)"
+  ],
+  "names": [
+   "STATE_POMERANIA",
+   "STATE_SOUTHERN_BALTIC_SEA",
+   "STATE_BRANDENBURG",
+   "STATE_LOWER_SILESIA",
+   "STATE_POSEN",
+   "STATE_SAXONY",
+   "STATE_ANHALT",
+   "STATE_MECKLENBURG",
+   "STATE_BOHEMIA",
+   "STATE_LOWER_LUSATIA",
+   "STATE_ELBE",
+   "STATE_SCHLESWIG_HOLSTEIN",
+   "STATE_FRANCONIA",
+   "STATE_WEST_PRUSSIA",
+   "STATE_ZEALAND",
+   "STATE_MORAVIA"
+  ],
+  "pixels": "b53ca90752545e015ea439eb52b9807665149da6",
+  "scale": 4.0,
+  "size": [
+   672,
+   576
+  ]
+ },
+ "brandenburg provinces": {
+  "area": "Brandenburg",
+  "box": [
+   4331,
+   712,
+   4499,
+   856
+  ],
+  "legend": [
+   "CWP Map Sandbox: Brandenburg",
+   "provinces",
+   "map x 4331-4499, y 712-856 (from the top), 4.00 picture px per map px",
+   "blue lines: 5 naval routes (thick: sea to sea, thin: port to sea)"
+  ],
+  "names": [
+   "STATE_POMERANIA",
+   "STATE_SOUTHERN_BALTIC_SEA",
+   "STATE_BRANDENBURG",
+   "STATE_LOWER_SILESIA",
+   "STATE_POSEN",
+   "STATE_SAXONY",
+   "STATE_ANHALT",
+   "STATE_MECKLENBURG",
+   "STATE_BOHEMIA",
+   "STATE_LOWER_LUSATIA",
+   "STATE_ELBE",
+   "STATE_SCHLESWIG_HOLSTEIN",
+   "STATE_FRANCONIA",
+   "STATE_WEST_PRUSSIA",
+   "STATE_ZEALAND",
+   "STATE_MORAVIA"
+  ],
+  "pixels": "1798bd6770a289f2d9f753135f5f4faacd963d88",
+  "scale": 4.0,
+  "size": [
+   672,
+   576
+  ]
+ },
+ "suez seazones": {
+  "area": "Sinai",
+  "box": [
+   4788,
+   1326,
+   4931,
+   1496
+  ],
+  "legend": [
+   "CWP Map Sandbox: Sinai",
+   "sea zones (land: pale colour of its naval exit; grey: no naval exit)",
+   "map x 4788-4931, y 1326-1496 (from the top), 4.00 picture px per map px",
+   "blue lines: 6 naval routes (thick: sea to sea, thin: port to sea)",
+   "gold lines: 1 straits and crossings (dashed: canals)"
+  ],
+  "names": [
+   "STATE_MIDDLE_EGYPT",
+   "STATE_EASTERN_MEDITERRANEAN_SEA",
+   "STATE_SINAI",
+   "STATE_RED_SEA",
+   "STATE_HEDJAZ",
+   "STATE_LOWER_EGYPT",
+   "STATE_TRANSJORDAN",
+   "STATE_UPPER_EGYPT",
+   "STATE_EGYPTIAN_DESERT",
+   "STATE_PALESTINE",
+   "STATE_SYRIA",
+   "STATE_HAIL"
+  ],
+  "pixels": "9633bce02a7aa5316a61903325ae673752d59670",
+  "scale": 4.0,
+  "size": [
+   572,
+   680
+  ]
+ }
+}

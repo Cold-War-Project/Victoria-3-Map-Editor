@@ -1,0 +1,45 @@
+{
+ "bins": {
+  "<MOD>/gfx/map/spline_network/spline_network.splnet": "1cf64039d95bf77dcd3143e308521841dc2e6322"
+ },
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_WISCONSIN"
+  ],
+  "steps": [
+   "Click Wisconsin (owned by United States of America (USA); its town is Milwaukee) and open its buildings: Port and Naval Base should be in the list you can build.",
+   "Its port should open onto the Lake Michigan: hover the port picture, or look at a fleet stationed there (it should sit in the Lake Michigan).",
+   "Find the port picture of Wisconsin (Milwaukee). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Milwaukee."
+  ]
+ },
+ "describe": [
+  "Port for Wisconsin: suggested province, out into the suggested sea"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Naval splines: port of Wisconsin (1 points, its old lane replaced).",
+    "Wisconsin: port xD0C040, ships sail out into Lake Michigan (STATE_LAKE_MICHIGAN, naval_exit_id = 3163) (was port xD0C040, naval exit 3163). Port picture at (2093.5, 1070.5), turned 86 degrees."
+   ],
+   "what": "Port for Wisconsin: suggested province, out into the suggested sea"
+  }
+ ],
+ "ops": [
+  {
+   "op": "port",
+   "state": "STATE_WISCONSIN"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "gfx/map/spline_network/spline_network.splnet"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

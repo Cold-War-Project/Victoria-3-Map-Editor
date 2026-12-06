@@ -1,0 +1,721 @@
+<!-- The in-app guide. Loaded into the Guide window of viewer.html; each <section> is one page with its own id. -->
+
+<section id="g-about" data-title="What this app is">
+<h2>What this app is</h2>
+<p>The Victoria 3 Map Editor shows a mod's map and starting setup, and lets you change states and their owners without the game's own tools. It reads your mod on top of the game's files, the same way the game does, so what you see is what the game will load.</p>
+<p>You can use it in two ways:</p>
+<ul>
+<li><b>To look:</b> browse states, owners, population, resources and problems, compare your mod with the unmodded game, and check sea routes and straits.</li>
+<li><b>To edit:</b> move provinces between states, give them to other countries, make, merge and remove states, and name cities and other map features. The app writes the script files for you, in your mod's own style.</li>
+</ul>
+<p>It never changes the game's own files, and nothing in your mod changes until you choose to save.</p>
+</section>
+
+<section id="g-start" data-title="Getting started">
+<h2>Getting started</h2>
+<h3>What you need</h3>
+<ul>
+<li>Victoria 3 installed, and Python 3 (from python.org). No other add-ons are needed.</li>
+<li>Your mod in the game's mod folder (Documents\Paradox Interactive\Victoria 3\mod), or anywhere else on your computer.</li>
+</ul>
+<h3>Starting it</h3>
+<ol>
+<li>Double-click <span class="key">Open map editor.bat</span>. A black window opens: keep it open while you work. The map opens in your web browser.</li>
+<li>Pick your mod from the list, or paste the full path of its folder and press <b>Open</b>. Only mod folders open (ones with a <span class="key">.metadata\metadata.json</span> file).</li>
+<li>When you close the browser tab, the black window closes by itself a few seconds later.</li>
+</ol>
+<p>The app finds the game through Steam (it reads Steam's list of game libraries). If your game is somewhere Steam doesn't say, put its folder in the app's <span class="key">settings.json</span> as <span class="key">"game": "path to Victoria 3\game"</span>, or start it from a command window with <span class="key">python map.py --game "path to Victoria 3\game" serve</span>. A mod folder somewhere else than Documents goes in as <span class="key">"mod_folder"</span>.</p>
+<h3>Work on a copy</h3>
+<p>Edits are saved with backups and can be undone, but it is still wise to edit a copy of your mod first (copy the mod's folder, and give the copy its own name in <span class="key">.metadata\metadata.json</span>). Enable only one of the two in the game's launcher.</p>
+</section>
+
+<section id="g-look" data-title="Finding your way around">
+<h2>Finding your way around</h2>
+<figure class="shot wide"><a href="/img/guide/look-1-screen.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/look-1-screen.png" alt="The editor's top bar and map, with a state selected"></a><figcaption>The top bar and the side panel.</figcaption></figure>
+<p>The circles in the picture:</p>
+<ol>
+<li><b>Map modes</b>: Provinces, States, Owners, Population, Terrain and Changes colour the map different ways.</li>
+<li><b>More…</b>: many more modes and lists, such as Arable land, Culture mix, Province size and Problems.</li>
+<li><b>Straits</b>: draws the straits and canals on the map.</li>
+<li><b>Routes</b>: finds the fastest sea or land route between two places.</li>
+<li><b>Search</b>: states, city names, countries, province ids, resources, traits and cultures.</li>
+<li><b>Edit</b>: turns on editing (see <a href="#g-borders">Move and give provinces</a>).</li>
+<li><b>Guide</b>: opens this guide.</li>
+</ol>
+<p>Click a province to see its state in the side panel. More detail on each of these:</p>
+<ul>
+<li><b>Move and zoom:</b> drag the map to move it, scroll to zoom.</li>
+<li><b>Click a province</b> to see its state in the side panel: owners, population by culture, homelands, claims, land, resources, traits and the provinces used for its city, port, farm, mine and wood. Click an owner to see that country.</li>
+<li><b>Hover</b> to see the province, state, the state's city name and the owner under the mouse in the bar at the bottom.</li>
+<li><b>Search</b> (top bar): states, city names, countries, province ids, resources, traits and cultures. Press Enter to jump to the first result, or Shift+Enter to show them all.</li>
+<li><b>Map modes</b> (top bar): Provinces, States, Owners, Population and Changes. <b>More…</b> has many more, such as Terrain, Resources, Homelands, Arable land, assessments like Culture mix, Split states and <b>Province size</b>, and <b>Problems</b>.</li>
+<li><b>Province size</b> (under More…) colours every land province by how many pixels it has, and lists the states with the biggest and smallest provinces on average. Big provinces mean a moving front takes big bites of a state: that's where <b>More provinces</b> helps. Wasteland is left out, and the colours cover the usual sizes (the biggest and smallest 5% get the end colours).</li>
+<li><b>Coast with no port</b> (under More…) colours every land state that touches the sea: orange if it has no port (no port picture and no naval exit), blue if it has one. Lakes don't count as sea. Some are fine (tiny or frozen coasts); the orange ones are worth a look.</li>
+<li><b>Resource totals per country</b> (under More…): pick a resource, and each country is coloured by how much of it it has in all its states. The lists show the countries with the most and the least. A split state's amount is shared between its owners by how many of its provinces each owns.</li>
+<li><b>Changes</b> colours what your mod changes. The box at the bottom left picks what to compare with: the unmodded game, another mod, or any folder. Click a state to list its exact changes. "Change list for the team…" gives a list you can copy.</li>
+<li><b>Problems</b> lists mistakes the checker finds (for example a city province outside its state, or pops for a country that doesn't own the state), each with how to fix it. Click one to jump to it. Many have a <b>Fix it</b> button (see <a href="#g-fix">Fix it</a>).</li>
+<li><b>Esc</b> clears the selection.</li>
+</ul>
+</section>
+
+<section id="g-sea" data-title="Straits and ship routes">
+<h2>Straits and ship routes</h2>
+<ul>
+<li><b>Straits</b> draws every crossing from <span class="key">map_data/adjacencies.csv</span>: natural straits as solid gold lines, canals dashed. Hover a line for its name, click it for the details.</li>
+<li><b>Routes</b> (top bar), with <b>Sea</b> picked, finds the fastest sea route between two places. Click a start and an end (a sea zone or a coastal state's port). Canals can be closed with the tick boxes to see the way round. Days are shown using the ship speed you choose (4 ticks a day, the ship's speed in map units each tick). "Save timing" lets you fit the route length to a travel time you saw in the game.</li>
+</ul>
+</section>
+
+<section id="g-land" data-title="Land routes">
+<h2>Land routes: how far an army marches</h2>
+<ol>
+<li>Press <b>Routes</b> in the top bar, then <b>Land</b> in the side panel.</li>
+<li>Click the state the army starts in, then the state it ends in. The route starts and ends at each state's town and is drawn green.</li>
+<li>Pick the <b>Roads</b>: Railway, Paved road, Dirt road or No roads. The panel shows the route cost for your pick, and underneath the same trip with each other kind of road.</li>
+</ol>
+<p>The cost uses the game's own numbers (<span class="key">common/defines</span>, NTravelNetwork): railway ×1, paved road ×1.25, dirt road ×1.5, no road ×2, and ×4 with no road in hills, mountains, jungle, wetland, desert, tundra and snow. A land crossing over the sea, like Ireland to Scotland, costs ×4 plus 100. Wasteland, lakes and sea are avoided.</p>
+<p><b>Days</b> appear once you've saved one timing: order an army to march in the game, note the days it shows, pick the same two states and the roads that best fit that land, type the days and press <b>Save timing</b>. <b>Forget the timing</b> removes it.</p>
+<p>The saved timing (5 December 2026) came from 30 travel times the game showed for a US army in California: days = 6.1 + route cost ÷ 57.8 with Railway picked, and 28 of the 30 came out within a day. The 6.1 days stands for the game's longer, bendier road lines rather than a real wait, so trust it most for trips like those, across a country with railways.</p>
+<p>This is an estimate. The game moves armies along its own road and railway lines between state towns and decides each road's type while it runs (from infrastructure and technology), and speed bonuses from technology or commanders aren't counted.</p>
+</section>
+
+<section id="g-edit" data-title="Editing: the basics">
+<h2>Editing: the basics</h2>
+<ol>
+<li>Press <b>Edit</b> (top right). The side panel shows the editing tools.</li>
+<li><b>Select provinces</b> by clicking them. Shift+click selects a whole state, Ctrl+click one owner's part of a state, Alt+click everything a country owns. Click a selected province again to unselect it.</li>
+<li><b>Select an area</b>: under Selected, press <b>Box</b> and drag a rectangle, or <b>Lasso</b> and draw around the area. Every land province at least half inside is added. Hold Alt while drawing to take provinces out instead. Esc stops the tool.</li>
+<li><b>Pick an action</b> in the side panel (each box has its own button, for example <b>Move them</b> or <b>Give them</b>). The map shows the result straight away.</li>
+<li>Edits wait in the list <b>Edits not saved</b> list (the Edits tab). Undo and Redo (Ctrl+Z, Ctrl+Y) step through them. "Throw all away" drops them all.</li>
+<li><b>Review and save…</b> shows what saving will do: every edit, every file that changes, new problems the checker finds and problems the edits fix. Press <b>Save to the mod</b> when you're happy.</li>
+<li>Every save keeps a backup of the files first. <b>Undo the last save</b> puts them back, as long as nothing changed those files since.</li>
+</ol>
+<p>Each edit lists in plain words what it did, for example how many people moved and which buildings went with them. Read these notes before you save.</p>
+<h3>Jump anywhere in the list</h3>
+<p>Press <b>Go back to here</b> next to an edit to undo every edit after it in one go. Undone edits stay in the list, greyed, with <b>Bring back to here</b>, until you make a new edit. <b>Undo all</b> undoes everything.</p>
+<h3>Edits are kept if the editor closes</h3>
+<p>The list of edits you haven't saved is kept in the Map editor's <span class="key">Unsaved edits</span> folder (never in your mod) after every change. If the editor or the computer restarts, the top bar says how many are waiting, and the Edit panel asks: <b>Bring them back</b> or <b>Throw them away</b>. Until you choose, other edits are refused, so nothing gets mixed up. If the mod's files changed meanwhile and the edits no longer fit, the editor says so and keeps them in that folder.</p>
+</section>
+
+<section id="g-borders" data-title="Move and give provinces, step by step">
+<h2>Move and give provinces, step by step</h2>
+<p>The <b>Borders</b> tab is for redrawing who owns what: moving provinces from one state to another, and giving land to another country. The examples use one province of Brandenburg. In each picture the gold numbered circles match the numbered list beside it. Nothing is written to your mod until you press <b>Review and save</b>, and every step can be undone.</p>
+
+<h3>Select the province</h3>
+<figure class="shot wide"><a href="/img/guide/borders-1-select.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/borders-1-select.png" alt="One province selected on the map, with the Borders tab open"></a><figcaption>One province selected, the Borders tab open.</figcaption></figure>
+<ol>
+<li>Press <b>Edit</b> in the top bar, then click the province on the map. It is striped white. Click it again to unselect it. (<b>Shift</b>+click selects a whole state; see <a href="#g-edit">Editing: the basics</a> for boxes and lassos.)</li>
+<li>Make sure the <b>Borders</b> tab is open.</li>
+<li>The boxes below the tab act on what you selected. They stay empty until something is selected.</li>
+</ol>
+
+<h3>Move it to another state</h3>
+<figure class="shot"><a href="/img/guide/borders-2-move.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/borders-2-move.png" alt="The Move to another state box with a state typed in"></a><figcaption>The Move box.</figcaption></figure>
+<ol>
+<li>Type the target state's name or key, and pick it from the list.</li>
+<li><b>Pick on map</b>: press it, then click any province of the target state. A banner on the map says what to click, and <b>Esc</b> or <b>Cancel</b> stops it.</li>
+<li>Press <b>Move them</b>.</li>
+</ol>
+<p>Each owner keeps its provinces. By default the people and buildings move with the province, in proportion: moving 2 of an owner's 5 provinces takes 40%. The other two choices keep them where they are, or let you type the percentages yourself, for example when the province you move is the big city. The full rules are in <a href="#g-actions">Editing: what each action does</a>.</p>
+
+<h3>Give it to another country</h3>
+<figure class="shot"><a href="/img/guide/borders-3-give.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/borders-3-give.png" alt="The Give to another country box with a country typed in"></a><figcaption>The Give box.</figcaption></figure>
+<ol>
+<li>Type the new owner's name or tag.</li>
+<li><b>Pick on map</b>: click any province that country owns.</li>
+<li>Press the button under the boxes (<b>Give them</b>).</li>
+</ol>
+<p>The province stays in its state. Giving part of a state makes a split state, with one share for each owner. Government-owned building levels go to the new owner; levels owned by a company or a financial district keep their owner.</p>
+
+<h3>Check, then save</h3>
+<p>Open the <b>Edits</b> tab: every move and gift is listed in plain words, including how many people and which buildings went with the land. Read those notes. When you are happy, press <b>Review and save…</b> at the bottom right. The editor runs its checker, shows what will change and keeps a backup before it writes. Then check in the game (<a href="#g-testcard">Test card</a>).</p>
+</section>
+
+<section id="g-statepage" data-title="State details, step by step">
+<h2>State details, step by step</h2>
+<p>The <b>State</b> tab is for everything about one state: its name, land and resources, homelands and claims, traits, people and buildings. The examples use Brandenburg. In each picture the gold numbered circles match the numbered list beside it. Each box makes its own edit in the Edits list, so each can be undone on its own, and nothing is written to your mod until you press <b>Review and save</b>.</p>
+
+<h3>Select the state</h3>
+<figure class="shot wide"><a href="/img/guide/state-1-select.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/state-1-select.png" alt="The State tab open with a whole state selected"></a><figcaption>A whole state selected, the State tab open.</figcaption></figure>
+<ol>
+<li>Press <b>Edit</b> in the top bar. Hold <b>Shift</b> and click any province of the state. All of its provinces are selected (striped).</li>
+<li>Open the <b>State</b> tab. Its boxes show that one state. If you selected several states, the tab asks which one to work on first.</li>
+</ol>
+<p>A state nobody owns at the start has no start-up history, so it can't have pops, buildings, homelands or claims.</p>
+
+<h3>Name, land and resources</h3>
+<figure class="shot"><a href="/img/guide/state-2-land.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/state-2-land.png" alt="The Name, land and resources box"></a><figcaption>The name and the land.</figcaption></figure>
+<ol>
+<li>Type the new <b>name</b>.</li>
+<li>Press <b>Rename</b>. Only the shown name changes; the key (for example <span class="key">STATE_BRANDENBURG</span>) stays, so events and scripts still find the state.</li>
+<li><b>Arable land</b> is a number. Under it are the crops that can grow (the × takes one off, the list adds one), the capped resources such as coal mines (how many levels can be built), the discoverable resources such as oil (amount found at the start, plus amount still to find), the subsistence building and the naval exit.</li>
+</ol>
+<p>Change what you like, then press <b>Save land and resources</b> at the bottom of the box.</p>
+<figure class="shot"><a href="/img/guide/state-3-land-save.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/state-3-land-save.png" alt="The Save land and resources and Clear changes buttons"></a><figcaption>The two buttons at the bottom of the box.</figcaption></figure>
+<ol>
+<li><b>Save land and resources</b> makes one edit with everything you changed in the box.</li>
+<li><b>Clear changes</b> forgets what you typed and puts the box back as it was.</li>
+</ol>
+<p>A discoverable resource with nothing found at the start doesn't show among the state's buildings in the game until some is discovered. Give it an amount found at the start if it should be buildable straight away. A naval exit does nothing until the state has a port (see the <b>Port</b> box on the Sea tab).</p>
+
+<h3>Homelands and claims</h3>
+<figure class="shot"><a href="/img/guide/state-4-claims.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/state-4-claims.png" alt="The Homelands and claims box"></a><figcaption>Homelands above, claims below.</figcaption></figure>
+<ol>
+<li>Start typing a culture, and pick it from the list.</li>
+<li>Press <b>Add</b>. Its homeland tag appears in the row above. The × on a tag takes it off.</li>
+<li>Start typing a country, and pick it from the list.</li>
+<li>Press <b>Add</b>. The claim appears under "Claimed by".</li>
+<li>Press <b>Save homelands and claims</b>. Nothing changes in the mod's edit list until you do.</li>
+</ol>
+
+<h3>Traits</h3>
+<figure class="shot"><a href="/img/guide/state-5-traits.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/state-5-traits.png" alt="The Traits box"></a><figcaption>The state's traits, with the ways to add and change them.</figcaption></figure>
+<ol>
+<li>Type part of a trait's name, and pick it from the list. Its effects show underneath.</li>
+<li>Press <b>Add</b>. <b>Remove</b> on a trait's row takes it off this state only.</li>
+<li><b>Make a new trait…</b> opens a window: a name, an icon and effects.</li>
+<li><b>Change any trait…</b> (or <b>Change the trait…</b> on a row) opens the same window for a trait that exists. A change applies to every state that has the trait.</li>
+</ol>
+<p>Effects ending in <span class="key">_mult</span> or <span class="key">_impact</span> are shares, so 0.1 means +10%. Effects ending in <span class="key">_add</span> add that amount. More in <a href="#g-traits">State traits</a>.</p>
+
+<h3>Pops and buildings</h3>
+<figure class="shot"><a href="/img/guide/state-6-people.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/state-6-people.png" alt="The Pops and buildings box"></a><figcaption>The state's people, for one owner at a time.</figcaption></figure>
+<ol>
+<li><b>+ Add a pop</b> adds a row: a culture, a religion (leave it empty for the culture's own) and a size.</li>
+<li><b>Save the pops</b> makes one edit with every change to the pops.</li>
+<li><b>Clear changes</b> forgets what you typed.</li>
+</ol>
+<p>The buttons at the top (here DDR, FRA, GBR, POL, USA) pick which owner's people and buildings you see, because a split state has one set for each owner. Below the pops are the buildings: change each owner's levels, give some levels to another owner with <b>+ owner</b>, or take a building out with ×. Press <b>Save the buildings</b> when you are done. The five kinds of building owner are explained in <a href="#g-people">Pops and buildings</a>.</p>
+
+<h3>Towns and roads</h3>
+<p>The <b>Towns</b> box (where the city, port, farm, mine and wood stand, what they are called, and their pictures) is explained in <a href="#g-hubs">Hub names</a>, <a href="#g-pictures">Map pictures for new states</a> and <a href="#g-actions">Editing: what each action does</a>. The <b>Roads and railways</b> box is in <a href="#g-roads">Roads and railways</a>.</p>
+
+<h3>Check, then save</h3>
+<p>Open the <b>Edits</b> tab: each box you saved is listed in plain words. Read them, then press <b>Review and save…</b> at the bottom right (see <a href="#g-editspage">Review, undo and save</a>).</p>
+</section>
+
+<section id="g-provincespage" data-title="Province shapes, step by step">
+<h2>Province shapes, step by step</h2>
+<p>The <b>Provinces</b> tab changes the provinces themselves: cutting one in two, painting new ones, merging, cutting a region into smaller pieces, tidying tiny ones, and setting the terrain. Select the province or provinces first (click, or <b>Box</b> and <b>Lasso</b>); the boxes stay empty until something is selected. In each picture the gold numbered circles match the numbered list beside it. Every change is one edit in the Edits list and can be undone; nothing is written to your mod until you press <b>Review and save</b>.</p>
+<p>The boxes start folded. Press a box's title to open it.</p>
+
+<h3>Cut with a line</h3>
+<figure class="shot wide"><a href="/img/guide/provinces-1-cut.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/provinces-1-cut.png" alt="A line drawn across a selected province, and the Cut box"></a><figcaption>A line across a province, and the Cut box.</figcaption></figure>
+<ol>
+<li>Press <b>Draw a line</b>, then click the line's first point on the map, outside the provinces you want to cut.</li>
+<li>Click the second point. The line is drawn, and the box lists every land province it crosses.</li>
+<li>Choose which part becomes the new province: the smaller part, or the part to the north, south, west or east.</li>
+<li>Press <b>Cut</b>. <b>Cancel</b> drops the line.</li>
+</ol>
+<p>Each province the line crosses is cut right across. New provinces start in the same state with the same owner and terrain; use <b>Move</b> and <b>Give</b> on them afterwards. A straight east-west line suits borders like the 38th parallel in Korea.</p>
+
+<h3>Paint a new province, or move a border</h3>
+<figure class="shot"><a href="/img/guide/provinces-2-paint.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/provinces-2-paint.png" alt="The Paint and border brush box"></a><figcaption>The Paint and border brush box.</figcaption></figure>
+<ol>
+<li>Pick the province to work in: <b>Pick on map</b>, then click it.</li>
+<li>Choose the brush size.</li>
+<li>Press <b>Start painting</b> and drag over the map. With "Paint a new province inside", the painted part becomes a new province. With "Move a border", the picked province takes land from one neighbour.</li>
+</ol>
+<p>While painting, the mouse draws instead of moving the map; scroll still zooms. Press <b>Esc</b> to stop. Each stroke is one edit. The border brush never makes or removes a province, and a neighbour always keeps at least a tenth of its pixels.</p>
+
+<h3>Merge provinces</h3>
+<figure class="shot"><a href="/img/guide/provinces-3-merge.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/provinces-3-merge.png" alt="The Merge provinces box"></a><figcaption>The Merge box.</figcaption></figure>
+<ol>
+<li>Select the provinces to merge away, then press <b>Pick on map</b> and click the province they should join.</li>
+<li>Press <b>Merge</b>.</li>
+</ol>
+<p>To remove a province, merge it into a neighbour. The first merge takes about 15 seconds. A state left with no provinces should then be merged or removed (see the Borders tab).</p>
+
+<h3>More provinces</h3>
+<figure class="shot"><a href="/img/guide/provinces-4-more.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/provinces-4-more.png" alt="The More provinces box"></a><figcaption>The More provinces box.</figcaption></figure>
+<ol>
+<li>Type a piece size in pixels. A smaller number gives more pieces. The box estimates how many provinces you will end up with.</li>
+<li>Press <b>Cut into pieces</b>.</li>
+</ol>
+<p>Use this where fronts matter, like the inner German border or Korea: smaller provinces mean a moving front takes smaller bites of a state. Pops and buildings belong to the state, so they don't change. More in <a href="#g-provinces">Province shapes</a>.</p>
+
+<h3>Tidy tiny provinces</h3>
+<figure class="shot"><a href="/img/guide/provinces-5-slivers.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/provinces-5-slivers.png" alt="The Tidy tiny provinces box"></a><figcaption>The Tidy tiny provinces box.</figcaption></figure>
+<ol>
+<li>Type how many pixels count as tiny.</li>
+<li>Press <b>Find</b>. The box says how many can be merged into a neighbour of the same state and owner. <b>Select them</b> shows which, and <b>Merge</b> joins them. Islands, slivers on a border with another owner, and city, port, farm, mine and wood provinces are left alone.</li>
+</ol>
+
+<h3>Terrain</h3>
+<figure class="shot"><a href="/img/guide/provinces-6-terrain.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/provinces-6-terrain.png" alt="The Terrain box"></a><figcaption>The Terrain box.</figcaption></figure>
+<ol>
+<li>Pick a terrain from the list.</li>
+<li>Press <b>Set the terrain</b>: every selected land province gets it.</li>
+<li>Or choose a brush size (in pixels).</li>
+<li>Press <b>Paint with the brush</b> and paint terrain over the map.</li>
+</ol>
+<p>The terrain type changes combat and army speed, not how the ground looks. The look of the map is the <a href="#g-terrain">Terrain map</a>.</p>
+
+<h3>Check, then save</h3>
+<p>Open the <b>Edits</b> tab to read each change in plain words, then see <a href="#g-editspage">Review, undo and save</a>. Because a changed map picture affects the whole map, always check new provinces in the game (<a href="#g-testcard">Test card</a>).</p>
+</section>
+
+<section id="g-editspage" data-title="Review, undo and save">
+<h2>Review, undo and save</h2>
+<p>Every change you make is an <b>edit</b>. Edits wait in a list; nothing is written to your mod until you review them and save. The example here is one province moved from Brandenburg to Posen.</p>
+
+<h3>The list of edits</h3>
+<figure class="shot"><a href="/img/guide/edits-1-list.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/edits-1-list.png" alt="The Edits tab with one edit listed"></a><figcaption>The Edits tab.</figcaption></figure>
+<ol>
+<li>Open the <b>Edits</b> tab. Each edit is listed in plain words: what moved, how many people and buildings went with it, and which owners are affected. Read these notes before you save.</li>
+<li><b>Throw away all…</b> drops every unsaved edit, after asking you. <b>Undo all</b> undoes them but keeps them in the list so you can bring them back.</li>
+</ol>
+<p>Next to each edit, <b>Go back to here</b> undoes every edit after it in one go. Undone edits stay in the list, greyed, with <b>Bring back to here</b>, until you make a new edit. If the editor or the computer restarts, your unsaved edits are kept (in the editor's own folder, never in your mod) and the editor asks whether to bring them back.</p>
+
+<h3>Undo and redo</h3>
+<figure class="shot wide"><a href="/img/guide/edits-2-footer.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/edits-2-footer.png" alt="The footer at the bottom of the side panel"></a><figcaption>The footer, always at the bottom of the panel.</figcaption></figure>
+<ol>
+<li>The number of edits waiting. Press it to open the Edits tab.</li>
+<li><b>Undo</b> (also Ctrl+Z) takes back the last edit.</li>
+<li><b>Redo</b> (also Ctrl+Y) puts it back.</li>
+<li><b>Review and save…</b> shows what saving will do.</li>
+</ol>
+
+<h3>Review and save</h3>
+<figure class="shot"><a href="/img/guide/edits-3-review.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/edits-3-review.png" alt="The Review and save screen"></a><figcaption>The Review and save screen.</figcaption></figure>
+<p>The Review screen has three parts: the <b>edits</b> again, the <b>files that change</b>, and the <b>new problems</b> the checker found (and any problems your edits fix). A note says how to fix each new problem, and many have a <b>Fix it</b> button.</p>
+<ol>
+<li><b>Back to editing</b> returns to the panel so you can fix things.</li>
+<li><b>Save anyway</b> (or <b>Save to the mod</b> when there are no new problems) writes the changes. Press it only when you know why each remaining problem is fine.</li>
+</ol>
+<p>Every save keeps a backup of each file first. In the <b>Last save</b> box on the Edits tab, <b>Undo the last save</b> puts the files back, as long as nothing else changed them since. The same box offers a test card for checking the save in the game (see <a href="#g-testcard">Test card</a>).</p>
+<p>The editor writes only what it has to: it keeps each file's spacing, comments and encoding. If your mod has no copy of a game file it needs to change, it copies the game's file into your mod first. It never touches the game's own files or Workshop mods.</p>
+</section>
+
+<section id="g-actions" data-title="Editing: what each action does">
+<h2>Editing: what each action does</h2>
+<h3>Move to another state</h3>
+<p>Moves the selected provinces into another state. Each owner keeps its provinces; if an owner had no part of the new state yet, it gets one (a split state). With "in proportion", pops and building levels move with the share of the owner's provinces that moved: 2 of 5 provinces moves 40%. Buildings of the same kind join up (5 iron mine levels plus 1 moved level make one level-6 iron mine). If an owner leaves a state completely, all its pops and buildings there move.</p>
+<p><b>Set the share by hand</b> (for Move, Give and New state): type the percent of the old owner's pops, and of its building levels, that go with the provinces, for example 60% of the pops when the one province you move is the big city. Leave a box empty to keep that one in proportion; 0 means none go. If the old owner keeps no land in that state, everything goes anyway, because the game can't keep people in a state where their country owns nothing. The change list says when that happens.</p>
+<h3>Give to another country</h3>
+<p>Changes the owner of the selected provinces. They stay in their states; giving part of a state makes a split state. Government-owned building levels go to the new owner; levels owned by a financial district or a company keep their owner.</p>
+<h3>Locator</h3>
+<p>With one province selected: makes it the state's city, port, farm, mine or wood province, where the game draws that picture and puts that name.</p>
+<h3>Make a new state</h3>
+<p>Makes a state from the selected provinces, with a name and a key (STATE_SOMETHING). It gets the same share of the old state's arable land and resources, its farm types, homelands and claims, and a place in the same strategic and geographic regions. It gets a new id, and placeholder city names (change them under Hub names). Traits aren't copied: add them by hand if you want them.</p>
+<h3>Merge or remove states</h3>
+<p><b>Merge</b> moves everything of the first state (provinces, pops, buildings, land, resources, homelands) into the second and removes the first. Capitals and start-up history that named it are changed for you. <b>Remove</b> deletes a state that has no provinces left (its land and resources go with it; use Merge to keep them).</p>
+<p>Other files that still name a removed state, like events and scripts, are listed in the edit's notes, so you can fix them by hand.</p>
+<h3>Where the changes go</h3>
+<p>The app changes only the lines it has to and keeps each file's spacing, comments and encoding. It edits: the state region files, the starting history for states, pops and buildings, strategic and geographic region lists, country capitals, the map picture files, and name files. If your mod has no copy of a game file it needs to change, it copies the game's file into your mod under the same name, with a note at the top saying what it changed.</p>
+</section>
+
+<section id="g-provinces" data-title="Province shapes">
+<h2>Province shapes</h2>
+<p>Provinces are drawn in <span class="key">map_data/provinces.png</span>: every province is one colour, and its id is that colour (<span class="key">x76EF4E</span> is red 76, green EF, blue 4E). The app changes the picture and every file that names the provinces: the state lists (also impassable and prime land), the owners at the start, the terrain list, the sea and lake lists, straits and canals, the sea routes, strategic region capitals and strait definitions. Script that names a province (<span class="key">p:x76EF4E</span> in events or decisions) is listed for you to check by hand.</p>
+<h3>Cut with a straight line</h3>
+<ol>
+<li>In Edit mode, on the <b>Provinces</b> tab, in the <b>Cut with a line</b> box, press <b>Draw a line</b> and click two points on the map, outside the provinces you want to cut.</li>
+<li>The panel lists the land provinces the line crosses. Choose which part becomes the new province (the smaller part, or the part to the north, south, west or east), then press <b>Cut</b>.</li>
+</ol>
+<p>Each crossed province is cut right across, along the line. A straight east-west line suits borders like the 38th parallel in Korea.</p>
+<h3>Paint</h3>
+<ul>
+<li><b>Paint a new province inside</b> a province: pick the province, press <b>Start painting</b> and drag over the part that should become the new province. Use it for small places such as military bases or city sectors.</li>
+<li><b>Move a border (border brush)</b>: pick the province that should grow, then paint where its border should go. Each stroke takes land from <b>one</b> neighbour: the one the stroke starts on, or, if you start inside the picked province, the first one you drag into. Other provinces the brush brushes past are left alone. Land only takes land, sea only sea.</li>
+</ul>
+<p>The border brush moves borders only: it never makes or removes a province. A neighbour always keeps at least a tenth of its pixels (the note says so when that happens); to remove a province on purpose, use <b>Merge provinces</b>. If the land you paint belongs to another state or country, it moves with the border to the picked province's state and owner, and the edit's notes say so (pops, buildings and resources stay with their states). If a stroke leaves a province in separate pieces, the <b>Problems</b> map mode warns about it while the edit waits to be saved, with a <b>Fix it</b> button that gives each cut-off bit to the province around it.</p>
+<p>Only <span class="key">map_data/provinces.png</span> changes. The game's <span class="key">map_data/nodes.dat</span> is its terrain data, not a province list, and doesn't need changing: the in-game test of new provinces (2026-12-05) loaded with no errors about it. The test card still asks you to look at the painted border and report a crash or odd shapes.</p>
+<p>Each stroke is one edit (undo it like any other). While painting, the mouse draws instead of moving the map: scroll to zoom, and stop painting to move the map. Press Esc to stop.</p>
+<h3>Merge provinces</h3>
+<p>Select the provinces to merge away, pick the province they join, and press <b>Merge</b>. To remove a province, merge it into a neighbour. A state left with no provinces should then be merged or removed.</p>
+<h3>More provinces (cut into smaller pieces)</h3>
+<p>For places where fronts matter, like the inner German border, Korea, Vietnam or Israel and Palestine: smaller provinces mean a moving front takes smaller bites of a state. You choose where.</p>
+<ol>
+<li>Select the provinces to cut: click them, Shift+click a whole state, or use Box or Lasso.</li>
+<li>On the <b>Provinces</b> tab, in the <b>More provinces</b> box, type a <b>piece size</b> in pixels (smaller number, more pieces). The panel estimates how many provinces you'll have afterwards.</li>
+<li>Press <b>Cut into pieces</b>.</li>
+</ol>
+<p>Each province bigger than one and a half pieces is cut into compact pieces of about that size. Smaller ones, sea and lakes are left as they are. The piece under the province's city (or other map picture) keeps the old id; the others are new provinces in the same state, with the same owner, terrain and lists. Pops and buildings belong to the state, so they don't change. The editor can show at most 65,000 provinces in all. Seoul's 12 provinces became 43 with a piece size of 60, in under two seconds.</p>
+<h3>Tidy up tiny provinces</h3>
+<p>On the <b>Provinces</b> tab, in the <b>Tidy tiny provinces</b> box, type a size and press <b>Find</b>: it looks for land provinces of that many pixels or less (in the selection, or the whole map if nothing is selected). Each one can merge into the neighbour it shares the longest border with, if that neighbour is in the same state with the same owner. Islands, slivers on a border with another country, and city, port, farm, mine or wood provinces are left alone. <b>Merge them</b> does it as one edit; <b>Select them</b> selects them to look first.</p>
+<h3>New provinces</h3>
+<p>A new province gets an unused colour and starts as a copy of the one it came from: the same state, owner, terrain, sea or lake list and impassable or prime land list. Then use <b>Move to another state</b> and <b>Give to another country</b> on it as usual. Very small provinces (a few pixels) work in the game, but check them there. After saving, start a new game to see province changes: they only take effect at the start.</p>
+</section>
+
+<section id="g-hubs" data-title="Hub names (city names)">
+<h2>Hub names (city names)</h2>
+<p>Every state has up to five named places on the map: its city, port, farm, mine and wood. In the game files they are called hubs.</p>
+<ol>
+<li>In Edit mode, select provinces of a state (or type its name in the <b>Hub names</b> box and press <b>Show</b>).</li>
+<li><b>Names for: Default names</b> are shown for any owner that has no names of its own culture.</li>
+<li>To add names used under certain owners, pick <b>Add names for another culture…</b>, type the culture or press <b>Pick a country</b> and click a country on the map (its primary culture is filled in), type the names and press <b>Save the names</b>.</li>
+</ol>
+<p>Names change by the owner's primary culture, not by country, so one set of Polish names covers every Polish-culture owner. Each part of a split state uses the names for its own owner. Empty boxes get the default name.</p>
+<p>The app writes a small script of its own that switches the names when a state changes owner, and a trigger file that runs it after the game's own naming. Where the game's script already handles a state and culture, the app leaves it to the game. Names the game or your mod already had can be changed; names you added here can also be removed.</p>
+</section>
+
+<section id="g-statedetails" data-title="State details">
+<h2>State details: name, land, resources, homelands, claims</h2>
+<p>The <b>State details</b> box shows when the provinces of one land state are selected in Edit mode. It has three parts, and each one becomes its own edit in the list (so each can be undone on its own).</p>
+<ol>
+<li><b>Name</b>: type the new name and press <b>Rename</b>. Only the shown name changes (localisation); the key, e.g. <span class="key">STATE_ILLINOIS</span>, stays, so events and scripts still find the state.</li>
+<li><b>Land and resources</b>: arable land; the crops that can grow (× takes one off, the list adds one); capped resources such as coal mines, with how many levels can be built; discoverable resources such as oil, with the amount found at the start and the amount still to find; the subsistence building; and the naval exit (the sea its port's ships sail into). Change what you like, then press <b>Save land and resources</b>. <b>Clear changes</b> forgets what you typed. A resource's other settings (like what it turns into when used up) are kept. A discoverable resource with nothing found at the start doesn't appear in the state's buildings in game until some of it is discovered (seen in the Illinois test, 2026-12-05): give it an amount found at the start if it should be buildable straight away.</li>
+<li><b>Homelands and claims</b>: the cultures whose homeland it is, and the countries that claim it, from the start-up history. Add with the boxes (start typing a culture or country), take off with ×, then press <b>Save homelands and claims</b>. A state nobody owns at the start has no start-up history, so it can't have them.</li>
+</ol>
+<p>Changing the naval exit of a state with a port also redraws its naval lane. A naval exit without a port does nothing until the state gets one (Port box).</p>
+</section>
+
+<section id="g-terrainpaint" data-title="Terrain painter">
+<h2>Terrain painter</h2>
+<p>Every province has a terrain type in <span class="key">map_data/province_terrains.txt</span>: plains, hills, mountain, forest, jungle, wetland, desert, tundra, snow or savanna. It decides combat modifiers and how fast armies cross land without roads (hills, mountain, jungle, wetland, desert, tundra and snow are slow). It doesn't change how the ground looks: that is the map's textures and height map, which the editor doesn't touch.</p>
+<ol>
+<li>In Edit mode, select land provinces (click, Box or Lasso).</li>
+<li>The <b>Terrain</b> box says what they are now, for example "plains 5, forest 3".</li>
+<li>Pick a terrain under <b>Make them</b> and press <b>Set the terrain</b>.</li>
+</ol>
+<p><b>Brush:</b> pick a terrain, set the brush size and press <b>Paint with the brush</b>. Drag over the map: every land province the brush touches gets that terrain, one edit per stroke. The map doesn't move while the brush is on (scroll to zoom); press Stop or Esc to move it again.</p>
+<p>The list shows first the terrains provinces already use (with how many), then the other terrain types in <span class="key">common/terrain</span> that no province uses yet. Sea and lakes keep their terrain. After saving, the <b>Terrain types</b> map mode shows the change.</p>
+</section>
+
+<section id="g-people" data-title="Pops and buildings">
+<h2>Pops and buildings</h2>
+<p>Select the provinces of one state in Edit mode. The <b>Pops and buildings</b> box shows its people and buildings at the start, for each country that owns part of it (pick the owner at the top).</p>
+<ol>
+<li><b>Pops</b>: change a pop's culture, religion or size, take it out with ×, or press <b>+ Add a pop</b>. Leave religion empty for the culture's own religion. Press <b>Save the pops</b>.</li>
+<li><b>Buildings</b>: change the levels of each owner of a building (the country itself, a financial district, a company), take a building out with ×, or press <b>+ Add a building</b> and type its name (building_…). Press <b>Save the buildings</b>. 0 levels for an owner takes that owner out of the building.</li>
+<li><b>Owners</b>: press <b>+ owner</b> on a building's row to give some of its levels to an owner. Pick the kind, the owning country, and for a financial district or manor house the state it stands in (type its name, or press <b>Pick on map</b> and click it). Set the levels and press <b>Add the owner</b>. New owners show in italics until you press <b>Save the buildings</b>. Giving the same owner more levels adds to its line.</li>
+</ol>
+<p>The five kinds of owner are all the game accepts:</p>
+<ul>
+<li><b>Country itself (government)</b>: <span class="key">country = { country = "c:STK" levels = 20 }</span>. A new building starts with this owner.</li>
+<li><b>Financial district</b>: a country's financial district in any state, even in another country. For example 3 levels of Seoul's port owned by the USA's financial district in New York: <span class="key">building = { type = "building_financial_district" country = "c:USA" levels = 3 region = "STATE_NEW_YORK" }</span>.</li>
+<li><b>Manor house</b>: the same, with a manor house.</li>
+<li><b>The building itself</b>: the building owns its own levels (the game does this for fishing wharves, logging camps and textile mills).</li>
+<li><b>Company</b>: <span class="key">company = { type = company_x country = "c:USA" levels = 2 }</span>, from the mod's <span class="key">common/company_types</span>.</li>
+</ul>
+<p>There are no "unowned" levels: only monuments (Taj Mahal, the White House) have a bare <span class="key">level = 1</span>. Financial districts and manor houses are never written on their own line, not in the game's files and not in CWP's. The game builds one the first time an ownership line names it, in that country's part of that state. So the box tells you when it's a country's <b>first</b> financial district in a state (check it in the game), and refuses one in a state where that country owns no land.</p>
+<p>Each Apply is one edit. The numbers are changed where they stand, so comments and the file's layout stay. The game picks a new building's production methods. Only buildings that exist in the mod's <span class="key">common/buildings</span> are accepted (CWP replaces some of the game's, so its names can differ). Adding a new building of a kind the owner already has in that state gives a warning: the game keeps only the higher level when two meet, so add owners to the one already there instead.</p>
+</section>
+
+<section id="g-fix" data-title="Fix it">
+<h2>Fix it: buttons on problems</h2>
+<p>In the <b>Problems</b> map mode (under More…), problems the editor knows how to fix have a <b>Fix it</b> button, in the list and in a state's panel. A fix is an ordinary edit: it waits in the edit list until you review and save, and <b>Undo</b> (Ctrl+Z) takes it back. The buttons only show for a mod you can edit (not one protected in <span class="key">settings.json</span>, see Safety and backups).</p>
+<ul>
+<li><b>A missing or wrong city, farm, mine or wood locator:</b> the editor uses the province that state's map picture of that kind stands on. If the picture isn't on the state's own land, it uses the city province, and if that won't do, the state's biggest province. The edit's notes say which it picked.</li>
+<li><b>A port with no naval exit, a naval exit with no port, or a port outside the state:</b> does what the Port box would suggest (the shore province nearest the city, the sea it touches most, and the port picture), the same as <a href="#g-ports">Ports for shore states</a>.</li>
+<li><b>War damage:</b> gives an owner with no line of its own the number of the owner with most land, and takes out lines for countries that own none of the state.</li>
+<li><b>A map picture on another state's or country's land:</b> moves it onto its locator province, as in <a href="#g-pictures">Map pictures</a>.</li>
+<li><b>Pops for a country that owns none of the state</b> need a choice, so the button (<b>Fix it…</b>) opens a small form: give them to one of the state's owners (they join its matching pops: same culture, religion and type) or delete them. Press <b>Do it</b>.</li>
+</ul>
+<p>When two or more problems of the same kind have a button, <b>Fix all like this</b> at the top of the list fixes them all at once, as one edit. If one of them can't be done, the others still go ahead and the edit's notes say which one was skipped and why. Problems that need a choice are never fixed in bulk.</p>
+</section>
+
+<section id="g-damage" data-title="War damage">
+<h2>War damage in split states</h2>
+<p>CWP writes each state's start-up war damage per owner, in the state's start-up history (<span class="key">common/history/states</span>), e.g. <span class="key">region_state:DDR = { add_devastation = 60 }</span> inside Brandenburg. A country that gets part of the state later has no line of its own, so its part starts undamaged.</p>
+<ul>
+<li><b>Give</b> (part of a state to another country) copies the old owner's number to the new owner's part.</li>
+<li><b>New state</b> (from selected provinces) copies the numbers of the state the provinces came from, owner by owner.</li>
+<li>A line for an owner that no longer owns anything in the state is taken out.</li>
+<li>Moving provinces between existing states leaves the numbers alone: both states already have their own.</li>
+</ul>
+<p>For splits made earlier, the <b>War damage</b> box in Edit mode lists every owner in a damaged state with no line of its own, and the Problems map mode shows them as notes. Press <b>Add</b> next to a state, or <b>Add all</b>. Check first: some may be on purpose (a country that wasn't in the war, like Luxembourg's part of Wallonia in CWP).</p>
+</section>
+
+<section id="g-testcard" data-title="Test card">
+<h2>Test card: checking a save in the game</h2>
+<p>Under <b>Last save</b> in Edit mode, press <b>Write a test card</b>. A window opens with numbered steps for checking that save in the game: which mod to turn on in the launcher, which country to play (the one that owns most of the changed states), and one step for each thing to look at. <b>Copy to clipboard</b> copies it. It is also saved as a file in the Map editor's <b>Test cards</b> folder (never inside the mod), named after the save's date and time.</p>
+<p>Every kind of edit gets its own steps, including cut provinces, painted terrain, tidied tiny provinces, dragged map pictures, and pops and buildings. For building owners it tells you to open the building's <b>Ownership</b> tab, and to look for a foreign financial district or manor house in the state it stands in.</p>
+<ul>
+<li>It covers the last save only, because only saved edits are in the game.</li>
+<li>For map pictures it says whose land each picture actually stands on, which can differ from the locator province's owner in a split state.</li>
+<li>Discoverable resources with nothing found at the start are listed as "won't show until discovered", so you know not to look for them.</li>
+<li>Ship route edits get a step to give a fleet a mission to the sea; a working route shows no "No naval route exists" message.</li>
+<li>The last step is to tell Claude "I've finished testing", so Claude reads the logs and screenshots.</li>
+</ul>
+</section>
+
+<section id="g-traits" data-title="State traits">
+<h2>State traits</h2>
+<p>Traits are a state's special features, like a river, good soils or a natural harbour. Each one changes something in the state, for example +15 infrastructure. The game shows them on the state's page.</p>
+<ol>
+<li>In Edit mode, select provinces of a state (or type its name in the <b>State traits</b> box and press <b>Show</b>). Its traits are listed with their icon and effects.</li>
+<li>To add one, type part of its name in <b>Add</b>, pick it from the list (its effects show underneath), and press <b>Add</b>. <b>Remove</b> removes a trait from this state only.</li>
+<li><b>Make a new trait…</b> opens a window: type a name (the key fills itself in), click an icon, and add effects. Pick each effect from the list as you type; its meaning shows underneath.</li>
+<li><b>Change the trait…</b> (or <b>Change any trait…</b>) opens the same window for a trait that already exists. A change applies to every state with that trait.</li>
+</ol>
+<p>Numbers: effects ending in <span class="key">_mult</span> or <span class="key">_impact</span> are shares, so 0.1 means +10%. Effects ending in <span class="key">_add</span> add that amount, so 15 means +15. A minus sign makes it a penalty.</p>
+<p>Optional extras: <b>Stronger after a technology</b> adds more effects once the owner has researched a technology; <b>Trait ends when the owner has</b> switches the trait off with a technology (like malaria and quinine); <b>Colonising needs</b> stops colonisation until a technology is known.</p>
+<p>Where things go: new traits go in the editor's own trait file, and their names in its own names file (see <b>Mod settings</b>). A changed trait stays in the file where it is defined; a game file is copied into the mod first. <b>Delete this trait…</b> removes it and takes it off every state; scripts that still name it are listed to check by hand.</p>
+<p>The list of effects comes from <span class="key">docs\modifiers.log</span>, which the game writes when you type <span class="key">script_docs</span> in its console (debug mode). Run it again after a game update.</p>
+</section>
+
+<section id="g-lakesea" data-title="Lake to sea, step by step">
+<h2>Lake to sea, step by step</h2>
+<p>This walks through turning a lake into a sea that ships can really sail on, using Lake Vänern in Sweden as the example. The pictures are taken by the editor's own test script, so they match what you see. In each picture the gold numbered circles match the numbered list under it.</p>
+<p>The same list is on the <b>Sea</b> tab, under the heading "Lake to sea, step by step". Steps that the editor can check are crossed off there as you go. Nothing is written to your mod until you press <b>Review and save</b>, and every step can be undone.</p>
+
+<h3>Select the lake</h3>
+<figure class="shot wide"><a href="/img/guide/lake-sea-1-select.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/lake-sea-1-select.png" alt="The editor in Edit mode on the Sea tab, with a lake selected on the map"></a><figcaption>Edit mode, the Sea tab, one lake selected.</figcaption></figure>
+<ol>
+<li>Press <b>Edit</b> in the top bar.</li>
+<li>Open the <b>Sea</b> tab.</li>
+<li>Click the lake on the map. It is striped, and the <b>Lake or sea</b> box lists it. Click it again to unselect it. Select only lakes, or only sea, never a mix.</li>
+</ol>
+
+<h3>Name it and make it sea (checklist steps 1 and 2)</h3>
+<figure class="shot"><a href="/img/guide/lake-sea-2-name.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/lake-sea-2-name.png" alt="The Lake or sea box with a name and key filled in"></a><figcaption>The name, the key and the button.</figcaption></figure>
+<ol>
+<li>Type the lake's name. This is the name the game shows.</li>
+<li>The key fills itself in from the name (for example <span class="key">STATE_LAKE_VANERN</span>). You can change it, but it must start with <span class="key">STATE_</span>.</li>
+<li>Press <b>Make them sea</b>.</li>
+</ol>
+<p>In the game every sea state is exactly one province, so each lake you select becomes its own sea with its own name. The editor also gives it its own water strategic region and its <b>sea lanes</b> (the route points ships sail between), so step 2 of the checklist is already crossed off afterwards.</p>
+
+<h3>Check the result</h3>
+<p>Click the lake again: it is a sea now, and the box offers <b>Make them lakes</b> in case you change your mind. The checklist shows "Make it sea" and "Sea lanes" as done.</p>
+<figure class="shot"><a href="/img/guide/lake-sea-3-made.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/lake-sea-3-made.png" alt="The Sea tab after the lake was made sea: the first two steps are crossed off"></a><figcaption>The first two steps are crossed off.</figcaption></figure>
+
+<h3>Give the shore states a port (step 3)</h3>
+<p>Ships need somewhere to start from. Hold <b>Shift</b> and click a land province on the shore: its state is selected and the <b>Port</b> box shows its shore.</p>
+<figure class="shot"><a href="/img/guide/lake-sea-4-port.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/lake-sea-4-port.png" alt="The Port box with a shore province and the new sea chosen"></a><figcaption>The Port box for a state on the lake's shore.</figcaption></figure>
+<ol>
+<li><b>Port province:</b> the shore province the port stands in. Choose one that touches the lake. The editor suggests the shore province nearest the state's city, which may be on another coast.</li>
+<li><b>Ships sail out into:</b> the sea. Choose the new sea.</li>
+<li>Press the button. The editor writes the port, the naval exit and the port picture, and moves the port's rail lines.</li>
+</ol>
+<p>Do this for every state on the shore that should have a port. The edit list tells you which shore states still have none. More in <a href="#g-ports">Ports for shore states</a>.</p>
+
+<h3>Reaching another sea, only if it should (steps 4 to 6)</h3>
+<p>A lake with no way out, like Vänern here, is finished after the ports and the naval splines. If ships should sail on to the ocean, the new sea has to be joined to the next one by a strait, or by a canal. The checklist opens each section for you:</p>
+<ul>
+<li><b>Straits and canals to the next sea:</b> see <a href="#g-straits">Straits and canals</a>.</li>
+<li><b>Canal route and model</b> and <b>Canal building:</b> see <a href="#g-canals">Canal routes, models and buildings</a>.</li>
+</ul>
+<p>Do these before the naval splines: the splines follow the planned canal route.</p>
+
+<h3>The naval splines (step 7)</h3>
+<p>The game draws ships along the big dashed blue lanes called naval splines. Without them ships still cannot get there, even with sea lanes and ports. Select the sea, open <b>Sea lanes and naval splines</b>, and press <b>Add naval splines</b>.</p>
+<figure class="shot"><a href="/img/guide/lake-sea-5-splines.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/lake-sea-5-splines.png" alt="The Sea lanes and naval splines box with its button"></a><figcaption>Open the box, press the button.</figcaption></figure>
+<ol>
+<li>Press <b>Add naval splines</b>. The editor gives the sea a centre, a lane to every sea it borders and a lane from every port that sails into it.</li>
+</ol>
+<p>After this the lanes keep up by themselves: moving a port or changing a canal route redraws the lane.</p>
+
+<h3>Look at the edit list, then save and test (step 8)</h3>
+<figure class="shot"><a href="/img/guide/lake-sea-6-edits.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/lake-sea-6-edits.png" alt="The Edits tab listing three edits in plain words"></a><figcaption>The Edits tab: each edit in plain words.</figcaption></figure>
+<ol>
+<li>Open the <b>Edits</b> tab. It lists every step in plain words. Read them: they say what is still missing, for example shore states with no port.</li>
+</ol>
+<p>When you are happy, press <b>Review and save…</b> at the bottom right of the panel. The editor runs its checker, shows the changes and keeps a backup before it writes.</p>
+<p>Then ask for a test card (see <a href="#g-testcard">Test card</a>) and check in the game. Ships reach a lake sea from the ocean only through a strait or canal, unless the game bridges a short gap by itself, so always check in the game.</p>
+<p>The other pages about water: <a href="#g-water">Lakes and sea</a> has the full detail of what each button writes, and <a href="#g-straits">Straits and canals</a> covers the crossings.</p>
+</section>
+
+<section id="g-water" data-title="Lakes and sea">
+<h2>Lakes and sea</h2>
+<p>Turns lakes into sea, so ships can sail there (for example the Great Lakes), or sea into lakes. Only water changes type: turning land into water, or water into land, would need the height map, which this editor doesn't touch.</p>
+<ol>
+<li>In Edit mode, click lake or sea provinces on the map. They go in their own selection, shown in the <b>Lake or sea</b> box. Click one again to unselect it. Select only lakes, or only sea.</li>
+<li>For lakes: type a name for each one (the key fills itself in) and press <b>Make them sea</b>. In the game every sea state is exactly one province, so each lake becomes its own sea, for example Lake Superior and Lake Michigan, not one "Great Lakes".</li>
+<li>For sea: press <b>Make them lakes</b>.</li>
+</ol>
+<p>Lakes into sea: the provinces move from the map's lake list to its sea list, and their terrain becomes ocean. Each also gets <b>sea lanes</b>: the route points ships sail along (in <span class="key">common/travel_network/naval_network.txt</span>), with a harbour point for each shore province. The game adds none by itself, and without them ships can't reach the water at all ("No naval route exists"). Sea made before the editor did this shows an <b>Add sea lanes</b> button when selected. Sea lanes alone are not enough: ships sail along the <b>naval splines</b>, the big dashed blue lanes (in <span class="key">gfx/map/spline_network/spline_network.splnet</span>). Once the sea has its sea lanes and the shore states have their ports, select it and press <b>Add naval splines</b>: it gives each sea a centre, a lane to every bordering sea (through straits, and along the planned route of a canal), and a lane from each port that sails into it, in the mod's own copy of that file. After that the lanes keep up by themselves: making a sea back into a lake takes its lanes out, setting or moving a port redoes its lane, and drawing, changing or removing a canal's route redraws the lane through it. Each new sea gets its own sea state and its own water strategic region (in the editor's water regions file, see <b>Mod settings</b>). The land around it gets no port by itself: give each shore state a port with the <b>Port</b> box (see <a href="#g-ports">Ports for shore states</a>). Ships can reach it from the ocean only through a strait or canal, unless the game bridges a short gap by itself: check in the game.</p>
+<p>Sea into lakes: the provinces leave their sea state. A sea state left empty is removed, with its strategic region if that is left empty too. Their ship route points are taken out of the naval network. States that used that sea as their naval exit are listed, and need another one.</p>
+</section>
+
+<section id="g-terrain" data-title="The Terrain map">
+<h2>The Terrain map</h2>
+<p>The <b>Terrain</b> button in the top bar shows the real ground: hills shaded from the game's height map, higher land in browns and greys, rivers in blue, and the town pictures with their names. Hover the map to read the ground height (valleys are about 5,000, high mountains 25,000 and more). Use it to plan canals: a canal should follow rivers and low ground and keep clear of towns.</p>
+<p>The picture takes a few seconds to make the first time. It is kept in the editor's <span class="key">cache</span> folder and made again only when the height map or the rivers file changes. The old map mode of terrain types (plains, forest, desert) is now <b>Terrain types</b> under More….</p>
+</section>
+
+<section id="g-straits" data-title="Straits and canals">
+<h2>Straits and canals</h2>
+<p>A strait or canal lets ships (and blockades) pass between two sea provinces that don't touch. A <b>natural strait</b> is always open. A <b>canal</b> opens only once its building is built.</p>
+<figure class="shot"><a href="/img/guide/sea-1-boxes.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/sea-1-boxes.png" alt="The Straits and canals, Canal route and Canal building boxes on the Sea tab"></a><figcaption>The three boxes on the Sea tab.</figcaption></figure>
+<p>The three boxes on the <b>Sea</b> tab, top to bottom (the circles in the picture):</p>
+<ol>
+<li><b>Straits and canals</b>: joins two seas with a strait or a canal. It waits for exactly two sea provinces to be selected, and also lists the existing crossings, so you can remove one.</li>
+<li><b>Canal route and model</b>: pick a canal from the list.</li>
+<li><b>Plan the route</b> opens the Terrain map with a suggested route over land between the canal's two ends, which you can change.</li>
+<li><b>Canal building</b>: the building that opens a canal once it is built. Pick one of the mod's canal buildings, or make a new one.</li>
+</ol>
+<p>The Sea tab's checklist (<a href="#g-lakesea">Lake to sea, step by step</a>) shows where these fit in turning a lake into a sea ships can use. The steps below are for the first box. For all three together, with pictures, see <a href="#g-canalwalk">A canal, step by step</a>.</p>
+<ol>
+<li>In Edit mode, click the two sea provinces on the map. (A lake has to be made sea first, see <a href="#g-water">Lakes and sea</a>.)</li>
+<li>In the <b>Straits and canals</b> box, pick <b>Canal</b> or <b>Natural strait</b> and type a name, for example Welland Canal.</li>
+<li>Check the suggestions: the crossing starts and ends at the closest points of the two seas (blue dots), and the land on each side of a strait, or at each end of a canal, is marked pink. Whoever controls that land controls the crossing. Press <b>Pick</b> next to any of them to choose another on the map.</li>
+<li>Press <b>Make it</b>, then review and save.</li>
+</ol>
+<p>It writes a row in <span class="key">map_data/adjacencies.csv</span> and a definition in the editor's strait file (<span class="key">common/strait_definitions</span>, see Mod settings), with its name. <b>Remove</b> at the bottom of the box takes a strait or canal out again, and lists any buildings that still name it.</p>
+</section>
+
+<section id="g-canalwalk" data-title="A canal, step by step">
+<h2>A canal, step by step</h2>
+<p>This builds the Göta Canal, which joins Lake Vänern to the sea beside it. It is the second half of <a href="#g-lakesea">Lake to sea, step by step</a>: the lake has to be made a sea first, because a canal joins two <b>seas</b>. A canal takes three parts: the crossing itself, its route over land with a model, and the building that opens it. In each picture the gold numbered circles match the numbered list beside it. Nothing is written to your mod until you press <b>Review and save</b>.</p>
+
+<h3>1. Join the two seas</h3>
+<figure class="shot"><a href="/img/guide/canal-1-join.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/canal-1-join.png" alt="The Straits and canals box with a name typed in"></a><figcaption>The Straits and canals box, with both seas selected.</figcaption></figure>
+<ol>
+<li>On the <b>Sea</b> tab, click the sea you made from the lake, then click the second sea (here the sea to its west). The box says "From" and "To" with the two seas.</li>
+<li>Pick <b>Canal</b> (opens when its building is built) rather than <b>Natural strait</b> (always open), and type the <b>name</b>.</li>
+<li>The crossing starts and ends at the closest points of the two seas (blue dots on the map). Press <b>Pick on map</b> next to "Starts at" or "Ends at" to choose another point.</li>
+<li><b>Land 1</b> and <b>Land 2</b> are the land at each end of the canal (pink on the map). Whoever controls that land controls the crossing. Press <b>Pick on map</b> to choose another.</li>
+<li>Press <b>Make the canal</b>.</li>
+</ol>
+<p>It writes a row in <span class="key">map_data/adjacencies.csv</span> and a definition in the strait file. The canal now exists, but ships can't use it yet: it needs its building.</p>
+
+<h3>2. Plan the route</h3>
+<figure class="shot"><a href="/img/guide/canal-2-route-box.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/canal-2-route-box.png" alt="The Canal route and model box"></a><figcaption>The Canal route and model box.</figcaption></figure>
+<ol>
+<li>Open <b>Canal route and model</b> and pick the new canal in the list ("Gota").</li>
+<li>Press <b>Plan the route</b>.</li>
+</ol>
+<p>The map switches to the Terrain view and the editor suggests a route between the canal's two ends over land: along rivers, round high ground, and clear of towns.</p>
+<figure class="shot wide"><a href="/img/guide/canal-3-planner.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/canal-3-planner.png" alt="The canal planner: a route drawn over the Terrain map"></a><figcaption>The planner: the Terrain map with the suggested route.</figcaption></figure>
+<ol>
+<li>While the planner is open, a banner on the map reminds you how it works, and plain clicks don't select provinces. <b>Drag</b> a point to move it, <b>double-click</b> the route to add a point, <b>right-click</b> a point to remove it. <b>Close the planner</b> (or <b>Esc</b>) leaves it.</li>
+<li><b>Hill weight</b> and <b>River pull</b> change the suggestion: press <b>Suggest a route again</b> after moving them.</li>
+<li><b>Model</b>: the game's Kiel, Suez or Panama canal (placed, turned and stretched to fit your route), or a model built along the route with Blender, if a Blender program is set in Mod settings.</li>
+<li>Press <b>Save the route</b>. Routes are kept in <span class="key">map_editor_canals.json</span> at the top of the mod (the game ignores it), so you can change them later.</li>
+</ol>
+
+<h3>3. Add the building</h3>
+<figure class="shot"><a href="/img/guide/canal-4-building.png" target="_blank" rel="noopener" title="Open the picture full size"><img src="/img/guide/canal-4-building.png" alt="The Canal building box filled in"></a><figcaption>The Canal building box.</figcaption></figure>
+<ol>
+<li>Open <b>Canal building</b> and pick one of the mod's canal buildings, or <b>Make a new canal building…</b>.</li>
+<li>For a new one, type its <b>key</b> (for example <span class="key">building_gota_canal</span>).</li>
+<li>Type the <b>shown name</b>.</li>
+<li><b>Opens</b>: the canal this building opens.</li>
+<li><b>Model</b>: the route you saved.</li>
+<li>Press <b>Save the building</b>.</li>
+</ol>
+<p>Under the model, pick <b>the state it stands in</b>, and whether it can be built in the game: only in that state, by a country that owns all of it, or not at all (only from start-up history). Tick <b>Stands at the start</b> and type a country to have it already built when the game begins; that country must own land in the state. A building that stands at the start is written into the state's start-up building history (level 1, its first production method), owned by that country's government.</p>
+
+<h3>Finish</h3>
+<p>Go back to the lake's checklist on the Sea tab: the canal steps are the middle of the list. Add the <b>naval splines</b> last, because they follow the planned route (see <a href="#g-lakesea">Lake to sea, step by step</a>). Check the result in the game: a canal opens for ships only once its building is built. More in <a href="#g-straits">Straits and canals</a> and <a href="#g-canals">Canal routes, models and buildings</a>.</p>
+</section>
+
+
+<section id="g-canals" data-title="Canal routes, models and buildings">
+<h2>Canal routes, models and buildings</h2>
+<h3>Planning the route</h3>
+<ol>
+<li>Under <b>Canal route</b>, pick the canal and press <b>Plan the route</b>. The map switches to Terrain and the app suggests a route between the canal's two sea ends: along rivers, round high ground, and at least 4 map units from towns. The box shows its length and highest point.</li>
+<li>Change it on the map: drag a point to move it, double-click the route to add a point, right-click a point to remove it. <b>Hill weight</b> and <b>River pull</b> change the suggestion; press <b>Suggest a route again</b> after moving them.</li>
+<li>Pick the model: the game's Kiel, Suez or Panama canal (placed, turned and stretched to fit), or <b>Build one along the route with Blender</b> if a Blender program is set in Mod settings. Blender makes a channel that follows your route exactly, with stone banks, water and lock gates.</li>
+<li>Press <b>Save the route</b>, then review and save. Routes are kept in <span class="key">map_editor_canals.json</span> at the top of the mod (the game ignores it), so you can change them later.</li>
+</ol>
+<p>While the planner is open, plain clicks on the map don't select provinces. Press <b>Close</b> in its box to select again.</p>
+<h3>The canal building</h3>
+<ol>
+<li>Under <b>Canal building</b>, pick one of the mod's canal buildings, or <b>Make a new canal building…</b>.</li>
+<li>Set the strait it opens, its model (a planned route), the state it stands in and its name.</li>
+<li>Choose whether it can be built in the game. Buildable means: only in that state, and only by a country that owns the whole state. Not buildable means it only exists if start-up history puts it there.</li>
+<li>To have it standing at the start of the game, tick <b>Stands at the start, owned by</b> and type the country. The country must own land in that state.</li>
+<li>Press <b>Save the building</b>, then review and save.</li>
+</ol>
+<p>Only the lines that need to change are touched in the building's file. A building already built in start-up history isn't added twice.</p>
+</section>
+
+<section id="g-ports" data-title="Ports for shore states">
+<h2>Ports for shore states</h2>
+<p>A state on the sea (or on a lake made sea) needs three things, or the game's error.log says it is "coastal but is missing a port hub": a <b>port province</b> on the shore, a <b>naval exit</b> (the sea its ships sail out into) and a <b>port picture</b> on the map.</p>
+<ol>
+<li>In Edit mode, select the state (Shift+click one of its provinces).</li>
+<li>The <b>Port</b> box shows what it has now and suggests a port: the shore province nearest the state's city, and the sea that province touches most. An orange marker on the map shows where the port picture will stand and which way it faces.</li>
+<li>To change it, pick another province or sea from the drop-downs, or press <b>Pick</b> and click a spot in the port province, by the water.</li>
+<li>Press <b>Give this shore state a port</b> (or <b>Change its port</b>), then review and save.</li>
+</ol>
+<p>It writes <span class="key">port =</span> and <span class="key">naval_exit_id =</span> in the state's block in <span class="key">map_data/state_regions</span>, and the picture in <span class="key">generated_map_object_locators_port.txt</span>. Like the game's own ports, the picture stands on land right at the water's edge, turned along the coast.</p>
+</section>
+
+<section id="g-roads" data-title="Roads and railways">
+<h2>Roads and railways</h2>
+<p>The roads and railways you see on the map join the states' spots (city, farm, mine, port, wood): each link starts and ends on a spot, which the game requires, but the path in between is yours to draw. Railways are drawn black and white, roads brown. Between two spots there is one link, a road or a railway, never both.</p>
+<ol>
+<li>In Edit mode, select a state (Shift+click one of its provinces). The <b>Roads and railways</b> box lists its links, and every neighbour: over a land border, or across a strait or the sea.</li>
+<li><b>Connect to all neighbours</b>: pick <b>Railway</b> or <b>Road</b> and press it. Each neighbour with no link gets one, town to town, along a path over land; a link of the other kind becomes the kind you picked (its path stays as it is).</li>
+<li><b>Plan</b> beside a neighbour opens the route planner, with a suggested path drawn on the map in blue, its two ends in yellow. Pick which spot it runs from and to, and road or railway.</li>
+<li>Shape the path: <b>drag</b> a point to move it, <b>double-click</b> the line to add a point, <b>right-click</b> a point to remove it. <b>Suggest a route again</b> starts over.</li>
+<li>The suggested path follows the ground, using the game's height map. Steep slopes cost more, much more for a railway than for a road, so railways keep to valleys and coasts while roads climb more readily. Flat land beside the sea or a river is a little cheaper. The bottom bar says how much the route climbs in all, so you can compare two shapes. If you switch between road and railway, press <b>Suggest a route again</b> to get the path for the new kind.</li>
+<li>Press <b>Save the route</b>. If the two spots were linked already, the new path replaces the old link. <b>Remove this link</b> deletes it.</li>
+<li>Review and save as usual.</li>
+</ol>
+<p><b>Redo routes along the ground</b> re-plans every road and railway of the selected state at once, the links to its neighbours and the ones inside it, with the same ends and the same kind. Pick what happens to <b>long detours</b> first: <b>keep the old path</b> skips any link whose new path would be more than 1.5 times as long (the edit's notes list them, so you can plan them by hand), and <b>take the new path anyway</b> replaces them too. It's one edit, so Undo takes it all back.</p>
+<p>Otherwise, roads and railways already on the map keep their path until you plan them again; only new suggestions follow the ground. It changes only <span class="key">gfx/map/spline_network/spline_network.splnet</span>. A spot that has a picture but no point in that file gets one, right on the picture. In the game, a railway may only show once a state has a Railway building (not yet checked in game).</p>
+</section>
+
+<section id="g-pictures" data-title="Map pictures for new states">
+<h2>Map pictures for new states</h2>
+<p>The game draws a town, farms, mines and forests at each state's city, farm, mine and wood provinces. Their positions are stored per state id in <span class="key">gfx/map/map_object_data</span>. A new state has none at first.</p>
+<ol>
+<li>Save your edits.</li>
+<li>Start the game once with your mod, as far as the main menu, then close it. The game works out positions for the new state by itself and writes them to <span class="key">Documents\Paradox Interactive\Victoria 3\generated</span>.</li>
+<li>Back in Edit mode, press <b>Fill in map pictures</b>. The positions are copied into your mod, and pictures of removed states are taken out. Then review and save.</li>
+</ol>
+<p>A position of -1 means the game placed no picture of that kind, as for many states in the game itself.</p>
+<h3>Drag the pictures (locator editor)</h3>
+<p>Press <b>Drag pictures on the map</b> in the Map pictures box. Every picture shows as a coloured dot (city red, port blue, farm yellow, mine grey, wood green; zoomed in, each has its letter). Drag a dot and let go where the picture should stand. It must land on its own state's land; anywhere else is refused and the dot goes back. Dropped on another province of the same state, that province becomes the state's locator of that kind too, so the picture and its locator stay together. Dragging anywhere but a dot moves the map as usual.</p>
+<h3>Pictures on the wrong land</h3>
+<p>Each picture belongs to its locator province and that province's owner, but the game draws it wherever the position says. After you give away or move provinces, a picture can end up standing on another country's or another state's land. The town then shows, with its name, in the wrong part of a split state: Poland's town with its Polish name drawn on East German land, for example.</p>
+<ol>
+<li>In Edit mode, under Map pictures, press <b>Check picture places</b>. It lists every picture standing on another country's or another state's land. Click one to go to it.</li>
+<li>Press <b>Move them onto their locator provinces</b>. Each picture moves well inside its locator province, kept apart from other pictures there. Then review and save.</li>
+</ol>
+<p>The Problems check lists the same pictures as warnings. Pictures slightly off their province but on the same state's and owner's land are left alone: the game's own files have hundreds of those, and they do no harm.</p>
+</section>
+
+<section id="g-settings" data-title="Mod settings: your naming rules">
+<h2>Mod settings: your naming rules</h2>
+<p>Mods have their own conventions for new files. <b>Mod settings</b> (top bar) sets how the app names everything it makes:</p>
+<ul>
+<li><b>Prefix</b>, like <span class="key">abc_</span>, put wherever <span class="key">{prefix}</span> appears.</li>
+<li>The folder and name of each file it makes: state names, hub names, the hub names script and its trigger.</li>
+<li>Under "Script names and notes": the script key, and the comment written at the top of each file.</li>
+</ul>
+<p>Two places to save:</p>
+<ul>
+<li><b>Save for this mod</b> writes <span class="key">map_editor_settings.json</span> at the top of the mod folder. Share it with your team so everyone's app follows the same rules. The game ignores it.</li>
+<li><b>Save just for me</b> keeps your own settings on this computer. They win over the mod's file. "Forget my own settings" removes them.</li>
+</ul>
+<p>Copies of the game's own files always keep the game's name. Changing a setting doesn't move files the app made earlier: the window lists them so you can move or merge them by hand.</p>
+</section>
+
+<section id="g-safety" data-title="Safety and backups">
+<h2>Safety and backups</h2>
+<ul>
+<li>The game's own files are never changed.</li>
+<li>Nothing in your mod changes until you press Save in the review.</li>
+<li>Each save keeps the files as they were in the app's <span class="key">backups</span> folder (one folder per save, with a list of what changed). <b>Undo the last save</b> puts them back, and refuses if a file changed since, so later work is never lost.</li>
+<li>Check your work in the game before you share it: the app's checker catches many mistakes, but not everything the game checks.</li>
+<li>Folders you never want edited (a team's working copy, a folder of notes) can be protected in the app's <span class="key">settings.json</span>: <span class="key">"protected": [{"name": "Team Mod", "why": "the team's copy"}, {"folder": "D:\Notes"}]</span>. A <b>name</b> protects any mod folder with that name, a <b>folder</b> everything inside it. The Edit panel then says why editing is off.</li>
+</ul>
+</section>
+
+<section id="g-limits" data-title="Limits and things to check">
+<h2>Limits and things to check by hand</h2>
+<ul>
+<li><b>Pops</b> move by province count: the game files don't say where in a state people live.</li>
+<li><b>Traits</b> of a new state aren't copied. Add them by hand.</li>
+<li><b>Other files</b> naming a removed state (events, decisions, scripts) are listed, not changed.</li>
+<li><b>Roads and railways</b> drawn on the map (route graphics) refer to state ids. After merging or splitting states, the game may log errors about them: they only affect how the map looks.</li>
+<li><b>Province shapes</b> can't be redrawn yet.</li>
+<li>Only English names are written for now.</li>
+</ul>
+</section>
+
+<section id="g-cli" data-title="Command line">
+<h2>Command line</h2>
+<p>Everything can also be done from a command window in the app's folder, which is handy for scripts:</p>
+<ul>
+<li><span class="key">python map.py mods</span>: list the mods.</li>
+<li><span class="key">python map.py --mod "My mod" info state STATE_X</span> (or <span class="key">province x123456</span>, <span class="key">country TAG</span>), <span class="key">find coal</span>, <span class="key">check</span>, <span class="key">diff</span>.</li>
+<li><span class="key">python map.py --mod "My mod" edit move x123456 --to STATE_X</span>, and <span class="key">give</span>, <span class="key">new-state</span>, <span class="key">merge</span>, <span class="key">remove-state</span>, <span class="key">locator</span>, <span class="key">pictures</span>, <span class="key">undo-save</span>. Add <span class="key">--dry-run</span> to see what would happen without saving.</li>
+<li><span class="key">python map.py --mod "My mod" render --states STATE_LOWER_EGYPT STATE_SINAI --mode seazones</span>: saves a picture of that area in the <span class="key">Renders</span> folder (mainly so Claude can look at the map). Or <span class="key">--box x0 y0 x1 y1</span> (map pixels, y from the top, as in the bottom bar), or nothing for the whole map. Modes: <span class="key">provinces</span>, <span class="key">states</span>, <span class="key">owners</span>, <span class="key">seazones</span> (land in a pale copy of its naval exit's colour), or any map mode from More… as <span class="key">lens:arable</span>, <span class="key">lens:resource:bg_coal_mining</span>. State and sea names, borders, straits and canals (gold, canals dashed) and the naval routes (blue) are drawn on top. It shows the files as saved, not edits still waiting in the edit list.</li>
+</ul>
+<p><span class="key">--mod</span> takes a folder name in the game's mod folder or a full path. Add <span class="key">--json</span> for output other programs can read.</p>
+</section>
+
+<section id="g-help" data-title="Help and this guide">
+<h2>Help and this guide</h2>
+<p>Each section of the Edit panel has one line under its title saying what it is for, and a <b>?</b> next to the title that opens this guide at its page. Open this guide any time with <b>Guide</b>.</p>
+<p>The start screen can be skipped: untick "Show this screen when the app starts". To see it again, tick the box in this guide's top bar.</p>
+</section>

@@ -1,0 +1,24 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: These already have route points: x1ACBFD, x1BDFFD, x1CFDFD, x1DCBCB, x1ECBFD. Sea lanes are only added to sea with none.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "op": "sea_lanes",
+   "provinces": [
+    "x1ECBFD",
+    "x1DCBCB",
+    "x1CFDFD",
+    "x1BDFFD",
+    "x1ACBFD"
+   ]
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

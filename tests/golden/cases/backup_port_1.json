@@ -1,0 +1,45 @@
+{
+ "bins": {
+  "<MOD>/gfx/map/spline_network/spline_network.splnet": "254eb3da99ace5efb64d112ebd2dd8805bffcf93"
+ },
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_MINNESOTA"
+  ],
+  "steps": [
+   "Click Minnesota (owned by United States of America (USA); its town is Minneapolis) and open its buildings: Port and Naval Base should be in the list you can build.",
+   "Its port should open onto the Lake Superior: hover the port picture, or look at a fleet stationed there (it should sit in the Lake Superior).",
+   "Find the port picture of Minnesota (Duluth). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Duluth."
+  ]
+ },
+ "describe": [
+  "Port for Minnesota: suggested province, out into the suggested sea"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Naval splines: port of Minnesota (3 points, its old lane replaced).",
+    "Minnesota: port x373F2F, ships sail out into Lake Superior (STATE_LAKE_SUPERIOR, naval_exit_id = 3164) (was port x373F2F, naval exit 3164). Port picture at (1999.5, 954.5), turned 127 degrees."
+   ],
+   "what": "Port for Minnesota: suggested province, out into the suggested sea"
+  }
+ ],
+ "ops": [
+  {
+   "op": "port",
+   "state": "STATE_MINNESOTA"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "gfx/map/spline_network/spline_network.splnet"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

@@ -1,0 +1,286 @@
+{
+ "bins": {
+  "<MOD>/gfx/map/spline_network/spline_network.splnet": "9fd70b4ec436ab8046c2936c4a9c9710742e6dec"
+ },
+ "card": {
+  "fleet": true,
+  "run": false,
+  "states": [],
+  "steps": [
+   "Find Test Lake Sea: it should be sea now. Hover it: the tooltip should name it.",
+   "Open the Military screen, pick a fleet, and add Test Lake Sea to its mission. It should be accepted, with no 'No naval route exists' message (the naval routes were added there).",
+   "Look at those seas on the map: a dashed blue naval route should run through each one."
+  ]
+ },
+ "describe": [
+  "Make x01C8C8 sea: new sea state(s) Test Lake Sea (STATE_TEST_LAKE_SEA)",
+  "Naval splines for x01C8C8"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/strategic_regions/cwp_map_editor_water_regions.txt": {
+   "created": false,
+   "diff": [
+    "@@ -22 +22,5 @@",
+    " ",
+    "+region_test_lake_sea = {",
+    "+\tstates = { STATE_TEST_LAKE_SEA }",
+    "+}",
+    "+"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 26,
+   "sha1": "32e120c0145b22375cb1945080eb6defd0db3398"
+  },
+  "<MOD>/common/travel_network/naval_network.txt": {
+   "created": false,
+   "diff": [
+    "@@ -11543,3 +11543,42 @@",
+    " province=xFDA0D8 x=2069 y=2670 type=harbor\t} {",
+    "-province=xFF5559 x=2114 y=2719 type=harbor\t} }",
+    "+province=xFF5559 x=2114 y=2719 type=harbor\t} {",
+    "+province=x01C8C8 x=4397 y=3049 type=sea\t} {",
+    "+province=x01C8C8 x=4401 y=3049 type=sea\t} {",
+    "+province=x01C8C8 x=4408 y=3049 type=sea\t} {",
+    "+province=x01C8C8 x=4415 y=3049 type=sea\t} {",
+    "+province=x01C8C8 x=4388 y=3042 type=sea\t} {",
+    "+province=x01C8C8 x=4392 y=3041 type=sea\t} {",
+    "+province=x01C8C8 x=4405 y=3043 type=sea\t} {",
+    "+province=x01C8C8 x=4408 y=3045 type=sea\t} {",
+    "+province=x01C8C8 x=4414 y=3047 type=sea\t} {",
+    "+province=x01C8C8 x=4422 y=3042 type=sea\t} {",
+    "+province=x01C8C8 x=4381 y=3035 type=sea\t} {",
+    "+province=x01C8C8 x=4389 y=3034 type=sea\t} {",
+    "+province=x01C8C8 x=4391 y=3034 type=sea\t} {",
+    "+province=x01C8C8 x=4404 y=3040 type=sea\t} {",
+    "+province=x01C8C8 x=4410 y=3040 type=sea\t} {",
+    "+province=x01C8C8 x=4421 y=3040 type=sea\t} {",
+    "+province=x01C8C8 x=4422 y=3038 type=sea\t} {",
+    "+province=x01C8C8 x=4381 y=3031 type=sea\t} {",
+    "+province=x01C8C8 x=4388 y=3032 type=sea\t} {",
+    "+province=x01C8C8 x=4390 y=3032 type=sea\t} {",
+    "+province=x01C8C8 x=4401 y=3032 type=sea\t} {",
+    "+province=x01C8C8 x=4408 y=3032 type=sea\t} {",
+    "+province=x01C8C8 x=4379 y=3021 type=sea\t} {",
+    "+province=x01C8C8 x=4383 y=3024 type=sea\t} {",
+    "+province=x01C8C8 x=4397 y=3024 type=sea\t} {",
+    "+province=x01C8C8 x=4398 y=3024 type=sea\t} {",
+    "+province=x01C8C8 x=4405 y=3041 type=sea_from_spline\t} {",
+    "+province=x0212F4 x=4399 y=3024 type=harbor\t} {",
+    "+province=x31D8B4 x=4377 y=3020 type=harbor\t} {",
+    "+province=x46568F x=4390 y=3026 type=harbor\t} {",
+    "+province=x4836F2 x=4415 y=3044 type=harbor\t} {",
+    "+province=x4C9918 x=4406 y=3052 type=harbor\t} {",
+    "+province=x4FA424 x=4393 y=3041 type=harbor\t} {",
+    "+province=x6C9F3E x=4408 y=3033 type=harbor\t} {",
+    "+province=x823263 x=4399 y=3052 type=harbor\t} {",
+    "+province=xA08021 x=4378 y=3022 type=harbor\t} {",
+    "+province=xA6C31B x=4382 y=3030 type=harbor\t} {",
+    "+province=xA9078A x=4423 y=3042 type=harbor\t} {",
+    "+province=xF8E400 x=4423 y=3038 type=harbor\t} }",
+    " connections={ {",
+    "@@ -23917,3 +23956,66 @@",
+    " from=11472 to=11539 \t} {",
+    "-from=11377 to=11540 \t} }",
+    "+from=11377 to=11540 \t} {",
+    "+from=11541 to=11542 \t} {",
+    "+from=11541 to=11547 \t} {",
+    "+from=11542 to=11543 \t} {",
+    "+from=11542 to=11547 \t} {",
+    "+from=11542 to=11548 \t} {",
+    "+from=11543 to=11544 \t} {",
+    "+from=11543 to=11548 \t} {",
+    "+from=11543 to=11549 \t} {",
+    "+from=11543 to=11547 \t} {",
+    "+from=11544 to=11549 \t} {",
+    "+from=11544 to=11548 \t} {",
+    "+from=11545 to=11546 \t} {",
+    "+from=11545 to=11552 \t} {",
+    "+from=11545 to=11553 \t} {",
+    "+from=11546 to=11553 \t} {",
+    "+from=11546 to=11552 \t} {",
+    "+from=11547 to=11548 \t} {",
+    "+from=11547 to=11554 \t} {",
+    "+from=11547 to=11555 \t} {",
+    "+from=11548 to=11549 \t} {",
+    "+from=11548 to=11555 \t} {",
+    "+from=11548 to=11554 \t} {",
+    "+from=11549 to=11555 \t} {",
+    "+from=11550 to=11557 \t} {",
+    "+from=11550 to=11556 \t} {",
+    "+from=11551 to=11558 \t} {",
+    "+from=11552 to=11553 \t} {",
+    "+from=11552 to=11559 \t} {",
+    "+from=11552 to=11560 \t} {",
+    "+from=11552 to=11558 \t} {",
+    "+from=11553 to=11560 \t} {",
+    "+from=11553 to=11561 \t} {",
+    "+from=11553 to=11559 \t} {",
+    "+from=11554 to=11555 \t} {",
+    "+from=11554 to=11561 \t} {",
+    "+from=11555 to=11561 \t} {",
+    "+from=11556 to=11557 \t} {",
+    "+from=11558 to=11559 \t} {",
+    "+from=11559 to=11560 \t} {",
+    "+from=11559 to=11564 \t} {",
+    "+from=11559 to=11563 \t} {",
+    "+from=11560 to=11561 \t} {",
+    "+from=11560 to=11564 \t} {",
+    "+from=11561 to=11562 \t} {",
+    "+from=11561 to=11566 \t} {",
+    "+from=11561 to=11565 \t} {",
+    "+from=11563 to=11564 \t} {",
+    "+from=11565 to=11566 \t} {",
+    "+from=11549 to=11550 \t} {",
+    "+from=11554 to=11567 \t} {",
+    "+from=11547 to=11567 \t} {",
+    "+from=11566 to=11568 \t} {",
+    "+from=11563 to=11569 \t} {",
+    "+from=11560 to=11570 \t} {",
+    "+from=11549 to=11571 \t} {",
+    "+from=11543 to=11572 \t} {",
+    "+from=11546 to=11573 \t} {",
+    "+from=11562 to=11574 \t} {",
+    "+from=11541 to=11575 \t} {",
+    "+from=11563 to=11576 \t} {",
+    "+from=11558 to=11577 \t} {",
+    "+from=11550 to=11578 \t} {",
+    "+from=11557 to=11579 \t} }",
+    " "
+   ],
+   "format": {
+    "bom": true,
+    "crlf": false
+   },
+   "lines": 24021,
+   "sha1": "2b508afb1aeb2e63d64fb2dadef7c8e2a487e04c"
+  },
+  "<MOD>/localization/english/cwp/map/map_editor_states_l_english.yml": {
+   "created": false,
+   "diff": [
+    "@@ -13,2 +13,4 @@",
+    "  region_lake_superior: \"Lake Superior\"",
+    "+ STATE_TEST_LAKE_SEA: \"Test Lake Sea\"",
+    "+ region_test_lake_sea: \"Test Lake Sea\"",
+    " "
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 16,
+   "sha1": "64756e67ecec45d93d4864a8305261c13cfb032d"
+  },
+  "<MOD>/map_data/default.map": {
+   "created": false,
+   "diff": [
+    "@@ -7,6 +7,6 @@",
+    " sea_starts = {",
+    "-\tx40D9DB x3BDCFA x46C8FA x47DCFA x48FAFA x08FAFA x0AC8FA x0FDCFA x0EC8FA x0D61A4 x14FAFA x709ACF x16FAFA x2DAEF1 x6DFBFB x1B77CD x15C8C8 xDA6DF6 x837BBA x807D98 x807D99 x3DCACA x43DEFC xCF4DEF x9F5EB0 xD55EAD x9137A4 x9F5EAE x6DC9F4 x405E94 x9F2781 x8ADE90 xB56DB4 x316868 x6FDEFC x65CDFC x6640E1 x49C9C9 x3B70B1 x2D4F87 x81A0D2 x48FDFD x92AED0 x2863CB x80C2E0 x69C9C9 x74FBFB x0DCACA xA3CEF4 x0ECACA x0D74CA x1FC9E5 xA3CDF4 x18FCFC x1ACAFC x4499CD x1FDEFC x858CBF x26CAFC x29CACA x0D61DC x2BDEFC x31CACA x16FCFA x36CAFC x2A95FA x5FDDFB x4989FF x386DCD x51B8B8 x56C9FB x78FCFC x4FDDFB x2B5CB8 x4FDCFA x56C8FA x54FAFA x6FDEFC x5CFAFA x61C8C8 x63DCFA x28FBFB x39C9C9 x16C9FB x0FDDFB x7BDCFA x00FBFB x03DDFB x755BD2 xA87DDC x6644E1 x2861CB x405B92 xA63FD5 x32C9FB x340EED x807D97 x39CACA x43DDFB x341ABA x3d6a6a xb6cece xC64499 x619BED x20CCE0 x70FBFB x6FDDFB x1ACBFD x1BDFFD x1CFDFD x1DCBCB x1ECBFD",
+    "+\tx40D9DB x3BDCFA x46C8FA x47DCFA x48FAFA x08FAFA x0AC8FA x0FDCFA x0EC8FA x0D61A4 x14FAFA x709ACF x16FAFA x2DAEF1 x6DFBFB x1B77CD x15C8C8 xDA6DF6 x837BBA x807D98 x807D99 x3DCACA x43DEFC xCF4DEF x9F5EB0 xD55EAD x9137A4 x9F5EAE x6DC9F4 x405E94 x9F2781 x8ADE90 xB56DB4 x316868 x6FDEFC x65CDFC x6640E1 x49C9C9 x3B70B1 x2D4F87 x81A0D2 x48FDFD x92AED0 x2863CB x80C2E0 x69C9C9 x74FBFB x0DCACA xA3CEF4 x0ECACA x0D74CA x1FC9E5 xA3CDF4 x18FCFC x1ACAFC x4499CD x1FDEFC x858CBF x26CAFC x29CACA x0D61DC x2BDEFC x31CACA x16FCFA x36CAFC x2A95FA x5FDDFB x4989FF x386DCD x51B8B8 x56C9FB x78FCFC x4FDDFB x2B5CB8 x4FDCFA x56C8FA x54FAFA x6FDEFC x5CFAFA x61C8C8 x63DCFA x28FBFB x39C9C9 x16C9FB x0FDDFB x7BDCFA x00FBFB x03DDFB x755BD2 xA87DDC x6644E1 x2861CB x405B92 xA63FD5 x32C9FB x340EED x807D97 x39CACA x43DDFB x341ABA x3d6a6a xb6cece xC64499 x619BED x20CCE0 x70FBFB x6FDDFB x1ACBFD x1BDFFD x1CFDFD x1DCBCB x1ECBFD x01C8C8",
+    " }",
+    " lakes = {",
+    "-\tx01C8C8 x02C8FA x0BDCFA x0CFAFA x0DC8C8 x4CFAFA x4DC8C8 x4EC8FA x0FDFFD x10FDFD x11CBCB x12CBFD x14FDFD x15CBCB x16CBFD x17DFFD x18FDFD x1FDFFD x20FDFD x1AFEFE x1BD6FE x10CCE0 x11FEE0 x12FECC x14E0CC x15FECC x16CCE0 x17E0E0 x18CCFE x19E0CC x1ECCFE x1FFECC x20E0CC x0001FF x01DEC8 x1114E9 x492BDE x01E1CB x01E0CA x01E1C9 x01DFC8 x01E0C8 x47B037 x3ff40b x01e0c9 x76C8FA",
+    "+ x02C8FA x0BDCFA x0CFAFA x0DC8C8 x4CFAFA x4DC8C8 x4EC8FA x0FDFFD x10FDFD x11CBCB x12CBFD x14FDFD x15CBCB x16CBFD x17DFFD x18FDFD x1FDFFD x20FDFD x1AFEFE x1BD6FE x10CCE0 x11FEE0 x12FECC x14E0CC x15FECC x16CCE0 x17E0E0 x18CCFE x19E0CC x1ECCFE x1FFECC x20E0CC x0001FF x01DEC8 x1114E9 x492BDE x01E1CB x01E0CA x01E1C9 x01DFC8 x01E0C8 x47B037 x3ff40b x01e0c9 x76C8FA",
+    " }"
+   ],
+   "format": {
+    "bom": false,
+    "crlf": true
+   },
+   "lines": 13,
+   "sha1": "500f11e772bebbeef110bef2af1f98928ec06e7b"
+  },
+  "<MOD>/map_data/province_terrains.txt": {
+   "created": false,
+   "diff": [
+    "@@ -40874,3 +40874,3 @@",
+    " x0CFAFA=\"lakes\"",
+    "-x01C8C8=\"lakes\"",
+    "+x01C8C8=\"ocean\"",
+    " x11FEE0=\"lakes\""
+   ],
+   "format": {
+    "bom": false,
+    "crlf": true
+   },
+   "lines": 40880,
+   "sha1": "730b0d528912f1810d711c1bdddb39920104da73"
+  },
+  "<MOD>/map_data/state_regions/99_seas.txt": {
+   "created": false,
+   "diff": [
+    "@@ -740 +740,6 @@",
+    " ",
+    "+STATE_TEST_LAKE_SEA = {",
+    "+    id = 3165",
+    "+    provinces = { \"x01C8C8\" }",
+    "+}",
+    "+"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 745,
+   "sha1": "b1dd6a7dbb97848ef489b642a69203d2c400d89f"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "New sea state STATE_TEST_LAKE_SEA (Test Lake Sea), id 3165, in 99_seas.txt; its own water strategic region region_test_lake_sea in common/strategic_regions/cwp_map_editor_water_regions.txt.",
+    "x01C8C8: now sea (default.map sea_starts, terrain ocean).",
+    "Sea lanes added to naval_network.txt (39 points, 63 links, numbered from 11541): Test Lake Sea (x01C8C8): 26 lane points, 1 centre, 12 harbours (1 piece(s) joined without a straight water line: check).",
+    "Land states on its shore: Götaland, Svealand. None of them has a port or naval exit here yet; give one a port (Locator: port) and a naval exit to use it.",
+    "Ships can only reach it from the ocean if a strait or canal joins it (e.g. a St. Lawrence canal), unless the game's route grid bridges a short gap by itself: check in game."
+   ],
+   "what": "Make x01C8C8 sea: new sea state(s) Test Lake Sea (STATE_TEST_LAKE_SEA)"
+  },
+  {
+   "notes": [
+    "Naval splines added to gfx/map/spline_network/spline_network.splnet (the mod's own copy of the game's file; Test Lake Sea got a hub): ."
+   ],
+   "what": "Naval splines for x01C8C8"
+  }
+ ],
+ "ops": [
+  {
+   "op": "water",
+   "provinces": [
+    "x01C8C8"
+   ],
+   "seas": [
+    {
+     "key": "STATE_TEST_LAKE_SEA",
+     "name": "Test Lake Sea",
+     "province": "x01C8C8"
+    }
+   ],
+   "to": "sea"
+  },
+  {
+   "op": "naval_splines",
+   "provinces": [
+    "x01C8C8"
+   ]
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/strategic_regions/cwp_map_editor_water_regions.txt",
+   "common/travel_network/naval_network.txt",
+   "gfx/map/spline_network/spline_network.splnet",
+   "localization/english/cwp/map/map_editor_states_l_english.yml",
+   "map_data/default.map",
+   "map_data/province_terrains.txt",
+   "map_data/state_regions/99_seas.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

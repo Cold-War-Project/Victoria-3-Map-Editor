@@ -1,0 +1,22 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: GBR already owns all of them.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "country": "GBR",
+   "op": "give",
+   "pops": "share",
+   "provinces": [
+    "x82F715"
+   ]
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

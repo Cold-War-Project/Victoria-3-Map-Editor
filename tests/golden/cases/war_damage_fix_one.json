@@ -1,0 +1,76 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Click Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin) and hover each owner's part: each should show devastation (war damage) now."
+  ]
+ },
+ "describe": [
+  "Add missing war damage lines in STATE_BRANDENBURG"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/history/states/00_states.txt": {
+   "created": false,
+   "diff": [
+    "@@ -2042,2 +2042,5 @@",
+    " \t\tregion_state:POL = { add_devastation = 60 } # start_history devastation: war damage 0.39, ground, bombing",
+    "+\t\tregion_state:FRA = { add_devastation = 60 } # war damage copied by the map editor from DDR",
+    "+\t\tregion_state:GBR = { add_devastation = 60 } # war damage copied by the map editor from DDR",
+    "+\t\tregion_state:USA = { add_devastation = 60 } # war damage copied by the map editor from DDR",
+    " \t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 47531,
+   "sha1": "1ef76c3310b587febe7cde9e89c53080206dc411"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "Brandenburg: war damage for FRA (60), GBR (60), USA (60) from DDR."
+   ],
+   "what": "Add missing war damage lines in STATE_BRANDENBURG"
+  }
+ ],
+ "ops": [
+  {
+   "op": "war_damage_fix",
+   "states": [
+    "STATE_BRANDENBURG"
+   ]
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/history/states/00_states.txt"
+  ],
+  "fixed": [
+   [
+    "note",
+    "STATE_BRANDENBURG",
+    "France (FRA)'s part of Brandenburg has no war damage, but DDR 60, POL 60 do."
+   ],
+   [
+    "note",
+    "STATE_BRANDENBURG",
+    "United Kingdom (GBR)'s part of Brandenburg has no war damage, but DDR 60, POL 60 do."
+   ],
+   [
+    "note",
+    "STATE_BRANDENBURG",
+    "United States of America (USA)'s part of Brandenburg has no war damage, but DDR 60, POL 60 do."
+   ]
+  ],
+  "new": []
+ }
+}

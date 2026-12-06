@@ -1,0 +1,32 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: The line doesn't cut right through any of those provinces. Draw it from one side of a province to the other.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "_new": {
+    "x43E776": "xA41EDD"
+   },
+   "a": [
+    4390,
+    775.5
+   ],
+   "b": [
+    4420,
+    775.5
+   ],
+   "new_side": "north",
+   "op": "split_line",
+   "provinces": [
+    "x43E776"
+   ]
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

@@ -1,0 +1,238 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Find Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin). Hover its land: 1 province(s) were moved into it (x28CEC2). The border of the state should follow the new shape."
+  ]
+ },
+ "describe": [
+  "Move x28CEC2 to Brandenburg (STATE_BRANDENBURG) (25% of the pops)"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/history/buildings/00_west_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -23059,3 +23059,3 @@",
+    " \t\t\t\t\t\tcountry=\"c:POL\"",
+    "-\t\t\t\t\t\tlevels=4",
+    "+\t\t\t\t\t\tlevels=5",
+    " \t\t\t\t\t}",
+    "@@ -23073,2 +23073,8 @@",
+    " \t\t\t\t\t\tregion=\"STATE_BRANDENBURG\"",
+    "+\t\t\t\t\t}",
+    "+\t\t\t\t\tbuilding={",
+    "+\t\t\t\t\t\ttype=\"building_financial_district\"",
+    "+\t\t\t\t\t\tcountry=\"c:POL\"",
+    "+\t\t\t\t\t\tlevels=1",
+    "+\t\t\t\t\t\tregion=\"STATE_POSEN\"",
+    " \t\t\t\t\t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 28392,
+   "sha1": "f0ec3fe6cd19561ae1e02f8034e7560d94dd4346"
+  },
+  "<MOD>/common/history/buildings/02_east_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1650,3 +1650,3 @@",
+    " \t\t\t\t\t\tcountry=\"c:POL\"",
+    "-\t\t\t\t\t\tlevels=14",
+    "+\t\t\t\t\t\tlevels=13",
+    " \t\t\t\t\t}",
+    "@@ -1662,3 +1662,3 @@",
+    " \t\t\t\t\t\tcountry=\"c:POL\"",
+    "-\t\t\t\t\t\tlevels=7",
+    "+\t\t\t\t\t\tlevels=6",
+    " \t\t\t\t\t\tregion=\"STATE_POSEN\""
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 4685,
+   "sha1": "8263fe924573ceda1340446f309041e608b4cffc"
+  },
+  "<MOD>/common/history/pops/00_west_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1023,3 +1023,3 @@",
+    " \t\t\t\tculture = north_german",
+    "-\t\t\t\tsize = 364250",
+    "+\t\t\t\tsize = 776520",
+    " \t\t\t}",
+    "@@ -1027,12 +1027,12 @@",
+    " \t\t\t\tculture = polish",
+    "-\t\t\t\tsize = 334000",
+    "-\t\t\t}",
+    "-\t\t\tcreate_pop = {",
+    "-\t\t\t\tculture = north_german",
+    "-\t\t\t\treligion = catholic",
+    "-\t\t\t\tsize = 38056",
+    "-\t\t\t}",
+    "-\t\t\tcreate_pop = {",
+    "-\t\t\t\tculture = ashkenazi",
+    "-\t\t\t\tsize = 14380",
+    "+\t\t\t\tsize = 687450",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = north_german",
+    "+\t\t\t\treligion = catholic",
+    "+\t\t\t\tsize = 66364",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = ashkenazi",
+    "+\t\t\t\tsize = 21113",
+    " \t\t\t}",
+    "@@ -1041,3 +1041,3 @@",
+    " \t\t\t\treligion = catholic",
+    "-\t\t\t\tsize = 5732",
+    "+\t\t\t\tsize = 6688",
+    " \t\t\t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 1437,
+   "sha1": "7b17f6a5d1eca8e5458d6416e94d2b73bc158a4f"
+  },
+  "<MOD>/common/history/pops/02_east_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -222,7 +222,7 @@",
+    " \t\t\t\tculture = north_german",
+    "-\t\t\t\tsize = 1649082",
+    "-\t\t\t}",
+    "-\t\t\tcreate_pop = {",
+    "-\t\t\t\tculture = polish",
+    "-\t\t\t\tsize = 1413798",
+    "+\t\t\t\tsize = 1236812",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = polish",
+    "+\t\t\t\tsize = 1060348",
+    " \t\t\t}",
+    "@@ -231,7 +231,7 @@",
+    " \t\t\t\treligion = catholic",
+    "-\t\t\t\tsize = 113233",
+    "-\t\t\t}",
+    "-\t\t\tcreate_pop = {",
+    "-\t\t\t\tculture = ashkenazi",
+    "-\t\t\t\tsize = 26932",
+    "+\t\t\t\tsize = 84925",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = ashkenazi",
+    "+\t\t\t\tsize = 20199",
+    " \t\t\t}",
+    "@@ -240,3 +240,3 @@",
+    " \t\t\t\treligion = catholic",
+    "-\t\t\t\tsize = 3822",
+    "+\t\t\t\tsize = 2866",
+    " \t\t\t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 760,
+   "sha1": "58ee4de1730b87783fa166d843dfea2037a0c411"
+  },
+  "<MOD>/common/history/states/00_states.txt": {
+   "created": false,
+   "diff": [
+    "@@ -2014,2 +2014,3 @@",
+    " \t\t\towned_provinces = {",
+    "+\t\t\t\tx28CEC2",
+    " \t\t\t\tx60BF20",
+    "@@ -3532,3 +3533,2 @@",
+    " \t\t\t\tx2141A0",
+    "-\t\t\t\tx28CEC2",
+    " \t\t\t\tx2E6001"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 47528,
+   "sha1": "7a3b26bc51910eccadc3d77fe757e9b2ad30b534"
+  },
+  "<MOD>/map_data/state_regions/00_west_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1956,3 +1956,3 @@",
+    "     subsistence_building = \"building_subsistence_farm\"",
+    "-    provinces = { \"x069CFB\" \"x43E776\" \"x60BF20\" \"x61C0A0\" \"x82F715\" \"x83B1A8\" \"x9B9076\" \"x9E7304\" \"xA040A0\" \"xA41EDD\" \"xA65DA6\" \"xB90BFF\" \"xF77289\" \"xF8D457\" }",
+    "+    provinces = { \"x069CFB\" \"x28CEC2\" \"x43E776\" \"x60BF20\" \"x61C0A0\" \"x82F715\" \"x83B1A8\" \"x9B9076\" \"x9E7304\" \"xA040A0\" \"xA41EDD\" \"xA65DA6\" \"xB90BFF\" \"xF77289\" \"xF8D457\" }",
+    "     traits = { \"state_trait_lusatian_lignite\" \"state_trait_berlin_lakes\" }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 2423,
+   "sha1": "21eff94cd17656561699da579b4d78b4a3728851"
+  },
+  "<MOD>/map_data/state_regions/02_east_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -184,3 +184,3 @@",
+    "     subsistence_building = \"building_subsistence_farm\"",
+    "-    provinces = { \"x085962\" \"x1FA1E1\" \"x2141A0\" \"x28CEC2\" \"x2E6001\" \"x41E0A0\" \"x514C51\" \"x635336\" \"x999CEE\" \"xC02121\" \"xC32D8B\" \"xE513C0\" \"xF962B2\" \"xFCC7B7\" }",
+    "+    provinces = { \"x085962\" \"x1FA1E1\" \"x2141A0\" \"x2E6001\" \"x41E0A0\" \"x514C51\" \"x635336\" \"x999CEE\" \"xC02121\" \"xC32D8B\" \"xE513C0\" \"xF962B2\" \"xFCC7B7\" }",
+    "     traits = { \"state_trait_good_soils\" }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 707,
+   "sha1": "0e915cbc4b1849d942a1ebba5ccfb75e380beb0c"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "1 province(s) of POL moved from STATE_POSEN to STATE_BRANDENBURG.",
+    "25% of POL's pops in STATE_POSEN (801,717 people) moved to STATE_BRANDENBURG.",
+    "7% of POL's building levels in STATE_POSEN went to STATE_BRANDENBURG: 2 level(s) of 2 building(s), 2 added to POL's buildings already there."
+   ],
+   "what": "Move x28CEC2 to Brandenburg (STATE_BRANDENBURG) (25% of the pops)"
+  }
+ ],
+ "ops": [
+  {
+   "building_share": "",
+   "op": "move",
+   "pop_share": 25,
+   "pops": "custom",
+   "provinces": [
+    "x28CEC2"
+   ],
+   "to": "STATE_BRANDENBURG"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/history/buildings/00_west_europe.txt",
+   "common/history/buildings/02_east_europe.txt",
+   "common/history/pops/00_west_europe.txt",
+   "common/history/pops/02_east_europe.txt",
+   "common/history/states/00_states.txt",
+   "map_data/state_regions/00_west_europe.txt",
+   "map_data/state_regions/02_east_europe.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

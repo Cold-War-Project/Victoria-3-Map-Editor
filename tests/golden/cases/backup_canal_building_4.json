@@ -1,0 +1,44 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [],
+  "steps": [
+   "Open the buildings of the state with the canal: building_detroit_river should be there already, owned by United States of America (USA)."
+  ]
+ },
+ "describe": [
+  "Canal building building_detroit_river for canal_detroit_river (built for USA at the start)"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "building_detroit_river: opens canal_detroit_river; model cwp_detroit_river_canal_entity at cwp_detroit_river_canal_locator; can't be built in game; already built at the start in 05_north_america.txt."
+   ],
+   "what": "Canal building building_detroit_river for canal_detroit_river (built for USA at the start)"
+  }
+ ],
+ "ops": [
+  {
+   "buildable": false,
+   "building": "building_detroit_river",
+   "built": {
+    "country": "USA"
+   },
+   "canal": "detroit_river",
+   "name": "Detroit River Canal System",
+   "op": "canal_building",
+   "state": "STATE_MICHIGAN",
+   "strait": "canal_detroit_river"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

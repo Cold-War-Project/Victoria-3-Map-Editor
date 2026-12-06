@@ -1,0 +1,92 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Click Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin), then East Germany (DDR)'s part of it, and open Population: about 1,066,804 people (the game rounds a little), of these cultures: north_german, polish."
+  ]
+ },
+ "describe": [
+  "DDR's pops in Brandenburg"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/history/pops/00_west_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1007,3 +1007,3 @@",
+    " \t\t\t\treligion = protestant",
+    "-\t\t\t\tsize = 1568019",
+    "+\t\t\t\tsize = 784009",
+    " \t\t\t}",
+    "@@ -1018,2 +1018,7 @@",
+    " \t\t\t\tsize = 76237",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = polish",
+    "+\t\t\t\treligion = catholic",
+    "+\t\t\t\tsize = 1234",
+    " \t\t\t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 1442,
+   "sha1": "2b612b6523e86d67a5f0f5d4a38a5ee5266c4e19"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "DDR's pops in Brandenburg: 4 pop(s), 1,066,804 people (was 1,849,580)."
+   ],
+   "what": "DDR's pops in Brandenburg"
+  }
+ ],
+ "ops": [
+  {
+   "op": "state_pops",
+   "pops": [
+    {
+     "culture": "north_german",
+     "i": 0,
+     "religion": "protestant",
+     "size": 784009
+    },
+    {
+     "culture": "north_german",
+     "i": 1,
+     "religion": "atheist",
+     "size": 205324
+    },
+    {
+     "culture": "north_german",
+     "i": 2,
+     "religion": "catholic",
+     "size": 76237
+    },
+    {
+     "culture": "polish",
+     "i": null,
+     "religion": "catholic",
+     "size": 1234
+    }
+   ],
+   "state": "STATE_BRANDENBURG",
+   "tag": "DDR"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/history/pops/00_west_europe.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

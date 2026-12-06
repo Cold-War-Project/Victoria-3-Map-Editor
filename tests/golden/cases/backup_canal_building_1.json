@@ -1,0 +1,44 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [],
+  "steps": [
+   "Open the buildings of the state with the canal: building_beauharnois_strait should be there already, owned by Canada (CAN)."
+  ]
+ },
+ "describe": [
+  "Canal building building_beauharnois_strait for canal_st_lawrence (built for CAN at the start)"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "building_beauharnois_strait: opens canal_st_lawrence; model cwp_st_lawrence_canal_entity at cwp_st_lawrence_canal_locator; can't be built in game; already built at the start in 16_special.txt."
+   ],
+   "what": "Canal building building_beauharnois_strait for canal_st_lawrence (built for CAN at the start)"
+  }
+ ],
+ "ops": [
+  {
+   "buildable": false,
+   "building": "building_beauharnois_strait",
+   "built": {
+    "country": "CAN"
+   },
+   "canal": "st_lawrence",
+   "name": "Beauharnois Canal",
+   "op": "canal_building",
+   "state": "STATE_QUEBEC",
+   "strait": "canal_st_lawrence"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

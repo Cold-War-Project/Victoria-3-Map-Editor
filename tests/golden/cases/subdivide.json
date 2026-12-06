@@ -1,0 +1,131 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Find Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin): the 1 cut province(s) should now be many smaller provinces (about 20 pixels across each) with clean borders, no stray dots. Hover a few: each should belong to the same state and owner as before."
+  ]
+ },
+ "describe": [
+  "Cut x069CFB into pieces of about 20 px"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/history/states/00_states.txt": {
+   "created": false,
+   "diff": [
+    "@@ -2002,4 +2002,14 @@",
+    " \t\t\t\tx069CFB",
+    "+\t\t\t\tx3A0E23",
+    "+\t\t\t\tx3DFA4B",
+    "+\t\t\t\tx3FFE77",
+    "+\t\t\t\tx432F8A",
+    "+\t\t\t\tx439721",
+    "+\t\t\t\tx574B7B",
+    "+\t\t\t\tx5AE7C9",
+    " \t\t\t\tx61C0A0",
+    "+\t\t\t\tx6803CC",
+    " \t\t\t\tx83B1A8",
+    "+\t\t\t\tx8FAE96",
+    "+\t\t\t\tx969C06",
+    " \t\t\t\tx9B9076",
+    "@@ -2007,3 +2017,10 @@",
+    " \t\t\t\txA040A0",
+    "+\t\t\t\txA096A1",
+    " \t\t\t\txA65DA6",
+    "+\t\t\t\txA82348",
+    "+\t\t\t\txAD4D15",
+    "+\t\t\t\txC16995",
+    "+\t\t\t\txC35F7E",
+    "+\t\t\t\txCCD4D1",
+    "+\t\t\t\txEE5863",
+    " \t\t\t\txF8D457"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 47545,
+   "sha1": "463c06ff980ac5984ece41993880746659154858"
+  },
+  "<MOD>/map_data/province_terrains.txt": {
+   "created": false,
+   "diff": [
+    "@@ -20651,2 +20651,19 @@",
+    " x069CFB=\"forest\"",
+    "+x439721=\"forest\"",
+    "+x3A0E23=\"forest\"",
+    "+x3FFE77=\"forest\"",
+    "+x969C06=\"forest\"",
+    "+x8FAE96=\"forest\"",
+    "+x5AE7C9=\"forest\"",
+    "+xCCD4D1=\"forest\"",
+    "+x6803CC=\"forest\"",
+    "+xEE5863=\"forest\"",
+    "+xA82348=\"forest\"",
+    "+xA096A1=\"forest\"",
+    "+xC35F7E=\"forest\"",
+    "+x3DFA4B=\"forest\"",
+    "+x574B7B=\"forest\"",
+    "+xC16995=\"forest\"",
+    "+x432F8A=\"forest\"",
+    "+xAD4D15=\"forest\"",
+    " xE000A0=\"plains\""
+   ],
+   "format": {
+    "bom": false,
+    "crlf": true
+   },
+   "lines": 40897,
+   "sha1": "367ccb3f2b00db76aac713be59a33586ecf7bb46"
+  },
+  "<MOD>/map_data/state_regions/00_west_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1956,3 +1956,3 @@",
+    "     subsistence_building = \"building_subsistence_farm\"",
+    "-    provinces = { \"x069CFB\" \"x43E776\" \"x60BF20\" \"x61C0A0\" \"x82F715\" \"x83B1A8\" \"x9B9076\" \"x9E7304\" \"xA040A0\" \"xA41EDD\" \"xA65DA6\" \"xB90BFF\" \"xF77289\" \"xF8D457\" }",
+    "+    provinces = { \"x069CFB\" \"x3A0E23\" \"x3DFA4B\" \"x3FFE77\" \"x432F8A\" \"x439721\" \"x43E776\" \"x574B7B\" \"x5AE7C9\" \"x60BF20\" \"x61C0A0\" \"x6803CC\" \"x82F715\" \"x83B1A8\" \"x8FAE96\" \"x969C06\" \"x9B9076\" \"x9E7304\" \"xA040A0\" \"xA096A1\" \"xA41EDD\" \"xA65DA6\" \"xA82348\" \"xAD4D15\" \"xB90BFF\" \"xC16995\" \"xC35F7E\" \"xCCD4D1\" \"xEE5863\" \"xF77289\" \"xF8D457\" }",
+    "     traits = { \"state_trait_lusatian_lignite\" \"state_trait_berlin_lakes\" }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 2423,
+   "sha1": "e738eb681cdb69d985f16b883144d34c4c13d337"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "17 new province(s), pieces of about 20 px: x069CFB (365 px) into 18 (14-26 px). Each piece stays in its province's state, with the same owner, terrain and lists; pops and buildings don't change."
+   ],
+   "what": "Cut x069CFB into pieces of about 20 px"
+  }
+ ],
+ "ops": [
+  {
+   "op": "subdivide",
+   "provinces": [
+    "x069CFB"
+   ],
+   "size": 20
+  }
+ ],
+ "png": "5012c6f13dc45b590319fe8c7aebb4a3c130b021",
+ "problems": {
+  "files": [
+   "common/history/states/00_states.txt",
+   "map_data/province_terrains.txt",
+   "map_data/provinces.png",
+   "map_data/state_regions/00_west_europe.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

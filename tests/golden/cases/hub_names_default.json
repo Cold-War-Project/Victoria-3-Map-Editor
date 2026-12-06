@@ -1,0 +1,85 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Find Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Testburg). Hover each picture: the names should be town Testburg, farm Testfeld, mine Cottbus, logging camp Testwald.",
+   "Find the town picture of Brandenburg (Testburg). It stands on East Germany (DDR)'s land. Hover it: the tooltip should say Testburg.",
+   "Find the farm picture of Brandenburg (Testfeld). It stands on East Germany (DDR)'s land. Hover it: the tooltip should say Testfeld.",
+   "Find the mine picture of Brandenburg (Cottbus). It stands on East Germany (DDR)'s land. Hover it: the tooltip should say Cottbus.",
+   "Find the logging camp picture of Brandenburg (Testwald). It stands on East Germany (DDR)'s land. Hover it: the tooltip should say Testwald."
+  ]
+ },
+ "describe": [
+  "Hub names of Brandenburg: set the default names"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/localization/english/replace/map/cwp_map_names_l_english.yml": {
+   "created": false,
+   "diff": [
+    "@@ -101,3 +101,3 @@",
+    "  HUB_NAME_STATE_SCHLESWIG_HOLSTEIN_wood: \"Lübeck\"  # vanilla: Itzehoe",
+    "- HUB_NAME_STATE_BRANDENBURG_wood: \"Frankfurt an der Oder\"  # vanilla: Stargard",
+    "+ HUB_NAME_STATE_BRANDENBURG_wood: \"Testwald\"  # vanilla: Stargard",
+    "  HUB_NAME_STATE_SAXONY_farm: \"Zwickau\"  # vanilla: Erfurt"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 628,
+   "sha1": "4770072693302f81e7df0df8f2dec80a75e7ea89"
+  },
+  "<MOD>/localization/english/replace/map/map_editor_hub_names_l_english.yml": {
+   "created": false,
+   "diff": [
+    "@@ -21,2 +21,4 @@",
+    "  HUB_NAME_STATE_YEMEN_port: \"Aden\"  # was: al-Hudaydah",
+    "+ HUB_NAME_STATE_BRANDENBURG_city: \"Testburg\"  # was: Berlin",
+    "+ HUB_NAME_STATE_BRANDENBURG_farm: \"Testfeld\"  # was: Potsdam",
+    " "
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 24,
+   "sha1": "17497c833127dc9f9423f1e679c35c7a461b2e15"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "Brandenburg, the default: city Testburg, farm Testfeld, wood Testwald."
+   ],
+   "what": "Hub names of Brandenburg: set the default names"
+  }
+ ],
+ "ops": [
+  {
+   "culture": null,
+   "names": {
+    "city": "Testburg",
+    "farm": "Testfeld",
+    "mine": "",
+    "wood": "Testwald"
+   },
+   "op": "hub_names",
+   "state": "STATE_BRANDENBURG"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "localization/english/replace/map/cwp_map_names_l_english.yml",
+   "localization/english/replace/map/map_editor_hub_names_l_english.yml"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

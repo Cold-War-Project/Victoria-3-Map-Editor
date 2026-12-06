@@ -1,0 +1,21 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: There's no country with the tag ZZZ (common/country_definitions).",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "country": "ZZZ",
+   "op": "give",
+   "provinces": [
+    "x178C99"
+   ]
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

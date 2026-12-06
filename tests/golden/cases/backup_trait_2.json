@@ -1,0 +1,52 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [],
+  "steps": [
+   "Hover the trait Lusatian Lignite Fields on a state that has it: its name, icon and effects should be the new ones."
+  ]
+ },
+ "describe": [
+  "Change the trait state_trait_lusatian_lignite (Lusatian Lignite Fields)"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Changed state_trait_lusatian_lignite in 05_western_europe_traits.txt."
+   ],
+   "what": "Change the trait state_trait_lusatian_lignite (Lusatian Lignite Fields)"
+  }
+ ],
+ "ops": [
+  {
+   "icon": "gfx/interface/icons/state_trait_icons/resources_ore.dds",
+   "key": "state_trait_lusatian_lignite",
+   "modifiers": {
+    "building_coal_mine_throughput_add": "0.1"
+   },
+   "name": "Lusatian Lignite Fields",
+   "new": false,
+   "op": "trait",
+   "tech_modifiers": [
+    {
+     "modifiers": {
+      "building_coal_mine_throughput_add": "0.15"
+     },
+     "technologies": [
+      "bucket_wheel_excavators"
+     ]
+    }
+   ]
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

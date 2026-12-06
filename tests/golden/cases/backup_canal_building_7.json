@@ -1,0 +1,39 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [],
+  "steps": [
+   "Open the buildings of the state with the canal: building_south_shore_strait should be in the list you can build."
+  ]
+ },
+ "describe": [
+  "Canal building building_south_shore_strait"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "building_south_shore_strait: can be built in Quebec by a country owning all of it."
+   ],
+   "what": "Canal building building_south_shore_strait"
+  }
+ ],
+ "ops": [
+  {
+   "buildable": true,
+   "building": "building_south_shore_strait",
+   "name": "South Shore Canal",
+   "op": "canal_building",
+   "state": "STATE_QUEBEC"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

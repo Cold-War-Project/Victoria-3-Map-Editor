@@ -1,0 +1,46 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_MICHIGAN"
+  ],
+  "steps": [
+   "Find Michigan (owned by United States of America (USA); its town is Detroit). Hover each picture: the names should be town Detroit, port Detroit, farm Lansing, mine Houghton, logging camp Grand Rapids.",
+   "Find the town picture of Michigan (Detroit). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Detroit.",
+   "Find the farm picture of Michigan (Lansing). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Lansing.",
+   "Find the mine picture of Michigan (Houghton). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Houghton.",
+   "Find the logging camp picture of Michigan (Grand Rapids). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Grand Rapids.",
+   "Find the port picture of Michigan (Detroit). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Detroit."
+  ]
+ },
+ "describe": [
+  "Hub names of Michigan: set the default names"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Michigan, the default: no change."
+   ],
+   "what": "Hub names of Michigan: set the default names"
+  }
+ ],
+ "ops": [
+  {
+   "names": {
+    "port": "Detroit"
+   },
+   "op": "hub_names",
+   "state": "STATE_MICHIGAN"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

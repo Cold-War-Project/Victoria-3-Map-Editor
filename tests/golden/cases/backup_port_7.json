@@ -1,0 +1,45 @@
+{
+ "bins": {
+  "<MOD>/gfx/map/spline_network/spline_network.splnet": "5f05c9d4a760578b5af6fb03117152e7ad316dd1"
+ },
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_PENNSYLVANIA"
+  ],
+  "steps": [
+   "Click Pennsylvania (owned by United States of America (USA); its town is Philadelphia) and open its buildings: Port and Naval Base should be in the list you can build.",
+   "Its port should open onto the Lake Erie: hover the port picture, or look at a fleet stationed there (it should sit in the Lake Erie).",
+   "Find the port picture of Pennsylvania (Erie). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Erie."
+  ]
+ },
+ "describe": [
+  "Port for Pennsylvania: suggested province, out into the suggested sea"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Naval splines: port of Pennsylvania (1 points, its old lane replaced).",
+    "Pennsylvania: port xC4DED4, ships sail out into Lake Erie (STATE_LAKE_ERIE, naval_exit_id = 3161) (was port xC4DED4, naval exit 3161). Port picture at (2279.5, 1079.5), turned -162 degrees."
+   ],
+   "what": "Port for Pennsylvania: suggested province, out into the suggested sea"
+  }
+ ],
+ "ops": [
+  {
+   "op": "port",
+   "state": "STATE_PENNSYLVANIA"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "gfx/map/spline_network/spline_network.splnet"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

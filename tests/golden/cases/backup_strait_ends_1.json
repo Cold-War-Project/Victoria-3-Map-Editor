@@ -1,0 +1,40 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [],
+  "steps": [
+   "Zoom in on the Hormuz crossing. Where the game draws a crossing line there, it should be short and go straight across the water between the two seas; no line should reach from there across the land to somewhere far away. Then hover the sea on each side: both should be reachable by ships (no \"No naval route exists\" when you send a fleet across)."
+  ]
+ },
+ "describe": [
+  "Move the end points of the canal_hormuz line"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "canal_hormuz line moved in adjacencies.csv (y counted from the bottom): x56C8FA to x54FAFA: start 5382,2126 -> 5382,2126, end 5380,2138 -> 5380,2138."
+   ],
+   "what": "Move the end points of the canal_hormuz line"
+  }
+ ],
+ "ops": [
+  {
+   "op": "strait_ends",
+   "stop": [
+    5380,
+    1478
+   ],
+   "type": "canal_hormuz"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

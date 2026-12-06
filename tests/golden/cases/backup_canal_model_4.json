@@ -1,0 +1,39 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: No Blender set up: put the path of blender.exe in Mod settings (Blender, optional), or use one of the game's models (Kiel, Suez or Panama).",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "gates": 2,
+   "key": "detroit_river",
+   "model": "blender",
+   "op": "canal_model",
+   "points": [
+    [
+     2217,
+     1057
+    ],
+    [
+     2216.66,
+     1060.77
+    ],
+    [
+     2214.17,
+     1063.77
+    ],
+    [
+     2211,
+     1066
+    ]
+   ],
+   "width": 1
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

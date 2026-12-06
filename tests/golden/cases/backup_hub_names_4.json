@@ -1,0 +1,46 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_WISCONSIN"
+  ],
+  "steps": [
+   "Find Wisconsin (owned by United States of America (USA); its town is Milwaukee). Hover each picture: the names should be town Milwaukee, port Milwaukee, farm Madison, mine Eau Claire, logging camp Rhinelander.",
+   "Find the town picture of Wisconsin (Milwaukee). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Milwaukee.",
+   "Find the farm picture of Wisconsin (Madison). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Madison.",
+   "Find the mine picture of Wisconsin (Eau Claire). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Eau Claire.",
+   "Find the logging camp picture of Wisconsin (Rhinelander). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Rhinelander. Note: the picture is on province x3C47F9, not on its locator province x941A5A.",
+   "Find the port picture of Wisconsin (Milwaukee). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Milwaukee."
+  ]
+ },
+ "describe": [
+  "Hub names of Wisconsin: set the default names"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Wisconsin, the default: no change."
+   ],
+   "what": "Hub names of Wisconsin: set the default names"
+  }
+ ],
+ "ops": [
+  {
+   "names": {
+    "port": "Milwaukee"
+   },
+   "op": "hub_names",
+   "state": "STATE_WISCONSIN"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

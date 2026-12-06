@@ -1,0 +1,102 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [],
+  "steps": [
+   "The trait state_trait_berlin_lakes should be gone from every state."
+  ]
+ },
+ "describe": [
+  "Delete the trait state_trait_berlin_lakes"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/state_traits/cwp_map_editor_state_traits.txt": {
+   "created": false,
+   "diff": [
+    "@@ -2,17 +2,2 @@",
+    " ",
+    "-state_trait_berlin_lakes = {",
+    "-\ticon = \"gfx/interface/icons/state_trait_icons/river.dds\"",
+    " ",
+    "-\tmodifier = {",
+    "-\t\tstate_infrastructure_add = 10",
+    "-\t\tstate_migration_pull_mult = 0.1",
+    "-\t}",
+    "-",
+    "-\ttechnology_modifier = {",
+    "-\t\ttechnologies = { academia }",
+    "-\t\tmodifier = {",
+    "-\t\t\tstate_construction_mult = 0.05",
+    "-\t\t}",
+    "-\t}",
+    "-}",
+    "-"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 3,
+   "sha1": "0af8b319a30754ef218ee4a2470e85317321023c"
+  },
+  "<MOD>/localization/english/replace/map/map_editor_state_traits_l_english.yml": {
+   "created": false,
+   "diff": [
+    "@@ -3,3 +3,2 @@",
+    " # A replace file, so it also overrides names the game already has (\"# was:\" gives the old name).",
+    "- state_trait_berlin_lakes: \"Berlin Lakes\"",
+    " "
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 4,
+   "sha1": "62efe0a482e7fe76caf7aad6772760ce276c8c61"
+  },
+  "<MOD>/map_data/state_regions/00_west_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1957,3 +1957,3 @@",
+    "     provinces = { \"x069CFB\" \"x43E776\" \"x60BF20\" \"x61C0A0\" \"x82F715\" \"x83B1A8\" \"x9B9076\" \"x9E7304\" \"xA040A0\" \"xA41EDD\" \"xA65DA6\" \"xB90BFF\" \"xF77289\" \"xF8D457\" }",
+    "-    traits = { \"state_trait_lusatian_lignite\" \"state_trait_berlin_lakes\" }",
+    "+    traits = { \"state_trait_lusatian_lignite\" }",
+    "     city = \"xF8D457\""
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 2423,
+   "sha1": "6b9f8e37bbbad406378aeb90387b81706ced8470"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "Definition removed from cwp_map_editor_state_traits.txt.",
+    "Taken off 1 state(s): Brandenburg."
+   ],
+   "what": "Delete the trait state_trait_berlin_lakes"
+  }
+ ],
+ "ops": [
+  {
+   "key": "state_trait_berlin_lakes",
+   "op": "delete_trait"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/state_traits/cwp_map_editor_state_traits.txt",
+   "localization/english/replace/map/map_editor_state_traits_l_english.yml",
+   "map_data/state_regions/00_west_europe.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

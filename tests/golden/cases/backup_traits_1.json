@@ -1,0 +1,21 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: Nothing changes: those traits are already there (or already gone).",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "op": "traits",
+   "remove": [
+    "state_trait_oder_river"
+   ],
+   "state": "STATE_BRANDENBURG"
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Map editor: UI mock-ups (Phase B, draft)</title>
+<style>
+:root {
+  --bg: #15181d; --panel: #1d2128; --panel2: #252a33; --line: #333a46;
+  --text: #e6e2d8; --muted: #9aa1ad; --accent: #d9a441; --accent2: #6fa8dc;
+  --bad: #e06666; --good: #7fbf7f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f1115; color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+.page { max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+.lead { color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+.mock { margin: 0 0 48px; }
+.mock > h2 { font-size: 17px; margin: 0 0 4px; }
+.mock > h2 span { color: var(--accent); margin-right: 8px; }
+.mock > p { color: var(--muted); margin: 0 0 12px; max-width: 820px; }
+.note { border-left: 3px solid var(--accent2); background: #1a2230; padding: 8px 12px; border-radius: 4px; margin-top: 10px; max-width: 820px; color: var(--muted); font-size: 13px; }
+
+/* the app frame */
+.app { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); box-shadow: 0 8px 30px #0008; }
+.top { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 13px; white-space: nowrap; overflow: hidden; }
+.top b { font-weight: 600; }
+.top .proj { color: var(--accent); font-weight: 600; }
+.top .sp { flex: 1; }
+.body { display: flex; height: 620px; }
+.map { position: relative; flex: 1; background: #0d1117; overflow: hidden; }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.status { height: 24px; background: var(--panel); border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); padding: 3px 12px; }
+
+/* buttons */
+button, .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.on { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 600; }
+button.main { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 600; }
+button.small { padding: 1px 8px; font-size: 12px; }
+button.danger { border-color: #8a3d3d; color: #f0a0a0; }
+button.danger:hover { border-color: var(--bad); }
+button.link { background: none; border: none; color: var(--accent2); padding: 0 2px; text-decoration: underline; }
+button.picking { background: #3a2f17; border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* the Edit panel */
+.panel { width: 390px; background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+.selbar { padding: 10px 14px 8px; border-bottom: 1px solid var(--line); background: #20252d; }
+.selbar .what { font-size: 13px; }
+.selbar .what b { color: var(--text); }
+.selbar .owners { color: var(--muted); font-size: 12px; }
+.selbar .row { margin-top: 6px; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--panel); }
+.tabs button { flex: 1; border: none; border-radius: 0; background: none; padding: 9px 4px 8px; color: var(--muted); border-bottom: 2px solid transparent; font-size: 13px; }
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.tabs button .cnt { display: inline-block; min-width: 16px; padding: 0 4px; margin-left: 3px; border-radius: 8px; background: var(--panel2); font-size: 11px; color: var(--muted); }
+.scroll { flex: 1; overflow-y: auto; padding: 4px 14px 14px; }
+.foot { border-top: 1px solid var(--line); background: #20252d; padding: 8px 14px; display: flex; align-items: center; gap: 6px; }
+.foot .count { flex: 1; font-size: 13px; }
+.foot .count button { font-size: 13px; }
+
+.sec { border-bottom: 1px solid var(--line); }
+.sec > .head { display: flex; align-items: center; gap: 6px; padding: 10px 0 2px; cursor: pointer; }
+.sec > .head .arrow { color: var(--muted); width: 12px; }
+.sec > .head h3 { margin: 0; font-size: 14px; font-weight: 600; flex: 1; }
+.sec > .head .q { width: 20px; height: 20px; padding: 0; border-radius: 50%; font-size: 12px; color: var(--muted); }
+.sec .one { color: var(--muted); font-size: 12px; margin: 0 0 8px 18px; }
+.sec .inner { padding: 0 0 12px 18px; }
+.sec.closed .inner { display: none; }
+.sec.closed .one { margin-bottom: 10px; }
+.field { display: flex; flex-direction: column; gap: 3px; margin: 6px 0; }
+.field label { font-size: 12px; color: var(--muted); }
+.field .in { display: flex; gap: 6px; }
+input, select { background: #12151a; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 13px; }
+.field .in input, .field .in select { flex: 1; min-width: 0; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.row.end { justify-content: flex-end; margin-top: 8px; }
+.result { font-size: 12px; background: #182029; border-radius: 4px; padding: 5px 8px; margin: 6px 0; color: #c9d4e2; }
+.warn { font-size: 12px; border-left: 3px solid var(--accent); background: #2a2416; padding: 5px 8px; border-radius: 4px; margin: 6px 0; }
+.radio { font-size: 13px; display: block; margin: 2px 0; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 4px 1px 10px; margin: 2px 4px 2px 0; font-size: 12px; }
+.chip button { padding: 0 6px; border-radius: 999px; font-size: 11px; }
+.list .it { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+.list .it .n { color: var(--muted); width: 18px; }
+.list .it .t { flex: 1; }
+.list .it.undone { opacity: .5; }
+
+/* steps checklist */
+.steps { margin: 10px 0 6px; padding: 8px 10px; background: #182029; border-radius: 6px; }
+.steps .title { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.steps ol { margin: 0; padding-left: 20px; font-size: 13px; }
+.steps li { margin: 2px 0; }
+.steps li.done { color: var(--good); }
+.steps li.done::marker { content: "✓  "; }
+.steps li.now { color: var(--accent); font-weight: 600; }
+
+/* pick banner on the map */
+.banner { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #2b2414f2; border: 1px solid var(--accent); border-radius: 8px; padding: 8px 10px 8px 14px; display: flex; gap: 12px; align-items: center; font-size: 13px; box-shadow: 0 4px 16px #0009; width: max-content; max-width: 92%; }
+.banner .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px #d9a44133; }
+.cross { position: absolute; width: 22px; height: 22px; }
+.cross::before, .cross::after { content: ""; position: absolute; background: #fff; }
+.cross::before { left: 10px; top: 0; width: 2px; height: 22px; }
+.cross::after { top: 10px; left: 0; height: 2px; width: 22px; }
+
+/* dialogs */
+.dlgwrap { position: relative; height: 300px; background: #0d1117; display: flex; align-items: center; justify-content: center; gap: 30px; border-radius: 8px; border: 1px solid var(--line); }
+.dlg { width: 380px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px 16px; box-shadow: 0 10px 40px #000a; }
+.dlg h4 { margin: 0 0 8px; font-size: 16px; }
+.dlg p { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.dlg p b { color: var(--text); }
+.dlg .row.end { margin-top: 14px; }
+
+/* style sheet tables */
+table.words { border-collapse: collapse; width: 100%; max-width: 900px; font-size: 13px; }
+table.words td, table.words th { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: middle; }
+table.words th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.old { color: #c88; text-decoration: line-through; margin-right: 8px; white-space: nowrap; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.two .cap { font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+.oldbox { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.oldbox h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.oldbox .tip { border-left: 3px solid var(--accent2); background: #1a2230; padding: 6px 10px; font-size: 12px; margin: 6px 0; border-radius: 4px; }
+.oldbox .sub { color: var(--muted); font-size: 12px; margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>Map editor: how the new screen could look</h1>
+<p class="lead">Draft mock-ups for Phase B (the written plan is <code>docs/ui-plan.md</code>). These are pictures, not the real editor: nothing here edits anything. Mock-up 1's tabs can be clicked to see each task.</p>
+
+<!-- 1 ============================================================ -->
+<section class="mock">
+<h2><span>1</span>The Edit panel: selection bar, task tabs, sticky footer</h2>
+<p>One task on screen at a time. The selection bar (top) and the footer with Undo, Redo and Review and save (bottom) stay put while the middle scrolls. Each section folds; the "?" opens its guide page.</p>
+<div class="app">
+  <div class="top"><b>Victoria 3 Map Editor</b><span class="proj">CWP Map Sandbox</span>
+    <button>Provinces</button><button>States</button><button class="on">Owners</button><button>Population</button><button>Terrain</button><button>Changes</button><button>More…</button><button>Straits</button><button>Routes</button>
+    <span class="sp"></span><button class="on">Edit</button><button>Guide</button><button>Mod settings</button><button>Open a mod…</button></div>
+  <div class="body">
+    <div class="map">
+      <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+        <rect width="800" height="600" fill="#123049"/>
+        <path d="M120 120 L420 90 L560 160 L600 300 L520 470 L300 520 L150 430 L90 260 Z" fill="#7d6a3a"/>
+        <path d="M300 200 L420 180 L460 260 L420 340 L320 350 L270 280 Z" fill="#a8473f"/>
+        <path d="M420 180 L540 200 L560 300 L460 260 Z" fill="#5c7f3e"/>
+        <path d="M320 350 L420 340 L440 440 L330 460 Z" fill="#8a5a8c"/>
+        <g stroke="#fff" stroke-width="3" fill="none" opacity=".9"><path d="M300 200 L420 180 L460 260 L420 340 L320 350 L270 280 Z"/></g>
+        <g stroke="#fff" stroke-width="2" opacity=".35"><path d="M300 210 L440 330 M290 240 L420 340 M280 270 L380 350 M320 200 L455 280 M350 195 L460 250"/></g>
+        <text x="330" y="275" fill="#fff" font-size="18" font-family="Segoe UI">Brandenburg</text>
+      </svg>
+    </div>
+    <div class="panel">
+      <div class="selbar">
+        <div class="what"><b>All of Brandenburg</b> selected · 11 provinces</div>
+        <div class="owners">DDR 7 · POL 1 · FRA 1 · GBR 1 · USA 1</div>
+        <div class="row"><button class="small">Box</button><button class="small">Lasso</button><button class="small">Clear</button></div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="false" data-tab="borders">Borders</button>
+        <button role="tab" aria-selected="true" data-tab="state">State</button>
+        <button role="tab" aria-selected="false" data-tab="provinces">Provinces</button>
+        <button role="tab" aria-selected="false" data-tab="sea">Sea</button>
+        <button role="tab" aria-selected="false" data-tab="edits">Edits<span class="cnt">4</span></button>
+      </div>
+
+      <div class="scroll" data-pane="borders" hidden>
+        <div class="sec"><div class="head"><span class="arrow">▾</span><h3>Move to another state</h3><button class="q" title="Open the guide">?</button></div>
+          <div class="one">Change which state these provinces are in. Owners stay the same.</div>
+          <div class="inner">
+            <div class="field"><label for="m1">Move them to</label><div class="in"><input id="m1" placeholder="Type a state…" value="Saxony (STATE_SAXONY)"><button>Pick on map</button></div></div>
+            <label class="radio"><input type="radio" name="p1" checked> Pops and buildings go with them, in proportion</label>
+            <label class="radio"><input type="radio" name="p1"> They stay</label>
+            <label class="radio"><input type="radio" name="p1"> Set the share by hand</label>
+            <div class="result">11 of DDR's 11 provinces: all of DDR's pops and buildings go.</div>
+            <div class="row end"><button class="main">Move them</button></div>
+          </div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Give to another country</h3><button class="q">?</button></div><div class="one">Change who owns this land at the start. States stay the same.</div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>New state from these</h3><button class="q">?</button></div><div class="one">Make a new state out of the selected provinces.</div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Merge or remove states</h3><button class="q">?</button></div><div class="one">Join two states into one, or remove an empty one.</div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>War damage</h3><button class="q">?</button></div><div class="one">16 owners in war-damaged states have no damage of their own.</div></div>
+      </div>
+
+      <div class="scroll" data-pane="state">
+        <div class="sec"><div class="head"><span class="arrow">▾</span><h3>Name, land and resources</h3><button class="q">?</button></div>
+          <div class="one">What the game calls Brandenburg, and what can be farmed and mined there.</div>
+          <div class="inner">
+            <div class="field"><label for="s1">Name in the game</label><div class="in"><input id="s1" value="Brandenburg"></div></div>
+            <div class="field"><label for="s2">Arable land</label><div class="in"><input id="s2" value="88" style="max-width:90px"></div></div>
+            <div class="field"><label>Crops that can grow</label><div><span class="chip">Rye farm<button title="Remove">×</button></span><span class="chip">Wheat farm<button title="Remove">×</button></span><span class="chip">Livestock ranch<button title="Remove">×</button></span><button class="small">Add…</button></div></div>
+            <div class="row end"><button class="main">Save land and resources</button></div>
+          </div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Homelands and claims</h3><button class="q">?</button></div><div class="one">Homeland of north_german, polish · claimed by POL.</div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Traits</h3><button class="q">?</button></div><div class="one">Berlin Lakes, Lusatian Lignite Fields.</div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Pops and buildings</h3><button class="q">?</button></div><div class="one">5 owners · 3.1 million people · 214 building levels.</div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Towns: spots, names and pictures</h3><button class="q">?</button></div><div class="one">City Berlin, farm Prenzlau, mine Cottbus, wood Eberswalde. All pictures on their own land.</div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Roads and railways</h3><button class="q">?</button></div><div class="one">9 links to neighbours, 2 inside the state.</div></div>
+      </div>
+
+      <div class="scroll" data-pane="provinces" hidden>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Cut with a line</h3><button class="q">?</button></div><div class="one">Cut provinces in two along a straight line.</div></div>
+        <div class="sec"><div class="head"><span class="arrow">▾</span><h3>Paint and border brush</h3><button class="q">?</button></div>
+          <div class="one">Paint a new province inside one, or move a border.</div>
+          <div class="inner">
+            <label class="radio"><input type="radio" name="pb" checked> Paint a new province inside</label>
+            <label class="radio"><input type="radio" name="pb"> Move a border</label>
+            <div class="field"><label>Province</label><div class="in"><input value="xF8D457 (Brandenburg, DDR)"><button>Pick on map</button></div></div>
+            <div class="field"><label for="bs">Brush size (px)</label><div class="in"><input id="bs" value="2" style="max-width:70px"></div></div>
+            <div class="row end"><button class="main">Start painting</button></div>
+          </div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Merge provinces</h3><button class="q">?</button></div><div class="one">Join the selected provinces into one you pick.</div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>More provinces</h3><button class="q">?</button></div><div class="one">Cut the selected area into smaller provinces.</div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Tidy tiny provinces</h3><button class="q">?</button></div><div class="one">Find provinces of a few pixels and join them to a neighbour.</div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Terrain</h3><button class="q">?</button></div><div class="one">The selected 11 provinces are plains (9), forest (2).</div></div>
+      </div>
+
+      <div class="scroll" data-pane="sea" hidden>
+        <div class="steps"><div class="title">Lake to sea, step by step (Lake Ontario)</div><ol>
+          <li class="done">Make it sea</li><li class="done">Sea lanes (added by itself)</li><li class="now">Ports for the shore states (2 of 3 done)</li><li>Straits and canals to the next sea</li><li>Canal route, model and building</li><li>Naval splines</li><li>Test card, then check in the game</li></ol></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Lake or sea</h3><button class="q">?</button></div><div class="one">Lake Ontario selected · sea (STATE_LAKE_ONTARIO).</div></div>
+        <div class="sec"><div class="head"><span class="arrow">▾</span><h3>Port</h3><button class="q">?</button></div>
+          <div class="one">Give a shore state a port and the sea its ships sail into.</div>
+          <div class="inner">
+            <div class="field"><label>State</label><div class="in"><input value="New York (STATE_NEW_YORK)"><button>Pick on map</button></div></div>
+            <div class="field"><label>Port province</label><div class="in"><select><option>x0A12F3 Oswego (nearest the city)</option></select></div></div>
+            <div class="field"><label>Ships sail into</label><div class="in"><select><option>Lake Ontario (touches it most)</option></select></div></div>
+            <div class="row end"><button>Pick the spot on map</button><button class="main">Make the port</button></div>
+          </div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Straits</h3><button class="q">?</button></div><div class="one">Join two seas so ships can pass.</div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Canal route and model</h3><button class="q">?</button></div><div class="one">4 canals have a planned route.</div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Canal building</h3><button class="q">?</button></div><div class="one">The building that opens a canal once built.</div></div>
+        <div class="sec closed"><div class="head"><span class="arrow">▸</span><h3>Sea lanes and naval splines</h3><button class="q">?</button></div><div class="one">All selected sea has lanes and splines.</div></div>
+      </div>
+
+      <div class="scroll" data-pane="edits" hidden>
+        <div class="sec"><div class="head"><span class="arrow">▾</span><h3>Edits not saved</h3><button class="q">?</button></div>
+          <div class="inner list">
+            <div class="it"><span class="n">1</span><span class="t">Moved 2 provinces from Brandenburg to Posen</span><button class="small">Go back to here</button></div>
+            <div class="it"><span class="n">2</span><span class="t">New state Lower Lusatia from 3 provinces</span><button class="small">Go back to here</button></div>
+            <div class="it"><span class="n">3</span><span class="t">Gave 2 West Prussia provinces to DDR</span><button class="small">Go back to here</button></div>
+            <div class="it"><span class="n">4</span><span class="t">Merged Upper Silesia into Lower Silesia</span></div>
+            <div class="it undone"><span class="n">5</span><span class="t">Hub names for Lower Lusatia (undone)</span><button class="small">Bring back to here</button></div>
+            <div class="row end"><button class="small">Undo all</button><button class="danger">Throw away all…</button></div>
+          </div></div>
+        <div class="sec"><div class="head"><span class="arrow">▾</span><h3>Last save</h3><button class="q">?</button></div>
+          <div class="one">5 Dec, 23:57 · spline_network.splnet · Railway from Yemen's port to Hedjaz's port</div>
+          <div class="inner"><div class="row"><button>Write a test card…</button><button class="danger">Undo the last save…</button></div></div></div>
+      </div>
+
+      <div class="foot">
+        <span class="count"><button class="link" data-goto="edits">4 edits not saved</button></span>
+        <button title="Ctrl+Z">Undo</button><button title="Ctrl+Y">Redo</button><button class="main">Review and save…</button>
+      </div>
+    </div>
+  </div>
+  <div class="status">Hover: x 4402, y 779 · x43E776 · Brandenburg · USA</div>
+</div>
+<div class="note">Locator moves out of the Borders tab into "Towns" in the State tab, next to hub names and map pictures: all three are about the same town spots. Hub names and Traits lose their own state box and Show button: they use the selected state.</div>
+</section>
+
+<!-- 2 ============================================================ -->
+<section class="mock">
+<h2><span>2</span>Pick mode you can see, with Cancel</h2>
+<p>When a button is waiting for a click on the map, a banner on the map says what to click and how to stop. The button shows "Picking…". The cursor is a crosshair. Esc does the same as Cancel.</p>
+<div class="app">
+  <div class="body" style="height:380px">
+    <div class="map">
+      <svg viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice">
+        <rect width="800" height="380" fill="#123049"/>
+        <path d="M80 60 L420 40 L600 120 L640 280 L480 360 L200 360 L60 250 Z" fill="#7d6a3a"/>
+        <path d="M260 120 L380 110 L410 190 L370 260 L280 260 L240 190 Z" fill="#a8473f" stroke="#fff" stroke-width="3"/>
+        <path d="M410 190 L520 170 L560 260 L460 300 L370 260 Z" fill="#5c7f3e"/>
+        <text x="440" y="240" fill="#fff" font-size="15" font-family="Segoe UI">Saxony</text>
+      </svg>
+      <div class="banner"><span class="dot"></span>Click a province of the state to move them to.<button>Cancel</button><span style="color:var(--muted);font-size:12px">or Esc</span></div>
+      <div class="cross" style="left:452px;top:250px"></div>
+    </div>
+    <div class="panel"><div class="scroll" style="padding-top:8px">
+      <div class="sec"><div class="head"><span class="arrow">▾</span><h3>Move to another state</h3><button class="q">?</button></div>
+        <div class="one">Change which state these provinces are in. Owners stay the same.</div>
+        <div class="inner">
+          <div class="field"><label>Move them to</label><div class="in"><input placeholder="Type a state…"><button class="picking">Picking…</button></div></div>
+          <div class="row end"><button class="main" disabled>Move them</button></div>
+        </div></div>
+    </div></div>
+  </div>
+</div>
+<div class="note">The same banner is used by every drawing tool, with its own words and stop button. Examples: "Click two points: the line cuts every land province it crosses. [Cancel]" · "Painting: hold the left button and drag. Scroll still zooms. [Stop painting]" · "Canal planner on the Terrain map: drag points, double-click to add, right-click to remove. [Done]"</div>
+</section>
+
+<!-- 3 ============================================================ -->
+<section class="mock">
+<h2><span>3</span>One way to pick a state or a country</h2>
+<p>The state being worked on is always the state of the selection. Where a second state or a country is needed, the same field is used everywhere: type to search, or Pick on map.</p>
+<div class="two">
+  <div><div class="cap">Selection in one state</div>
+    <div class="panel" style="width:100%;border:1px solid var(--line);border-radius:8px">
+      <div class="selbar"><div class="what"><b>3 provinces</b> in Brandenburg</div><div class="owners">DDR 3</div></div>
+      <div class="scroll"><div class="sec"><div class="head"><span class="arrow">▾</span><h3>Traits</h3><button class="q">?</button></div>
+        <div class="inner"><span class="chip">Berlin Lakes<button>×</button></span><span class="chip">Lusatian Lignite Fields<button>×</button></span>
+          <div class="field"><label>Add a trait</label><div class="in"><input placeholder="Type a trait…"><button class="main">Add</button></div></div></div></div></div>
+    </div></div>
+  <div><div class="cap">Selection across several states</div>
+    <div class="panel" style="width:100%;border:1px solid var(--line);border-radius:8px">
+      <div class="selbar"><div class="what"><b>14 provinces</b> in 3 states</div><div class="owners">DDR 11 · POL 3</div></div>
+      <div class="scroll"><div class="warn">The State tab works on one state. Which one?</div>
+        <div class="row" style="margin-top:6px"><button>Brandenburg (8)</button><button>Saxony (4)</button><button>Posen (2)</button></div>
+        <div class="one" style="margin:8px 0 0">Choosing one selects that state on the map.</div></div>
+    </div></div>
+</div>
+</section>
+
+<!-- 4 ============================================================ -->
+<section class="mock">
+<h2><span>4</span>The app's own dialogs instead of browser pop-ups</h2>
+<p>Every question looks the same: what will happen, whether it can be undone, and buttons named after the action. Esc or Cancel closes it.</p>
+<div class="dlgwrap">
+  <div class="dlg" role="dialog" aria-labelledby="d1"><h4 id="d1">Merge Upper Silesia into Lower Silesia?</h4>
+    <p>Upper Silesia's provinces, pops and buildings go into Lower Silesia, and Upper Silesia is removed.</p>
+    <p><b>You can still undo this before saving.</b></p>
+    <div class="row end"><button>Cancel</button><button class="main">Merge</button></div></div>
+  <div class="dlg" role="dialog" aria-labelledby="d2"><h4 id="d2">Throw away 4 edits?</h4>
+    <p>All 4 edits that aren't saved are thrown away. Your mod's files are not touched.</p>
+    <p><b>This can't be undone.</b></p>
+    <div class="row end"><button>Cancel</button><button class="danger">Throw away 4 edits</button></div></div>
+</div>
+</section>
+
+<!-- 5 ============================================================ -->
+<section class="mock">
+<h2><span>5</span>Button styles and words</h2>
+<p>One look and one word per meaning. A small test will list every button label and fail on an old word.</p>
+<table class="words">
+  <tr><th style="width:150px">Style</th><th style="width:220px">Looks like</th><th>Used for</th></tr>
+  <tr><td>Main</td><td><button class="main">Move them</button></td><td>the action a section exists for; one per section; Review and save in the footer</td></tr>
+  <tr><td>Normal</td><td><button>Pick on map</button></td><td>other actions</td></tr>
+  <tr><td>Small</td><td><button class="small">Go back to here</button></td><td>actions on a row of a list</td></tr>
+  <tr><td>Danger</td><td><button class="danger">Throw away all…</button></td><td>throws something away or can't be undone; always asks first</td></tr>
+  <tr><td>Waiting for the map</td><td><button class="picking">Picking…</button></td><td>a Pick on map button while it waits</td></tr>
+</table>
+<table class="words" style="margin-top:18px">
+  <tr><th style="width:240px">Meaning</th><th style="width:220px">Word</th><th>Replaces</th></tr>
+  <tr><td>do the section's job</td><td>verb + what: <b>Move them</b>, <b>Give them</b>, <b>Make the state</b>, <b>Cut</b></td><td><span class="old">Apply</span><span class="old">Make it</span><span class="old">Do it</span><span class="old">Use this route</span><span class="old">Merge them</span></td></tr>
+  <tr><td>choose on the map</td><td><b>Pick on map</b></td><td><span class="old">Pick</span><span class="old">Pick a country</span></td></tr>
+  <tr><td>stop a pick or tool</td><td><b>Cancel</b></td><td><span class="old">Clear the line</span><span class="old">Stop box</span><span class="old">Stop lasso</span></td></tr>
+  <tr><td>empty a selection or a form</td><td><b>Clear</b></td><td><span class="old">Start again</span><span class="old">Put back</span></td></tr>
+  <tr><td>throw away unsaved edits</td><td><b>Throw away all</b></td><td><span class="old">Throw all away</span></td></tr>
+  <tr><td>take something out of the mod</td><td><b>Remove</b></td><td><span class="old">Take off</span><span class="old">Remove these names</span></td></tr>
+  <tr><td>Problems' fix buttons</td><td><b>Fix it</b> · <b>Fix all 16</b></td><td><span class="old">Fix it for me</span></td></tr>
+  <tr><td>opens a window</td><td>ends with <b>…</b></td><td>(mostly so already)</td></tr>
+</table>
+</section>
+
+<!-- 6 ============================================================ -->
+<section class="mock">
+<h2><span>6</span>Help: one line and a "?" instead of three explanations</h2>
+<p>Left: the Lake or sea box today (tip, grey paragraph, and the guide behind "More in the guide"). Right: the same section in the new design. The long text moves into the guide, which gets pictures in step B3.</p>
+<div class="two">
+  <div><div class="cap">Today</div><div class="oldbox"><h3>Lake or sea</h3>
+    <div class="tip">Turn lakes into sea (so ships can sail there), or sea into lakes. Only water changes type here: turning land into water would need the height map, which this editor doesn't touch. <u style="color:var(--accent2)">More in the guide</u></div>
+    <div class="sub">Selected: x1ACBFD (lake)</div>
+    <div class="sub">In the game each sea state is one province, so each lake becomes its own sea. Name each one (the key fills itself in).</div>
+    <div class="sub">Each new sea gets its own water strategic region and its own sea lanes (route points for ships). Land around it gets no port by itself: give the shore states ports with the Port box.</div>
+    <div class="row" style="margin-top:6px"><button>Make them sea</button></div></div></div>
+  <div><div class="cap">New</div><div class="panel" style="width:100%;border:1px solid var(--line);border-radius:8px"><div class="scroll">
+    <div class="sec"><div class="head"><span class="arrow">▾</span><h3>Lake or sea</h3><button class="q" title="Open the guide: Lakes and sea">?</button></div>
+      <div class="one">Turn lakes into sea so ships can sail there, or sea into lakes.</div>
+      <div class="inner"><div class="result">Selected: Lake Ontario (lake)</div>
+        <div class="field"><label>Name of the new sea</label><div class="in"><input value="Lake Ontario"></div></div>
+        <div class="row end"><button class="main">Make it sea</button></div></div></div></div></div></div>
+</div>
+</section>
+
+</div>
+<script>
+// mock-up 1: the tabs switch the panel, and the "N edits not saved" link opens the Edits tab
+const tabs = document.querySelectorAll('[data-tab]');
+function show(name) {
+  tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.tab === name ? 'true' : 'false'));
+  document.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== name);
+}
+tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.tab)));
+document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => show(b.dataset.goto)));
+// folding sections open and close
+document.querySelectorAll('.sec > .head').forEach(h => h.addEventListener('click', e => {
+  if (e.target.closest('.q')) return;
+  const s = h.parentElement; s.classList.toggle('closed');
+  h.querySelector('.arrow').textContent = s.classList.contains('closed') ? '▸' : '▾';
+}));
+</script>
+</body>
+</html>

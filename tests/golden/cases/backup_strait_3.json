@@ -1,0 +1,35 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: There's already a strait or canal called canal_st_marys.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "from": "x1ECBFD",
+   "full_control": false,
+   "key": "st_marys",
+   "kind": "canal",
+   "land": [
+    "x82492B",
+    "x8BD355"
+   ],
+   "name": "St. Marys Canal",
+   "op": "strait",
+   "start": [
+    2170,
+    961
+   ],
+   "stop": [
+    2179,
+    966
+   ],
+   "to": "x1CFDFD"
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

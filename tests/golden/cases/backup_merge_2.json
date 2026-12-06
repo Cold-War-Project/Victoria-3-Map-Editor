@@ -1,0 +1,19 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: There's no state called STATE_UPPER_SILESIA.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "from": "STATE_UPPER_SILESIA",
+   "into": "STATE_LOWER_SILESIA",
+   "op": "merge"
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

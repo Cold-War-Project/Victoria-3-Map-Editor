@@ -1,0 +1,86 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_LOWER_LUSATIA"
+  ],
+  "steps": [
+   "Find Lower Lusatia (split between East Germany (DDR), Poland (POL); its town is Cottbus). Hover its town, port, farm, mine and logging camp: the polish owner names should be gone."
+  ]
+ },
+ "describe": [
+  "Hub names of Lower Lusatia: remove the polish owners names"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/scripted_effects/cwp_map_editor_hub_names.txt": {
+   "created": false,
+   "diff": [
+    "@@ -7,12 +7,2 @@",
+    " \t\tlimit = { NOT = { has_game_rule = no_dynamic_naming } }",
+    "-\t\tif = {",
+    "-\t\t\tlimit = { state_region = s:STATE_LOWER_LUSATIA }",
+    "-\t\t\tif = {",
+    "-\t\t\t\tlimit = { owner ?= { country_has_primary_culture = cu:polish } }",
+    "-\t\t\t\tset_hub_names = polish",
+    "-\t\t\t}",
+    "-\t\t\telse = {",
+    "-\t\t\t\treset_hub_names = yes",
+    "-\t\t\t}",
+    "-\t\t}",
+    " \t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 10,
+   "sha1": "184ab749236a4b0f0cb8428476d58690d22b9803"
+  },
+  "<MOD>/localization/english/replace/map/map_editor_hub_names_l_english.yml": {
+   "created": false,
+   "diff": [
+    "@@ -9,6 +9,2 @@",
+    "  HUB_NAME_STATE_LOWER_LUSATIA_wood: \"Spremberg\"",
+    "- HUB_NAME_STATE_LOWER_LUSATIA_city_polish: \"Chociebuż\"",
+    "- HUB_NAME_STATE_LOWER_LUSATIA_farm_polish: \"Lübben\"",
+    "- HUB_NAME_STATE_LOWER_LUSATIA_mine_polish: \"Senftenberg\"",
+    "- HUB_NAME_STATE_LOWER_LUSATIA_wood_polish: \"Spremberg\"",
+    "  HUB_NAME_STATE_MINNESOTA_port: \"Duluth\""
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 18,
+   "sha1": "a8996758ea9754a11325008d1057a7fa7c72e496"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "Lower Lusatia's polish names removed."
+   ],
+   "what": "Hub names of Lower Lusatia: remove the polish owners names"
+  }
+ ],
+ "ops": [
+  {
+   "culture": "polish",
+   "op": "hub_names",
+   "remove": true,
+   "state": "STATE_LOWER_LUSATIA"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/scripted_effects/cwp_map_editor_hub_names.txt",
+   "localization/english/replace/map/map_editor_hub_names_l_english.yml"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

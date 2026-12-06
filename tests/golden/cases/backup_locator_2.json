@@ -1,0 +1,41 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Find Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin). Its mine should now sit on province x9B9076.",
+   "Find the mine picture of Brandenburg (Cottbus). It stands on East Germany (DDR)'s land. Hover it: the tooltip should say Cottbus."
+  ]
+ },
+ "describe": [
+  "Make x9B9076 the mine locator of Brandenburg"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "STATE_BRANDENBURG's mine locator is now x9B9076."
+   ],
+   "what": "Make x9B9076 the mine locator of Brandenburg"
+  }
+ ],
+ "ops": [
+  {
+   "kind": "mine",
+   "op": "locator",
+   "province": "x9B9076",
+   "state": "STATE_BRANDENBURG"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "bins": {
+  "<MOD>/gfx/map/spline_network/spline_network.splnet": "9e32e15535ba210e829c6c5ea7b6996325dce690"
+ },
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_SINAI"
+  ],
+  "steps": [
+   "Click Sinai (owned by Egypt (EGY); its town is Port Said) and open its buildings: Port and Naval Base should be in the list you can build.",
+   "Its port should open onto the Eastern Mediterranean Sea: hover the port picture, or look at a fleet stationed there (it should sit in the Eastern Mediterranean Sea).",
+   "Find the port picture of Sinai (Port Said). It stands on Egypt (EGY)'s land. Hover it: the tooltip should say Port Said."
+  ]
+ },
+ "describe": [
+  "Port for Sinai: suggested province, out into the suggested sea"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Naval splines: port of Sinai (3 points, its old lane replaced).",
+    "Sinai: port x8ED45E, ships sail out into Eastern Mediterranean Sea (STATE_EASTERN_MEDITERRANEAN_SEA, naval_exit_id = 3034) (was port x8ED45E, naval exit 3034). Port picture at (4838.5, 1370.5), turned 169 degrees."
+   ],
+   "what": "Port for Sinai: suggested province, out into the suggested sea"
+  }
+ ],
+ "ops": [
+  {
+   "op": "port",
+   "state": "STATE_SINAI"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "gfx/map/spline_network/spline_network.splnet"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_LOWER_LUSATIA"
+  ],
+  "steps": [
+   "Find Lower Lusatia (split between East Germany (DDR), Poland (POL); its town is Cottbus). Hover each picture: the names should be town Cottbus, farm Lübben, mine Senftenberg, logging camp Spremberg.",
+   "Find the town picture of Lower Lusatia (Cottbus). It stands on Poland (POL)'s land. Hover it: the tooltip should say Cottbus.",
+   "Find the farm picture of Lower Lusatia (Lübben). It stands on Poland (POL)'s land. Hover it: the tooltip should say Lübben.",
+   "Find the logging camp picture of Lower Lusatia (Spremberg). It stands on Poland (POL)'s land. Hover it: the tooltip should say Spremberg."
+  ]
+ },
+ "describe": [
+  "Hub names of Lower Lusatia: set the default names"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Lower Lusatia, the default: no change."
+   ],
+   "what": "Hub names of Lower Lusatia: set the default names"
+  }
+ ],
+ "ops": [
+  {
+   "culture": null,
+   "names": {
+    "city": "Cottbus",
+    "farm": "Lübben",
+    "mine": "Senftenberg",
+    "wood": "Spremberg"
+   },
+   "op": "hub_names",
+   "state": "STATE_LOWER_LUSATIA"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Find Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin). Its logging camp should now sit on province x61C0A0.",
+   "Find the logging camp picture of Brandenburg (Frankfurt an der Oder). It stands on East Germany (DDR)'s land. Hover it: the tooltip should say Frankfurt an der Oder."
+  ]
+ },
+ "describe": [
+  "Make x61C0A0 the wood locator of Brandenburg"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "STATE_BRANDENBURG's wood locator is now x61C0A0."
+   ],
+   "what": "Make x61C0A0 the wood locator of Brandenburg"
+  }
+ ],
+ "ops": [
+  {
+   "kind": "wood",
+   "op": "locator",
+   "province": "x61C0A0",
+   "state": "STATE_BRANDENBURG"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

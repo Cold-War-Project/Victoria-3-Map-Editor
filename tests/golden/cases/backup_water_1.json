@@ -1,0 +1,29 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: Only lakes can become sea here: x1ACBFD (sea already), x1BDFFD (sea already), x1CFDFD (sea already), x1DCBCB (sea already), x1ECBFD (sea already).",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "new": {
+    "key": "STATE_GREAT_LAKES",
+    "name": "Great Lakes"
+   },
+   "op": "water",
+   "provinces": [
+    "x1ECBFD",
+    "x1CFDFD",
+    "x1DCBCB",
+    "x1BDFFD",
+    "x1ACBFD"
+   ],
+   "to": "sea"
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

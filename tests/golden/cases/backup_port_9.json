@@ -1,0 +1,47 @@
+{
+ "bins": {
+  "<MOD>/gfx/map/spline_network/spline_network.splnet": "56992ce3ea63ad3ef0c2453007b8b292d02ac845"
+ },
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_YEMEN"
+  ],
+  "steps": [
+   "Click Yemen (split between Aden (ADE), Yemen (YEM); its town is Aden) and open its buildings: Port and Naval Base should be in the list you can build.",
+   "Its port should open onto the Horn of Africa: hover the port picture, or look at a fleet stationed there (it should sit in the Horn of Africa).",
+   "Find the port picture of Yemen (Aden). It stands on Aden (ADE)'s land. Hover it: the tooltip should say Aden."
+  ]
+ },
+ "describe": [
+  "Port for Yemen: x319060, out into x807D98"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Naval splines: port of Yemen (9 points, its old lane replaced).",
+    "Yemen: port x319060, ships sail out into Horn of Africa (STATE_HORN_OF_AFRICA, naval_exit_id = 3073) (was port x319060, naval exit 3073). Port picture at (5111.5, 1810.5), turned 9 degrees."
+   ],
+   "what": "Port for Yemen: x319060, out into x807D98"
+  }
+ ],
+ "ops": [
+  {
+   "op": "port",
+   "province": "x319060",
+   "sea": "x807D98",
+   "state": "STATE_YEMEN"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "gfx/map/spline_network/spline_network.splnet"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

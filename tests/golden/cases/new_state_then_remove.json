@@ -1,0 +1,127 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_TEST_NEW",
+   "STATE_POSEN"
+  ],
+  "steps": [
+   "Find the new state Test New. Hover it: the tooltip should name Test New. Click it: the state panel should open with its pops and buildings.",
+   "Find Posen (owned by Poland (POL); its town is Posen). Hover its land: 1 province(s) were moved into it (x28CEC2). The border of the state should follow the new shape.",
+   "The state STATE_TEST_NEW should be gone (it was empty). Nothing to see on the map."
+  ]
+ },
+ "describe": [
+  "New state STATE_TEST_NEW (Test New) from 1 province(s)",
+  "Move x28CEC2 to Posen (STATE_POSEN)",
+  "Remove the empty state STATE_TEST_NEW"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/map_data/state_regions/02_east_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -190,6 +190,6 @@",
+    "     wood = \"xE513C0\"",
+    "-    arable_land = 159",
+    "+    arable_land = 148",
+    "     arable_resources = { \"building_rye_farm\" \"building_livestock_ranch\" \"building_logging_camp\" }",
+    "     capped_resources = {",
+    "-        building_wind_farm = 25",
+    "+        building_wind_farm = 23",
+    "     }",
+    "@@ -202,7 +202,7 @@",
+    "         type = \"building_natural_gas_well\"",
+    "-        undiscovered_amount = 8",
+    "-    }",
+    "-    resource = {",
+    "-        type = \"building_iron_mine\"",
+    "-        undiscovered_amount = 48",
+    "+        undiscovered_amount = 7",
+    "+    }",
+    "+    resource = {",
+    "+        type = \"building_iron_mine\"",
+    "+        undiscovered_amount = 45",
+    "     }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 707,
+   "sha1": "166aefb294f44a8dab18600a2ba76f6387a99431"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "New state STATE_TEST_NEW (Test New), id 3165, in 02_east_europe.txt after STATE_POSEN.",
+    "7% of STATE_POSEN's land and resources went along: arable land 11, 1 capped and 2 other resource(s).",
+    "1 province(s) of POL moved from STATE_POSEN to STATE_TEST_NEW.",
+    "7% of POL's pops in STATE_POSEN (229,063 people) moved to STATE_TEST_NEW.",
+    "7% of POL's building levels in STATE_POSEN went to STATE_TEST_NEW: 2 level(s) of 2 building(s).",
+    "It has the same homelands and claims as STATE_POSEN.",
+    "Test New: war damage for POL (60) from STATE_POSEN.",
+    "Added next to STATE_POSEN in: region_eastern_europe (common/strategic_regions/europe_strategic_regions.txt), geographic_region_greater_germany (common/geographic_regions/01_geographic_regions_europe.txt), geographic_region_russia_western_borderlands (common/geographic_regions/05_geographic_regions_content.txt), geographic_region_french_revolution_zone (common/geographic_regions/05_geographic_regions_content.txt), geographic_region_rcw_west (common/geographic_regions/05_geographic_regions_content.txt), geographic_region_poland_old (common/geographic_regions/06_old_strategic_regions.txt).",
+    "Its city, farm, mine, wood names are 'Test New' for now. Change them under Hub names.",
+    "Check its city/farm/mine/wood provinces (they're x28CEC2). Traits weren't copied. Its city/farm/mine/wood pictures on the map: save, start the game once with this mod, then use 'Fill in map pictures'."
+   ],
+   "what": "New state STATE_TEST_NEW (Test New) from 1 province(s)"
+  },
+  {
+   "notes": [
+    "1 province(s) of POL moved from STATE_TEST_NEW to STATE_POSEN.",
+    "x28CEC2 was STATE_TEST_NEW's city locator, so STATE_TEST_NEW needs a new city locator.",
+    "x28CEC2 was STATE_TEST_NEW's farm locator, so STATE_TEST_NEW needs a new farm locator.",
+    "x28CEC2 was STATE_TEST_NEW's mine locator, so STATE_TEST_NEW needs a new mine locator.",
+    "x28CEC2 was STATE_TEST_NEW's wood locator, so STATE_TEST_NEW needs a new wood locator.",
+    "POL no longer owns any of STATE_TEST_NEW.",
+    "all of POL's pops in STATE_TEST_NEW (229,063 people) moved to STATE_POSEN.",
+    "all of POL's building levels in STATE_TEST_NEW went to STATE_POSEN: 2 level(s) of 2 building(s), 2 added to POL's buildings already there.",
+    "Test New: took out the war damage line(s) of POL, which no longer own land there."
+   ],
+   "what": "Move x28CEC2 to Posen (STATE_POSEN)"
+  },
+  {
+   "notes": [
+    "Its arable land (11) and 3 resource(s) are gone with it. To keep them, undo this and use Merge instead.",
+    "STATE_TEST_NEW's 4 hub name(s) taken out of the editor's names file.",
+    "STATE_TEST_NEW removed, and taken out of: region_eastern_europe (common/strategic_regions/europe_strategic_regions.txt), geographic_region_greater_germany (common/geographic_regions/01_geographic_regions_europe.txt), geographic_region_russia_western_borderlands (common/geographic_regions/05_geographic_regions_content.txt), geographic_region_french_revolution_zone (common/geographic_regions/05_geographic_regions_content.txt), geographic_region_rcw_west (common/geographic_regions/05_geographic_regions_content.txt), geographic_region_poland_old (common/geographic_regions/06_old_strategic_regions.txt)."
+   ],
+   "what": "Remove the empty state STATE_TEST_NEW"
+  }
+ ],
+ "ops": [
+  {
+   "key": "STATE_TEST_NEW",
+   "name": "Test New",
+   "op": "new_state",
+   "pops": "share",
+   "provinces": [
+    "x28CEC2"
+   ]
+  },
+  {
+   "op": "move",
+   "pops": "share",
+   "provinces": [
+    "x28CEC2"
+   ],
+   "to": "STATE_POSEN"
+  },
+  {
+   "op": "remove_state",
+   "state": "STATE_TEST_NEW"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "map_data/state_regions/02_east_europe.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "mod_naming": {
+    "<SANDBOX>": {
+      "prefix": "cwp_",
+      "files": {
+        "state_names": "localization/english/cwp/map/map_editor_states_l_english.yml",
+        "hub_names": "localization/english/replace/map/map_editor_hub_names_l_english.yml",
+        "trait_names": "localization/english/replace/map/map_editor_state_traits_l_english.yml",
+        "strait_names": "localization/english/cwp/map/map_editor_straits_l_english.yml"
+      }
+    }
+  }
+}

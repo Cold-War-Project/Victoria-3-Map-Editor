@@ -1,0 +1,333 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_TEST_NEW"
+  ],
+  "steps": [
+   "Find the new state Test New (owned by Poland (POL); its town is Test New). Hover it: the tooltip should name Test New. Click it: the state panel should open with its pops and buildings."
+  ]
+ },
+ "describe": [
+  "New state STATE_TEST_NEW (Test New) from 1 province(s) (50% of the pops, 0% of the buildings)"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/geographic_regions/01_geographic_regions_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -127,2 +127,3 @@",
+    " \t\tSTATE_POSEN",
+    "+\t\tSTATE_TEST_NEW",
+    " \t\tSTATE_WESTPHALIA"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": false
+   },
+   "lines": 470,
+   "sha1": "6a48937e92a5c8fbce2abb8bd673270ed080b6c4"
+  },
+  "<MOD>/common/geographic_regions/05_geographic_regions_content.txt": {
+   "created": false,
+   "diff": [
+    "@@ -189,2 +189,3 @@",
+    " \t\tSTATE_POSEN",
+    "+\t\tSTATE_TEST_NEW",
+    " \t\tSTATE_GREATER_POLAND",
+    "@@ -273,2 +274,3 @@",
+    " \t\tSTATE_POSEN",
+    "+\t\tSTATE_TEST_NEW",
+    " \t\tSTATE_WESTPHALIA",
+    "@@ -406,2 +408,3 @@",
+    " \t\tSTATE_POSEN",
+    "+\t\tSTATE_TEST_NEW",
+    " \t\tSTATE_WEST_GALICIA"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": false
+   },
+   "lines": 526,
+   "sha1": "2e71618bc03f31c796e6703cb520d7543c2662e3"
+  },
+  "<MOD>/common/geographic_regions/06_old_strategic_regions.txt": {
+   "created": false,
+   "diff": [
+    "@@ -259,2 +259,3 @@",
+    " \t\tSTATE_POSEN",
+    "+\t\tSTATE_TEST_NEW",
+    " \t\tSTATE_GREATER_POLAND"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 619,
+   "sha1": "dc094fec8d693aed925cec9cdbc05dd865793d3a"
+  },
+  "<MOD>/common/history/pops/02_east_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -222,7 +222,7 @@",
+    " \t\t\t\tculture = north_german",
+    "-\t\t\t\tsize = 1649082",
+    "-\t\t\t}",
+    "-\t\t\tcreate_pop = {",
+    "-\t\t\t\tculture = polish",
+    "-\t\t\t\tsize = 1413798",
+    "+\t\t\t\tsize = 824541",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = polish",
+    "+\t\t\t\tsize = 706899",
+    " \t\t\t}",
+    "@@ -231,7 +231,7 @@",
+    " \t\t\t\treligion = catholic",
+    "-\t\t\t\tsize = 113233",
+    "-\t\t\t}",
+    "-\t\t\tcreate_pop = {",
+    "-\t\t\t\tculture = ashkenazi",
+    "-\t\t\t\tsize = 26932",
+    "+\t\t\t\tsize = 56616",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = ashkenazi",
+    "+\t\t\t\tsize = 13466",
+    " \t\t\t}",
+    "@@ -240,3 +240,3 @@",
+    " \t\t\t\treligion = catholic",
+    "-\t\t\t\tsize = 3822",
+    "+\t\t\t\tsize = 1911",
+    " \t\t\t}",
+    "@@ -758,2 +758,28 @@",
+    " \t}",
+    "+\ts:STATE_TEST_NEW = {",
+    "+\t\tregion_state:POL = {",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = north_german",
+    "+\t\t\t\tsize = 824541",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = polish",
+    "+\t\t\t\tsize = 706899",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = north_german",
+    "+\t\t\t\treligion = catholic",
+    "+\t\t\t\tsize = 56617",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = ashkenazi",
+    "+\t\t\t\tsize = 13466",
+    "+\t\t\t}",
+    "+\t\t\tcreate_pop = {",
+    "+\t\t\t\tculture = czech",
+    "+\t\t\t\treligion = catholic",
+    "+\t\t\t\tsize = 1911",
+    "+\t\t\t}",
+    "+\t\t}",
+    "+\t}",
+    " }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 786,
+   "sha1": "0bd57c8631f3b1938e2b06e45483870d2605f515"
+  },
+  "<MOD>/common/history/states/00_states.txt": {
+   "created": false,
+   "diff": [
+    "@@ -3532,3 +3532,2 @@",
+    " \t\t\t\tx2141A0",
+    "-\t\t\t\tx28CEC2",
+    " \t\t\t\tx2E6001",
+    "@@ -47526,2 +47525,13 @@",
+    " \t}",
+    "+\ts:STATE_TEST_NEW = {",
+    "+\t\tcreate_state = {",
+    "+\t\t\tcountry = c:POL",
+    "+\t\t\towned_provinces = {",
+    "+\t\t\t\tx28CEC2",
+    "+\t\t\t}",
+    "+\t\t}",
+    "+\t\tadd_homeland = cu:polish",
+    "+\t\tadd_homeland = cu:north_german",
+    "+\t\tregion_state:POL = { add_devastation = 60 } # war damage copied by the map editor from STATE_POSEN",
+    "+\t}",
+    " }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 47538,
+   "sha1": "30e5c3e19e15c74b6f3ab0110d274801516f784c"
+  },
+  "<MOD>/common/strategic_regions/europe_strategic_regions.txt": {
+   "created": false,
+   "diff": [
+    "@@ -119,3 +119,3 @@",
+    " \tmap_color = { 80 100 150 }",
+    "-\tstates = { STATE_VILNIUS STATE_COURLAND STATE_TARTU STATE_LITHUANIA STATE_RIGA STATE_TALINN STATE_VITEBSK STATE_BREST STATE_MINSK STATE_MOGILEV STATE_WEST_PRUSSIA STATE_EAST_PRUSSIA STATE_POSEN STATE_GREATER_POLAND STATE_LESSER_POLAND STATE_MAZOVIA STATE_WEST_GALICIA STATE_EAST_GALICIA STATE_CRIMEA STATE_CHERSON STATE_KHARKOV STATE_KIEV STATE_TAURIDA STATE_VOLHYNIA STATE_CHERNIHIV }",
+    "+\tstates = { STATE_VILNIUS STATE_COURLAND STATE_TARTU STATE_LITHUANIA STATE_RIGA STATE_TALINN STATE_VITEBSK STATE_BREST STATE_MINSK STATE_MOGILEV STATE_WEST_PRUSSIA STATE_EAST_PRUSSIA STATE_POSEN STATE_TEST_NEW STATE_GREATER_POLAND STATE_LESSER_POLAND STATE_MAZOVIA STATE_WEST_GALICIA STATE_EAST_GALICIA STATE_CRIMEA STATE_CHERSON STATE_KHARKOV STATE_KIEV STATE_TAURIDA STATE_VOLHYNIA STATE_CHERNIHIV }",
+    " }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": false
+   },
+   "lines": 140,
+   "sha1": "1c081ab47b06d3cadaf0698ae11933f7e560c8fb"
+  },
+  "<MOD>/localization/english/cwp/map/map_editor_states_l_english.yml": {
+   "created": false,
+   "diff": [
+    "@@ -13,2 +13,3 @@",
+    "  region_lake_superior: \"Lake Superior\"",
+    "+ STATE_TEST_NEW: \"Test New\"",
+    " "
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 15,
+   "sha1": "4c15af0ec0b9617418e3858c527e44f1e0f431bf"
+  },
+  "<MOD>/localization/english/replace/map/map_editor_hub_names_l_english.yml": {
+   "created": false,
+   "diff": [
+    "@@ -21,2 +21,6 @@",
+    "  HUB_NAME_STATE_YEMEN_port: \"Aden\"  # was: al-Hudaydah",
+    "+ HUB_NAME_STATE_TEST_NEW_city: \"Test New\"",
+    "+ HUB_NAME_STATE_TEST_NEW_farm: \"Test New\"",
+    "+ HUB_NAME_STATE_TEST_NEW_mine: \"Test New\"",
+    "+ HUB_NAME_STATE_TEST_NEW_wood: \"Test New\"",
+    " "
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 26,
+   "sha1": "77259323cb5367e90d5cc9597235bb2d818a2b28"
+  },
+  "<MOD>/map_data/state_regions/02_east_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -184,3 +184,3 @@",
+    "     subsistence_building = \"building_subsistence_farm\"",
+    "-    provinces = { \"x085962\" \"x1FA1E1\" \"x2141A0\" \"x28CEC2\" \"x2E6001\" \"x41E0A0\" \"x514C51\" \"x635336\" \"x999CEE\" \"xC02121\" \"xC32D8B\" \"xE513C0\" \"xF962B2\" \"xFCC7B7\" }",
+    "+    provinces = { \"x085962\" \"x1FA1E1\" \"x2141A0\" \"x2E6001\" \"x41E0A0\" \"x514C51\" \"x635336\" \"x999CEE\" \"xC02121\" \"xC32D8B\" \"xE513C0\" \"xF962B2\" \"xFCC7B7\" }",
+    "     traits = { \"state_trait_good_soils\" }",
+    "@@ -190,6 +190,6 @@",
+    "     wood = \"xE513C0\"",
+    "-    arable_land = 159",
+    "-    arable_resources = { \"building_rye_farm\" \"building_livestock_ranch\" \"building_logging_camp\" }",
+    "-    capped_resources = {",
+    "-        building_wind_farm = 25",
+    "+    arable_land = 148",
+    "+    arable_resources = { \"building_rye_farm\" \"building_livestock_ranch\" \"building_logging_camp\" }",
+    "+    capped_resources = {",
+    "+        building_wind_farm = 23",
+    "     }",
+    "@@ -202,7 +202,7 @@",
+    "         type = \"building_natural_gas_well\"",
+    "-        undiscovered_amount = 8",
+    "-    }",
+    "-    resource = {",
+    "-        type = \"building_iron_mine\"",
+    "-        undiscovered_amount = 48",
+    "+        undiscovered_amount = 7",
+    "+    }",
+    "+    resource = {",
+    "+        type = \"building_iron_mine\"",
+    "+        undiscovered_amount = 45",
+    "     }",
+    "@@ -210,2 +210,25 @@",
+    "     max_cold_effect = 0.61",
+    "+}",
+    "+",
+    "+STATE_TEST_NEW = {",
+    "+    id = 3165",
+    "+    subsistence_building = \"building_subsistence_farm\"",
+    "+    provinces = { \"x28CEC2\" }",
+    "+    city = \"x28CEC2\"",
+    "+    farm = \"x28CEC2\"",
+    "+    mine = \"x28CEC2\"",
+    "+    wood = \"x28CEC2\"",
+    "+    arable_resources = { \"building_rye_farm\" \"building_livestock_ranch\" \"building_logging_camp\" }",
+    "+    capped_resources = {",
+    "+        building_wind_farm = 2",
+    "+    }",
+    "+    resource = {",
+    "+        type = \"building_natural_gas_well\"",
+    "+        undiscovered_amount = 1",
+    "+    }",
+    "+    resource = {",
+    "+        type = \"building_iron_mine\"",
+    "+        undiscovered_amount = 3",
+    "+    }",
+    "+    arable_land = 11",
+    " }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 730,
+   "sha1": "b81351a9cd07697ff5c1779eb78fcdc096d1c188"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "New state STATE_TEST_NEW (Test New), id 3165, in 02_east_europe.txt after STATE_POSEN.",
+    "7% of STATE_POSEN's land and resources went along: arable land 11, 1 capped and 2 other resource(s).",
+    "1 province(s) of POL moved from STATE_POSEN to STATE_TEST_NEW.",
+    "No buildings go (share set to 0%).",
+    "50% of POL's pops in STATE_POSEN (1,603,434 people) moved to STATE_TEST_NEW.",
+    "It has the same homelands and claims as STATE_POSEN.",
+    "Test New: war damage for POL (60) from STATE_POSEN.",
+    "Added next to STATE_POSEN in: region_eastern_europe (common/strategic_regions/europe_strategic_regions.txt), geographic_region_greater_germany (common/geographic_regions/01_geographic_regions_europe.txt), geographic_region_russia_western_borderlands (common/geographic_regions/05_geographic_regions_content.txt), geographic_region_french_revolution_zone (common/geographic_regions/05_geographic_regions_content.txt), geographic_region_rcw_west (common/geographic_regions/05_geographic_regions_content.txt), geographic_region_poland_old (common/geographic_regions/06_old_strategic_regions.txt).",
+    "Its city, farm, mine, wood names are 'Test New' for now. Change them under Hub names.",
+    "Check its city/farm/mine/wood provinces (they're x28CEC2). Traits weren't copied. Its city/farm/mine/wood pictures on the map: save, start the game once with this mod, then use 'Fill in map pictures'."
+   ],
+   "what": "New state STATE_TEST_NEW (Test New) from 1 province(s) (50% of the pops, 0% of the buildings)"
+  }
+ ],
+ "ops": [
+  {
+   "building_share": 0,
+   "key": "STATE_TEST_NEW",
+   "name": "Test New",
+   "op": "new_state",
+   "pop_share": 50,
+   "pops": "custom",
+   "provinces": [
+    "x28CEC2"
+   ]
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/geographic_regions/01_geographic_regions_europe.txt",
+   "common/geographic_regions/05_geographic_regions_content.txt",
+   "common/geographic_regions/06_old_strategic_regions.txt",
+   "common/history/pops/02_east_europe.txt",
+   "common/history/states/00_states.txt",
+   "common/strategic_regions/europe_strategic_regions.txt",
+   "localization/english/cwp/map/map_editor_states_l_english.yml",
+   "localization/english/replace/map/map_editor_hub_names_l_english.yml",
+   "map_data/state_regions/02_east_europe.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

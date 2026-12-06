@@ -1,0 +1,163 @@
+[
+ [
+  "note",
+  "STATE_TRANSVAAL",
+  "Lesotho (BST) has its capital in STATE_TRANSVAAL, but doesn't own it.",
+  "The game picks another capital, so it still works (the unmodded game does this too). To control which one, change capital = in common/country_definitions to a state it owns.",
+  false
+ ],
+ [
+  "note",
+  "STATE_MOSUL",
+  "Kurdistan (KUR) has its capital in STATE_MOSUL, but doesn't own it.",
+  "The game picks another capital, so it still works (the unmodded game does this too). To control which one, change capital = in common/country_definitions to a state it owns.",
+  false
+ ],
+ [
+  "note",
+  "STATE_HEREROLAND",
+  "Tswana (TSW) has its capital in STATE_HEREROLAND, but doesn't own it.",
+  "The game picks another capital, so it still works (the unmodded game does this too). To control which one, change capital = in common/country_definitions to a state it owns.",
+  false
+ ],
+ [
+  "note",
+  "STATE_TIANSHAN",
+  "East Turkestan (XIN) has its capital in STATE_TIANSHAN, but doesn't own it.",
+  "The game picks another capital, so it still works (the unmodded game does this too). To control which one, change capital = in common/country_definitions to a state it owns.",
+  false
+ ],
+ [
+  "note",
+  "STATE_WALLONIA",
+  "Luxembourg (LUX)'s part of Wallonia has no war damage, but BEL 11 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies BEL's 11). Or add region_state:LUX = { add_devastation = 11 } to s:STATE_WALLONIA in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_BRANDENBURG",
+  "France (FRA)'s part of Brandenburg has no war damage, but DDR 60, POL 60 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies DDR's 60). Or add region_state:FRA = { add_devastation = 60 } to s:STATE_BRANDENBURG in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_BRANDENBURG",
+  "United Kingdom (GBR)'s part of Brandenburg has no war damage, but DDR 60, POL 60 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies DDR's 60). Or add region_state:GBR = { add_devastation = 60 } to s:STATE_BRANDENBURG in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_BRANDENBURG",
+  "United States of America (USA)'s part of Brandenburg has no war damage, but DDR 60, POL 60 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies DDR's 60). Or add region_state:USA = { add_devastation = 60 } to s:STATE_BRANDENBURG in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_SCHLESWIG_HOLSTEIN",
+  "Denmark (DEN)'s part of Schleswig-Holstein has no war damage, but BOZ 60 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies BOZ's 60). Or add region_state:DEN = { add_devastation = 60 } to s:STATE_SCHLESWIG_HOLSTEIN in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_LOMBARDY",
+  "Switzerland (SWI)'s part of Lombardy has no war damage, but ITA 41 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies ITA's 41). Or add region_state:SWI = { add_devastation = 41 } to s:STATE_LOMBARDY in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_WEST_PRUSSIA",
+  "East Germany (DDR)'s part of West Prussia has no war damage, but POL 60 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies POL's 60). Or add region_state:DDR = { add_devastation = 60 } to s:STATE_WEST_PRUSSIA in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_TENASSERIM",
+  "Thailand (THA)'s part of Tenasserim has no war damage, but MYM 60, MYY 39 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies MYM's 60). Or add region_state:THA = { add_devastation = 60 } to s:STATE_TENASSERIM in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_PEGU",
+  "India (HND)'s part of Pegu has no war damage, but MYM 60 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies MYM's 60). Or add region_state:HND = { add_devastation = 60 } to s:STATE_PEGU in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_SHAOZHOU",
+  "Hong Kong (HKN)'s part of Shaozhou has no war damage, but ROC 18 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies ROC's 18). Or add region_state:HKN = { add_devastation = 18 } to s:STATE_SHAOZHOU in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_GUANGDONG",
+  "Macão (MAO)'s part of Guangdong has no war damage, but ROC 18 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies ROC's 18). Or add region_state:MAO = { add_devastation = 18 } to s:STATE_GUANGDONG in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_RYUKYU_ISLANDS",
+  "United States of America (USA)'s part of Ryukyu Islands has no war damage, but ROC 18 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies ROC's 18). Or add region_state:USA = { add_devastation = 18 } to s:STATE_RYUKYU_ISLANDS in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_MALAYA",
+  "Singapore (SGP)'s part of Malaya has no war damage, but MYY 39 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies MYY's 39). Or add region_state:SGP = { add_devastation = 39 } to s:STATE_MALAYA in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_NORTH_BORNEO",
+  "Brunei (BRU)'s part of North Borneo has no war damage, but MYY 39 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies MYY's 39). Or add region_state:BRU = { add_devastation = 39 } to s:STATE_NORTH_BORNEO in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_EAST_JAVA",
+  "Australia (AST)'s part of East Java has no war damage, but IDS 59, NET 16 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies IDS's 59). Or add region_state:AST = { add_devastation = 59 } to s:STATE_EAST_JAVA in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_EAST_JAVA",
+  "Singapore (SGP)'s part of East Java has no war damage, but IDS 59, NET 16 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies IDS's 59). Or add region_state:SGP = { add_devastation = 59 } to s:STATE_EAST_JAVA in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_SUNDA_ISLANDS",
+  "Portugal (POR)'s part of Sunda Islands has no war damage, but NET 16 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies NET's 16). Or add region_state:POR = { add_devastation = 16 } to s:STATE_SUNDA_ISLANDS in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_WEST_KARELIA",
+  "Finland (FIN)'s part of West Karelia has no war damage, but RUS 36 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies RUS's 36). Or add region_state:FIN = { add_devastation = 36 } to s:STATE_WEST_KARELIA in common/history/states.",
+  true
+ ],
+ [
+  "note",
+  "STATE_OULU",
+  "Finland (FIN)'s part of Oulu has no war damage, but RUS 36 do.",
+  "In the Edit panel, War damage box, press 'Add the missing war damage' (copies RUS's 36). Or add region_state:FIN = { add_devastation = 36 } to s:STATE_OULU in common/history/states.",
+  true
+ ]
+]

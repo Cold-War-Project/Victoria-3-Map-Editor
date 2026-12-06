@@ -1,0 +1,25 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: USA owns part of Brandenburg now, so its pops there are fine.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "fixes": [
+    {
+     "fix": "pops",
+     "state": "STATE_BRANDENBURG",
+     "tag": "USA",
+     "to": "DDR"
+    }
+   ],
+   "op": "fix"
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

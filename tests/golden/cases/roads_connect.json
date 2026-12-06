@@ -1,0 +1,47 @@
+{
+ "bins": {
+  "<MOD>/gfx/map/spline_network/spline_network.splnet": "c035149808657030eabd5916bb4bcb067831c4c7"
+ },
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_YEMEN"
+  ],
+  "steps": [
+   "Roads and railways live in gfx/map/spline_network/spline_network.splnet. If the game crashes while loading the map, or roads and railways are missing everywhere, close it and tell Claude: Claude will check error.log for spline lines.",
+   "Zoom in on Yemen (split between Aden (ADE), Yemen (YEM); its town is Aden): a road should leave its city towards each neighbour (Nejd), and any old link of the other kind there should now be a road."
+  ]
+ },
+ "describe": [
+  "Connect Yemen to Nejd by road"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Yemen: new roads to Nejd."
+   ],
+   "what": "Connect Yemen to Nejd by road"
+  }
+ ],
+ "ops": [
+  {
+   "neighbours": [
+    "STATE_NEJD"
+   ],
+   "op": "roads_connect",
+   "state": "STATE_YEMEN",
+   "type": "road"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "gfx/map/spline_network/spline_network.splnet"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: x1ACBFD is sea or lake. Only land provinces can be moved between states.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "op": "move",
+   "provinces": [
+    "x1ACBFD"
+   ],
+   "to": "STATE_BRANDENBURG"
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

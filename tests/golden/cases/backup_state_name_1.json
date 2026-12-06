@@ -1,0 +1,57 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_ILLINOIS"
+  ],
+  "steps": [
+   "Find Illinois Test (owned by United States of America (USA); its town is Chicago): on the map and in its state panel it should be called \"Illinois Test\", with nothing extra after the name."
+  ]
+ },
+ "describe": [
+  "Rename STATE_ILLINOIS to Illinois Test"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/localization/english/replace/map/map_editor_hub_names_l_english.yml": {
+   "created": false,
+   "diff": [
+    "@@ -21,2 +21,3 @@",
+    "  HUB_NAME_STATE_YEMEN_port: \"Aden\"  # was: al-Hudaydah",
+    "+ STATE_ILLINOIS: \"Illinois Test\"  # was: Illinois",
+    " "
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 23,
+   "sha1": "bb48f154fcabcf6478141ce147d5112d1d9e0076"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "STATE_ILLINOIS renamed from Illinois to Illinois Test (localisation; the key stays STATE_ILLINOIS, so scripts that name it still work)."
+   ],
+   "what": "Rename STATE_ILLINOIS to Illinois Test"
+  }
+ ],
+ "ops": [
+  {
+   "name": "Illinois Test",
+   "op": "state_name",
+   "state": "STATE_ILLINOIS"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "localization/english/replace/map/map_editor_hub_names_l_english.yml"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

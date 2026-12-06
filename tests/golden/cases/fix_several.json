@@ -1,0 +1,122 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_WALLONIA",
+   "STATE_BRANDENBURG",
+   "STATE_SCHLESWIG_HOLSTEIN"
+  ],
+  "steps": [
+   "Click Wallonia (split between Belgium (BEL), Luxembourg (LUX); its town is Luxembourg) and hover each owner's part: every owner should show devastation (war damage), and no country that owns none of the state should be listed.",
+   "Click Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin) and hover each owner's part: every owner should show devastation (war damage), and no country that owns none of the state should be listed.",
+   "Click Brandenburg and hover each owner's part: every owner should show devastation (war damage), and no country that owns none of the state should be listed.",
+   "Click Schleswig-Holstein (split between British Occupation Zone (BOZ), Denmark (DEN); its town is Hamburg) and hover each owner's part: every owner should show devastation (war damage), and no country that owns none of the state should be listed."
+  ]
+ },
+ "describe": [
+  "Fix 5 problems"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/history/states/00_states.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1688,2 +1688,3 @@",
+    " \t\tregion_state:BEL = { add_devastation = 11 } # start_history devastation: war damage 0.05, ground",
+    "+\t\tregion_state:LUX = { add_devastation = 11 } # war damage copied by the map editor from BEL",
+    " \t}",
+    "@@ -2042,2 +2043,5 @@",
+    " \t\tregion_state:POL = { add_devastation = 60 } # start_history devastation: war damage 0.39, ground, bombing",
+    "+\t\tregion_state:FRA = { add_devastation = 60 } # war damage copied by the map editor from DDR",
+    "+\t\tregion_state:GBR = { add_devastation = 60 } # war damage copied by the map editor from DDR",
+    "+\t\tregion_state:USA = { add_devastation = 60 } # war damage copied by the map editor from DDR",
+    " \t}",
+    "@@ -2066,2 +2070,3 @@",
+    " \t\tregion_state:BOZ = { add_devastation = 60 } # start_history devastation: war damage 0.58, ground, bombing",
+    "+\t\tregion_state:DEN = { add_devastation = 60 } # war damage copied by the map editor from BOZ",
+    " \t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 47533,
+   "sha1": "74bca17945b4bd9d4fa8ed61e3544249ed7e61d6"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "Wallonia: war damage for LUX (11) from BEL.",
+    "Brandenburg: war damage for FRA (60), GBR (60), USA (60) from DDR.",
+    "Not fixed (STATE_BRANDENBURG): Brandenburg's war damage lines already match its owners.",
+    "Not fixed (STATE_BRANDENBURG): Brandenburg's war damage lines already match its owners.",
+    "Schleswig-Holstein: war damage for DEN (60) from BOZ."
+   ],
+   "what": "Fix 5 problems"
+  }
+ ],
+ "ops": [
+  {
+   "fixes": [
+    {
+     "fix": "war_damage",
+     "state": "STATE_WALLONIA"
+    },
+    {
+     "fix": "war_damage",
+     "state": "STATE_BRANDENBURG"
+    },
+    {
+     "fix": "war_damage",
+     "state": "STATE_BRANDENBURG"
+    },
+    {
+     "fix": "war_damage",
+     "state": "STATE_BRANDENBURG"
+    },
+    {
+     "fix": "war_damage",
+     "state": "STATE_SCHLESWIG_HOLSTEIN"
+    }
+   ],
+   "op": "fix"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/history/states/00_states.txt"
+  ],
+  "fixed": [
+   [
+    "note",
+    "STATE_BRANDENBURG",
+    "France (FRA)'s part of Brandenburg has no war damage, but DDR 60, POL 60 do."
+   ],
+   [
+    "note",
+    "STATE_BRANDENBURG",
+    "United Kingdom (GBR)'s part of Brandenburg has no war damage, but DDR 60, POL 60 do."
+   ],
+   [
+    "note",
+    "STATE_BRANDENBURG",
+    "United States of America (USA)'s part of Brandenburg has no war damage, but DDR 60, POL 60 do."
+   ],
+   [
+    "note",
+    "STATE_SCHLESWIG_HOLSTEIN",
+    "Denmark (DEN)'s part of Schleswig-Holstein has no war damage, but BOZ 60 do."
+   ],
+   [
+    "note",
+    "STATE_WALLONIA",
+    "Luxembourg (LUX)'s part of Wallonia has no war damage, but BEL 11 do."
+   ]
+  ],
+  "new": []
+ }
+}

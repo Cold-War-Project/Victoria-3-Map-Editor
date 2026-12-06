@@ -1,0 +1,35 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: There's already a strait or canal called canal_welland.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "from": "x1BDFFD",
+   "full_control": false,
+   "key": "welland",
+   "kind": "canal",
+   "land": [
+    "x24691A",
+    "x308040"
+   ],
+   "name": "Welland Canal",
+   "op": "strait",
+   "start": [
+    2286,
+    1062
+   ],
+   "stop": [
+    2286,
+    1053
+   ],
+   "to": "x1ACBFD"
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

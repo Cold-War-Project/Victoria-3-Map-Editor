@@ -1,0 +1,61 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Find the town picture of Brandenburg (Berlin). It stands on East Germany (DDR)'s land. Hover it: the tooltip should say Berlin. It was dragged to a new place: check it sits where you put it."
+  ]
+ },
+ "describe": [
+  "Move Brandenburg's city picture"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/gfx/map/map_object_data/generated_map_object_locators_city.txt": {
+   "created": false,
+   "diff": [
+    "@@ -396,3 +396,3 @@",
+    " \t\t\tid=65",
+    "-\t\t\tposition={ 4406.951660 0.000000 2833.651123 }",
+    "+\t\t\tposition={ 4409.951660 0.000000 2831.651123 }",
+    " \t\t\trotation={ -0.000000 -0.998729 -0.000000 -0.050403 }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 4075,
+   "sha1": "ba3924cebbde955f01289049e1d52a37a579cf7d"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "Brandenburg's city picture moved to 4410, 2832 (on xF8D457)."
+   ],
+   "what": "Move Brandenburg's city picture"
+  }
+ ],
+ "ops": [
+  {
+   "id": 65,
+   "kind": "city",
+   "op": "picture_place",
+   "state": "STATE_BRANDENBURG",
+   "x": 4409.95166,
+   "z": 2831.651123
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "gfx/map/map_object_data/generated_map_object_locators_city.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

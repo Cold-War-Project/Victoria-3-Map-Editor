@@ -1,0 +1,23 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: DDR already owns all of them.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "country": "DDR",
+   "op": "give",
+   "pops": "share",
+   "provinces": [
+    "x178C99",
+    "x55FD02"
+   ]
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

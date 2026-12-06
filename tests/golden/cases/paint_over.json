@@ -1,0 +1,45 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [],
+  "steps": [
+   "Find province x069CFB: its border should follow the painted shape."
+  ]
+ },
+ "describe": [
+  "Paint x069CFB over its neighbours"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "x069CFB grew into: x61C0A0 (5 px), xE041A0 (1 px)."
+   ],
+   "what": "Paint x069CFB over its neighbours"
+  }
+ ],
+ "ops": [
+  {
+   "op": "paint",
+   "points": [
+    [
+     4398.5,
+     769.5
+    ]
+   ],
+   "radius": 2,
+   "target": "x069CFB"
+  }
+ ],
+ "png": "183a38b423436f4b73595eae81dc876618fc0a02",
+ "problems": {
+  "files": [
+   "map_data/provinces.png"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

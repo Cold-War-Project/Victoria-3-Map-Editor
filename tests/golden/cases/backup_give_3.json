@@ -1,0 +1,22 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: FRA already owns all of them.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "country": "FRA",
+   "op": "give",
+   "pops": "share",
+   "provinces": [
+    "xA41EDD"
+   ]
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

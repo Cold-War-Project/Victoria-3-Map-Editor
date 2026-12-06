@@ -1,0 +1,3045 @@
+[
+ {
+  "name": "backup_move_1",
+  "ops": [
+   {
+    "op": "move",
+    "provinces": [
+     "x28CEC2",
+     "x514C51"
+    ],
+    "to": "STATE_POSEN",
+    "pops": "share"
+   }
+  ]
+ },
+ {
+  "name": "backup_locator_1",
+  "ops": [
+   {
+    "op": "locator",
+    "state": "STATE_BRANDENBURG",
+    "kind": "wood",
+    "province": "x61C0A0"
+   }
+  ]
+ },
+ {
+  "name": "backup_new_state_1",
+  "ops": [
+   {
+    "op": "new_state",
+    "key": "STATE_LOWER_LUSATIA",
+    "name": "Lower Lusatia",
+    "provinces": [
+     "x76EF4E",
+     "x82F9A8",
+     "xDF4020"
+    ],
+    "pops": "share"
+   }
+  ]
+ },
+ {
+  "name": "backup_merge_1",
+  "ops": [
+   {
+    "op": "merge",
+    "from": "STATE_POSEN",
+    "into": "STATE_GREATER_POLAND"
+   }
+  ]
+ },
+ {
+  "name": "backup_locator_2",
+  "ops": [
+   {
+    "op": "locator",
+    "state": "STATE_BRANDENBURG",
+    "kind": "mine",
+    "province": "x9B9076"
+   }
+  ]
+ },
+ {
+  "name": "backup_give_1",
+  "ops": [
+   {
+    "op": "give",
+    "provinces": [
+     "x178C99",
+     "x55FD02"
+    ],
+    "country": "DDR",
+    "pops": "share"
+   }
+  ]
+ },
+ {
+  "name": "backup_merge_2",
+  "ops": [
+   {
+    "op": "merge",
+    "from": "STATE_UPPER_SILESIA",
+    "into": "STATE_LOWER_SILESIA"
+   }
+  ]
+ },
+ {
+  "name": "backup_pictures_1",
+  "ops": [
+   {
+    "op": "pictures"
+   }
+  ]
+ },
+ {
+  "name": "backup_hub_names_1",
+  "ops": [
+   {
+    "op": "hub_names",
+    "state": "STATE_LOWER_LUSATIA",
+    "culture": null,
+    "names": {
+     "city": "Cottbus",
+     "farm": "Lübben",
+     "mine": "Senftenberg",
+     "wood": "Spremberg"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_hub_names_2",
+  "ops": [
+   {
+    "op": "hub_names",
+    "state": "STATE_LOWER_LUSATIA",
+    "culture": "polish",
+    "names": {
+     "city": "Chociebuż",
+     "farm": "",
+     "mine": "",
+     "wood": ""
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_give_2",
+  "ops": [
+   {
+    "op": "give",
+    "provinces": [
+     "x76EF4E"
+    ],
+    "country": "POL",
+    "pops": "share"
+   }
+  ]
+ },
+ {
+  "name": "backup_pictures_move_1",
+  "ops": [
+   {
+    "op": "pictures_move",
+    "moves": [
+     {
+      "id": 49,
+      "kind": "city",
+      "x": 4234,
+      "z": 2752
+     },
+     {
+      "id": 68,
+      "kind": "city",
+      "x": 4289,
+      "z": 2729
+     },
+     {
+      "id": 238,
+      "kind": "city",
+      "x": 4442,
+      "z": 1770
+     },
+     {
+      "id": 511,
+      "kind": "city",
+      "x": 6797,
+      "z": 2402
+     },
+     {
+      "id": 922,
+      "kind": "city",
+      "x": 4674,
+      "z": 2677
+     },
+     {
+      "id": 1030,
+      "kind": "city",
+      "x": 6918,
+      "z": 2078
+     },
+     {
+      "id": 3159,
+      "kind": "city",
+      "x": 4415,
+      "z": 2828
+     },
+     {
+      "id": 224,
+      "kind": "farm",
+      "x": 4986,
+      "z": 1324
+     },
+     {
+      "id": 409,
+      "kind": "farm",
+      "x": 4921,
+      "z": 2349
+     },
+     {
+      "id": 512,
+      "kind": "farm",
+      "x": 6839,
+      "z": 2276
+     },
+     {
+      "id": 912,
+      "kind": "farm",
+      "x": 6623,
+      "z": 1362
+     },
+     {
+      "id": 3159,
+      "kind": "farm",
+      "x": 4427,
+      "z": 2816
+     },
+     {
+      "id": 65,
+      "kind": "mine",
+      "x": 4407,
+      "z": 2822
+     },
+     {
+      "id": 330,
+      "kind": "mine",
+      "x": 1735,
+      "z": 2116
+     },
+     {
+      "id": 367,
+      "kind": "mine",
+      "x": 2377,
+      "z": 1244
+     },
+     {
+      "id": 544,
+      "kind": "mine",
+      "x": 6523,
+      "z": 1371
+     },
+     {
+      "id": 587,
+      "kind": "mine",
+      "x": 4437,
+      "z": 2195
+     },
+     {
+      "id": 921,
+      "kind": "mine",
+      "x": 6124,
+      "z": 2145
+     },
+     {
+      "id": 1030,
+      "kind": "mine",
+      "x": 7041,
+      "z": 2170
+     },
+     {
+      "id": 65,
+      "kind": "wood",
+      "x": 4389,
+      "z": 2839
+     },
+     {
+      "id": 584,
+      "kind": "wood",
+      "x": 4251,
+      "z": 2806
+     },
+     {
+      "id": 587,
+      "kind": "wood",
+      "x": 4336,
+      "z": 2105
+     },
+     {
+      "id": 921,
+      "kind": "wood",
+      "x": 6131,
+      "z": 2146
+     },
+     {
+      "id": 180,
+      "kind": "port",
+      "x": 4831,
+      "z": 2230
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "backup_split_line_1",
+  "ops": [
+   {
+    "op": "split_line",
+    "provinces": [
+     "xF8D457"
+    ],
+    "a": [
+     4405.5,
+     760
+    ],
+    "b": [
+     4405.5,
+     800
+    ],
+    "new_side": "west",
+    "_new": {
+     "xF8D457": "x43E776"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_split_line_2",
+  "ops": [
+   {
+    "op": "split_line",
+    "provinces": [
+     "x43E776"
+    ],
+    "a": [
+     4390,
+     775.5
+    ],
+    "b": [
+     4420,
+     775.5
+    ],
+    "new_side": "north",
+    "_new": {
+     "x43E776": "xA41EDD"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_split_line_3",
+  "ops": [
+   {
+    "op": "split_line",
+    "provinces": [
+     "x43E776"
+    ],
+    "a": [
+     4390,
+     778.5
+    ],
+    "b": [
+     4420,
+     778.5
+    ],
+    "new_side": "north",
+    "_new": {
+     "x43E776": "x82F715"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_give_3",
+  "ops": [
+   {
+    "op": "give",
+    "provinces": [
+     "xA41EDD"
+    ],
+    "country": "FRA",
+    "pops": "share"
+   }
+  ]
+ },
+ {
+  "name": "backup_give_4",
+  "ops": [
+   {
+    "op": "give",
+    "provinces": [
+     "x82F715"
+    ],
+    "country": "GBR",
+    "pops": "share"
+   }
+  ]
+ },
+ {
+  "name": "backup_give_5",
+  "ops": [
+   {
+    "op": "give",
+    "provinces": [
+     "x43E776"
+    ],
+    "country": "USA",
+    "pops": "share"
+   }
+  ]
+ },
+ {
+  "name": "backup_traits_1",
+  "ops": [
+   {
+    "op": "traits",
+    "state": "STATE_BRANDENBURG",
+    "remove": [
+     "state_trait_oder_river"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "backup_trait_1",
+  "ops": [
+   {
+    "op": "trait",
+    "new": true,
+    "key": "state_trait_berlin_lakes",
+    "name": "Berlin Lakes",
+    "icon": "gfx/interface/icons/state_trait_icons/river.dds",
+    "modifiers": {
+     "state_infrastructure_add": "10",
+     "state_migration_pull_mult": "0.1"
+    },
+    "tech_modifiers": [
+     {
+      "technologies": [
+       "academia"
+      ],
+      "modifiers": {
+       "state_construction_mult": "0.05"
+      }
+     }
+    ],
+    "states": [
+     "STATE_BRANDENBURG"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "backup_trait_2",
+  "ops": [
+   {
+    "op": "trait",
+    "new": false,
+    "key": "state_trait_lusatian_lignite",
+    "name": "Lusatian Lignite Fields",
+    "icon": "gfx/interface/icons/state_trait_icons/resources_ore.dds",
+    "modifiers": {
+     "building_coal_mine_throughput_add": "0.1"
+    },
+    "tech_modifiers": [
+     {
+      "technologies": [
+       "bucket_wheel_excavators"
+      ],
+      "modifiers": {
+       "building_coal_mine_throughput_add": "0.15"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "backup_water_1",
+  "ops": [
+   {
+    "op": "water",
+    "provinces": [
+     "x1ECBFD",
+     "x1CFDFD",
+     "x1DCBCB",
+     "x1BDFFD",
+     "x1ACBFD"
+    ],
+    "to": "sea",
+    "new": {
+     "key": "STATE_GREAT_LAKES",
+     "name": "Great Lakes"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_water_2",
+  "ops": [
+   {
+    "op": "water",
+    "to": "sea",
+    "provinces": [
+     "x1ECBFD",
+     "x1DCBCB",
+     "x1CFDFD",
+     "x1BDFFD",
+     "x1ACBFD"
+    ],
+    "seas": [
+     {
+      "province": "x1ECBFD",
+      "key": "STATE_LAKE_SUPERIOR",
+      "name": "Lake Superior"
+     },
+     {
+      "province": "x1DCBCB",
+      "key": "STATE_LAKE_MICHIGAN",
+      "name": "Lake Michigan"
+     },
+     {
+      "province": "x1CFDFD",
+      "key": "STATE_LAKE_HURON",
+      "name": "Lake Huron"
+     },
+     {
+      "province": "x1BDFFD",
+      "key": "STATE_LAKE_ERIE",
+      "name": "Lake Erie"
+     },
+     {
+      "province": "x1ACBFD",
+      "key": "STATE_LAKE_ONTARIO",
+      "name": "Lake Ontario"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "backup_strait_1",
+  "ops": [
+   {
+    "op": "strait",
+    "from": "x1ACBFD",
+    "to": "x74FBFB",
+    "kind": "canal",
+    "name": "St. Lawrence Canal",
+    "key": "st_lawrence",
+    "start": [
+     2369,
+     1017
+    ],
+    "stop": [
+     2481,
+     950
+    ],
+    "land": [
+     "x80F104",
+     "xD84B92"
+    ],
+    "full_control": false
+   }
+  ]
+ },
+ {
+  "name": "backup_strait_2",
+  "ops": [
+   {
+    "op": "strait",
+    "from": "x1BDFFD",
+    "to": "x1ACBFD",
+    "kind": "canal",
+    "name": "Welland Canal",
+    "key": "welland",
+    "start": [
+     2286,
+     1062
+    ],
+    "stop": [
+     2286,
+     1053
+    ],
+    "land": [
+     "x24691A",
+     "x308040"
+    ],
+    "full_control": false
+   }
+  ]
+ },
+ {
+  "name": "backup_strait_3",
+  "ops": [
+   {
+    "op": "strait",
+    "from": "x1ECBFD",
+    "to": "x1CFDFD",
+    "kind": "canal",
+    "name": "St. Marys Canal",
+    "key": "st_marys",
+    "start": [
+     2170,
+     961
+    ],
+    "stop": [
+     2179,
+     966
+    ],
+    "land": [
+     "x82492B",
+     "x8BD355"
+    ],
+    "full_control": false
+   }
+  ]
+ },
+ {
+  "name": "backup_strait_4",
+  "ops": [
+   {
+    "op": "strait",
+    "from": "x1CFDFD",
+    "to": "x1BDFFD",
+    "kind": "canal",
+    "name": "Detroit River",
+    "key": "detroit_river",
+    "start": [
+     2217,
+     1057
+    ],
+    "stop": [
+     2211,
+     1066
+    ],
+    "land": [
+     "x42E736",
+     "x0B0C98"
+    ],
+    "full_control": false
+   }
+  ]
+ },
+ {
+  "name": "backup_strait_5",
+  "ops": [
+   {
+    "op": "strait",
+    "from": "x1DCBCB",
+    "to": "x1CFDFD",
+    "kind": "natural",
+    "name": "Straits of Mackinac",
+    "key": "mackinac",
+    "start": [
+     2164,
+     979
+    ],
+    "stop": [
+     2165,
+     979
+    ],
+    "land": [
+     "xE76A88",
+     "x781E75"
+    ],
+    "full_control": false
+   }
+  ]
+ },
+ {
+  "name": "backup_canal_model_1",
+  "ops": [
+   {
+    "op": "canal_model",
+    "key": "st_lawrence",
+    "points": [
+     [
+      2369,
+      1017
+     ],
+     [
+      2372.26,
+      1014.68
+     ],
+     [
+      2374.78,
+      1011.57
+     ],
+     [
+      2375.49,
+      1007.65
+     ],
+     [
+      2375.5,
+      1003.63
+     ],
+     [
+      2375.5,
+      999.6
+     ],
+     [
+      2375.59,
+      995.58
+     ],
+     [
+      2377.29,
+      992.03
+     ],
+     [
+      2380.49,
+      989.6
+     ],
+     [
+      2384.28,
+      988.31
+     ],
+     [
+      2388.05,
+      986.91
+     ],
+     [
+      2392.03,
+      986.5
+     ],
+     [
+      2396.06,
+      986.51
+     ],
+     [
+      2400.04,
+      987.01
+     ],
+     [
+      2404.03,
+      987.49
+     ],
+     [
+      2408.05,
+      987.5
+     ],
+     [
+      2412.08,
+      987.49
+     ],
+     [
+      2416.05,
+      986.93
+     ],
+     [
+      2419.75,
+      985.37
+     ],
+     [
+      2423.25,
+      983.39
+     ],
+     [
+      2425.95,
+      980.44
+     ],
+     [
+      2428.12,
+      977.07
+     ],
+     [
+      2430.9,
+      974.15
+     ],
+     [
+      2434.12,
+      971.77
+     ],
+     [
+      2437.73,
+      969.99
+     ],
+     [
+      2441.45,
+      968.53
+     ],
+     [
+      2445.22,
+      967.18
+     ],
+     [
+      2448.42,
+      964.75
+     ],
+     [
+      2451.83,
+      962.63
+     ],
+     [
+      2455.57,
+      961.15
+     ],
+     [
+      2459.4,
+      959.92
+     ],
+     [
+      2463.3,
+      958.94
+     ],
+     [
+      2467.22,
+      958.01
+     ],
+     [
+      2470.9,
+      956.39
+     ],
+     [
+      2474.56,
+      954.72
+     ],
+     [
+      2478.02,
+      952.68
+     ],
+     [
+      2481,
+      950
+     ]
+    ],
+    "model": "blender",
+    "width": 1,
+    "gates": 6
+   }
+  ]
+ },
+ {
+  "name": "backup_canal_model_2",
+  "ops": [
+   {
+    "op": "canal_model",
+    "key": "welland",
+    "points": [
+     [
+      2286,
+      1062
+     ],
+     [
+      2286.5,
+      1057.52
+     ],
+     [
+      2286,
+      1053
+     ]
+    ],
+    "model": "blender",
+    "width": 1,
+    "gates": 2
+   }
+  ]
+ },
+ {
+  "name": "backup_canal_model_3",
+  "ops": [
+   {
+    "op": "canal_model",
+    "key": "st_marys",
+    "points": [
+     [
+      2170,
+      961
+     ],
+     [
+      2173.16,
+      962.43
+     ],
+     [
+      2176.38,
+      963.7
+     ],
+     [
+      2179,
+      966
+     ]
+    ],
+    "model": "blender",
+    "width": 1,
+    "gates": 2
+   }
+  ]
+ },
+ {
+  "name": "backup_canal_model_4",
+  "ops": [
+   {
+    "op": "canal_model",
+    "key": "detroit_river",
+    "points": [
+     [
+      2217,
+      1057
+     ],
+     [
+      2216.66,
+      1060.77
+     ],
+     [
+      2214.17,
+      1063.77
+     ],
+     [
+      2211,
+      1066
+     ]
+    ],
+    "model": "blender",
+    "width": 1,
+    "gates": 2
+   }
+  ]
+ },
+ {
+  "name": "backup_canal_building_1",
+  "ops": [
+   {
+    "op": "canal_building",
+    "building": "building_beauharnois_strait",
+    "strait": "canal_st_lawrence",
+    "canal": "st_lawrence",
+    "state": "STATE_QUEBEC",
+    "buildable": false,
+    "name": "Beauharnois Canal",
+    "built": {
+     "country": "CAN"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_canal_building_2",
+  "ops": [
+   {
+    "op": "canal_building",
+    "building": "building_welland_strait",
+    "strait": "canal_welland",
+    "canal": "welland",
+    "state": "STATE_ONTARIO",
+    "buildable": false,
+    "name": "Welland Canal",
+    "built": {
+     "country": "CAN"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_canal_building_3",
+  "ops": [
+   {
+    "op": "canal_building",
+    "building": "building_st_marys_strait",
+    "strait": "canal_st_marys",
+    "canal": "st_marys",
+    "state": "STATE_MICHIGAN",
+    "buildable": false,
+    "name": "St. Mary's Canal",
+    "built": {
+     "country": "USA"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_canal_building_4",
+  "ops": [
+   {
+    "op": "canal_building",
+    "building": "building_detroit_river",
+    "strait": "canal_detroit_river",
+    "canal": "detroit_river",
+    "state": "STATE_MICHIGAN",
+    "buildable": false,
+    "name": "Detroit River Canal System",
+    "built": {
+     "country": "USA"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_canal_building_5",
+  "ops": [
+   {
+    "op": "canal_building",
+    "building": "building_iroquois_strait",
+    "state": "STATE_ONTARIO",
+    "buildable": true,
+    "name": "Iroquois Canal"
+   }
+  ]
+ },
+ {
+  "name": "backup_canal_building_6",
+  "ops": [
+   {
+    "op": "canal_building",
+    "building": "building_wiley_dondero_strait",
+    "state": "STATE_NEW_YORK",
+    "buildable": true,
+    "name": "Wiley-Dondero Canal"
+   }
+  ]
+ },
+ {
+  "name": "backup_canal_building_7",
+  "ops": [
+   {
+    "op": "canal_building",
+    "building": "building_south_shore_strait",
+    "state": "STATE_QUEBEC",
+    "buildable": true,
+    "name": "South Shore Canal"
+   }
+  ]
+ },
+ {
+  "name": "backup_port_1",
+  "ops": [
+   {
+    "op": "port",
+    "state": "STATE_MINNESOTA"
+   }
+  ]
+ },
+ {
+  "name": "backup_port_2",
+  "ops": [
+   {
+    "op": "port",
+    "state": "STATE_WISCONSIN"
+   }
+  ]
+ },
+ {
+  "name": "backup_port_3",
+  "ops": [
+   {
+    "op": "port",
+    "state": "STATE_ILLINOIS"
+   }
+  ]
+ },
+ {
+  "name": "backup_port_4",
+  "ops": [
+   {
+    "op": "port",
+    "state": "STATE_INDIANA"
+   }
+  ]
+ },
+ {
+  "name": "backup_port_5",
+  "ops": [
+   {
+    "op": "port",
+    "state": "STATE_MICHIGAN"
+   }
+  ]
+ },
+ {
+  "name": "backup_port_6",
+  "ops": [
+   {
+    "op": "port",
+    "state": "STATE_OHIO"
+   }
+  ]
+ },
+ {
+  "name": "backup_port_7",
+  "ops": [
+   {
+    "op": "port",
+    "state": "STATE_PENNSYLVANIA"
+   }
+  ]
+ },
+ {
+  "name": "backup_hub_names_3",
+  "ops": [
+   {
+    "op": "hub_names",
+    "state": "STATE_MINNESOTA",
+    "names": {
+     "port": "Duluth"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_hub_names_4",
+  "ops": [
+   {
+    "op": "hub_names",
+    "state": "STATE_WISCONSIN",
+    "names": {
+     "port": "Milwaukee"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_hub_names_5",
+  "ops": [
+   {
+    "op": "hub_names",
+    "state": "STATE_ILLINOIS",
+    "names": {
+     "port": "Chicago"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_hub_names_6",
+  "ops": [
+   {
+    "op": "hub_names",
+    "state": "STATE_MICHIGAN",
+    "names": {
+     "port": "Detroit"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_hub_names_7",
+  "ops": [
+   {
+    "op": "hub_names",
+    "state": "STATE_OHIO",
+    "names": {
+     "port": "Toledo"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_hub_names_8",
+  "ops": [
+   {
+    "op": "hub_names",
+    "state": "STATE_PENNSYLVANIA",
+    "names": {
+     "port": "Erie"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_canal_model_5",
+  "ops": [
+   {
+    "op": "canal_model",
+    "key": "st_lawrence",
+    "points": [
+     [
+      2355.38,
+      1029.75
+     ],
+     [
+      2358.15,
+      1025.17
+     ],
+     [
+      2362.2,
+      1022.69
+     ],
+     [
+      2364.9,
+      1020.86
+     ],
+     [
+      2368.15,
+      1019.05
+     ],
+     [
+      2371.26,
+      1016.38
+     ],
+     [
+      2373.53,
+      1015.55
+     ],
+     [
+      2375.2,
+      1012.25
+     ],
+     [
+      2375.51,
+      1004.94
+     ],
+     [
+      2375.5,
+      999.6
+     ],
+     [
+      2375.59,
+      995.58
+     ],
+     [
+      2376.72,
+      990.54
+     ],
+     [
+      2378.47,
+      990.42
+     ],
+     [
+      2379.09,
+      991.61
+     ],
+     [
+      2380.53,
+      991.86
+     ],
+     [
+      2380.4,
+      990.73
+     ],
+     [
+      2381.78,
+      990.54
+     ],
+     [
+      2381.78,
+      989.23
+     ],
+     [
+      2386.4,
+      989.54
+     ],
+     [
+      2386.53,
+      988.48
+     ],
+     [
+      2387.65,
+      988.67
+     ],
+     [
+      2387.53,
+      987.86
+     ],
+     [
+      2389.34,
+      987.54
+     ],
+     [
+      2389.78,
+      985.48
+     ],
+     [
+      2391.22,
+      985.54
+     ],
+     [
+      2391.72,
+      986.61
+     ],
+     [
+      2393.34,
+      986.67
+     ],
+     [
+      2393.97,
+      987.67
+     ],
+     [
+      2395.28,
+      987.67
+     ],
+     [
+      2395.9,
+      988.73
+     ],
+     [
+      2397.47,
+      988.54
+     ],
+     [
+      2397.47,
+      987.48
+     ],
+     [
+      2399.13,
+      987.44
+     ],
+     [
+      2399.72,
+      989.42
+     ],
+     [
+      2402.59,
+      989.61
+     ],
+     [
+      2402.72,
+      990.61
+     ],
+     [
+      2404.53,
+      990.42
+     ],
+     [
+      2404.53,
+      989.48
+     ],
+     [
+      2406.53,
+      989.48
+     ],
+     [
+      2406.78,
+      988.48
+     ],
+     [
+      2408.59,
+      988.67
+     ],
+     [
+      2408.53,
+      990.48
+     ],
+     [
+      2412.4,
+      990.42
+     ],
+     [
+      2412.53,
+      988.54
+     ],
+     [
+      2414.4,
+      988.54
+     ],
+     [
+      2414.4,
+      989.73
+     ],
+     [
+      2416.53,
+      989.86
+     ],
+     [
+      2416.53,
+      987.61
+     ],
+     [
+      2419.47,
+      987.67
+     ],
+     [
+      2419.47,
+      986.67
+     ],
+     [
+      2420.59,
+      986.67
+     ],
+     [
+      2420.53,
+      985.67
+     ],
+     [
+      2422.47,
+      985.67
+     ],
+     [
+      2422.72,
+      986.61
+     ],
+     [
+      2425.53,
+      986.42
+     ],
+     [
+      2425.72,
+      984.86
+     ],
+     [
+      2424.65,
+      984.86
+     ],
+     [
+      2424.72,
+      982.48
+     ],
+     [
+      2426.59,
+      982.54
+     ],
+     [
+      2426.47,
+      979.54
+     ],
+     [
+      2428.65,
+      979.29
+     ],
+     [
+      2428.72,
+      977.86
+     ],
+     [
+      2427.28,
+      977.54
+     ],
+     [
+      2427.47,
+      974.57
+     ],
+     [
+      2429.66,
+      974.44
+     ],
+     [
+      2429.66,
+      972.44
+     ],
+     [
+      2431.66,
+      972.57
+     ],
+     [
+      2431.53,
+      971.44
+     ],
+     [
+      2432.41,
+      971.57
+     ],
+     [
+      2432.53,
+      970.57
+     ],
+     [
+      2435.59,
+      970.69
+     ],
+     [
+      2435.66,
+      969.51
+     ],
+     [
+      2437.66,
+      969.51
+     ],
+     [
+      2437.59,
+      968.69
+     ],
+     [
+      2438.66,
+      968.63
+     ],
+     [
+      2438.78,
+      967.57
+     ],
+     [
+      2443.47,
+      967.51
+     ],
+     [
+      2443.34,
+      965.44
+     ],
+     [
+      2445.47,
+      965.51
+     ],
+     [
+      2445.72,
+      967.01
+     ],
+     [
+      2447.59,
+      966.51
+     ],
+     [
+      2447.59,
+      964.57
+     ],
+     [
+      2449.47,
+      964.82
+     ],
+     [
+      2449.59,
+      963.26
+     ],
+     [
+      2452.66,
+      963.19
+     ],
+     [
+      2452.72,
+      961.57
+     ],
+     [
+      2457.53,
+      961.44
+     ],
+     [
+      2457.47,
+      959.57
+     ],
+     [
+      2460.84,
+      959.57
+     ],
+     [
+      2460.28,
+      960.88
+     ],
+     [
+      2463.41,
+      960.63
+     ],
+     [
+      2463.53,
+      959.69
+     ],
+     [
+      2464.66,
+      959.82
+     ],
+     [
+      2464.53,
+      958.69
+     ],
+     [
+      2466.91,
+      958.51
+     ],
+     [
+      2466.97,
+      959.51
+     ],
+     [
+      2468.59,
+      959.69
+     ],
+     [
+      2468.41,
+      958.19
+     ],
+     [
+      2469.53,
+      958.69
+     ],
+     [
+      2469.78,
+      957.63
+     ],
+     [
+      2471.28,
+      957.51
+     ],
+     [
+      2471.41,
+      956.26
+     ],
+     [
+      2472.47,
+      956.57
+     ],
+     [
+      2472.78,
+      955.69
+     ],
+     [
+      2474.66,
+      955.57
+     ],
+     [
+      2474.59,
+      956.94
+     ],
+     [
+      2476.72,
+      956.69
+     ],
+     [
+      2476.59,
+      953.88
+     ],
+     [
+      2478.84,
+      953.69
+     ],
+     [
+      2478.72,
+      952.51
+     ],
+     [
+      2479.78,
+      952.69
+     ],
+     [
+      2479.91,
+      951.51
+     ],
+     [
+      2481,
+      950
+     ]
+    ],
+    "model": "blender",
+    "width": 1,
+    "gates": 6
+   }
+  ]
+ },
+ {
+  "name": "backup_sea_lanes_1",
+  "ops": [
+   {
+    "op": "sea_lanes",
+    "provinces": [
+     "x1ECBFD",
+     "x1DCBCB",
+     "x1CFDFD",
+     "x1BDFFD",
+     "x1ACBFD"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "backup_naval_splines_1",
+  "ops": [
+   {
+    "op": "naval_splines",
+    "provinces": [
+     "x1ACBFD",
+     "x1BDFFD",
+     "x1CFDFD",
+     "x1DCBCB",
+     "x1ECBFD"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "backup_state_values_1",
+  "ops": [
+   {
+    "op": "state_values",
+    "state": "STATE_ILLINOIS",
+    "arable_land": "340",
+    "arable_resources": [
+     "building_maize_farm",
+     "building_livestock_ranch",
+     "building_tobacco_plantation",
+     "building_vineyard",
+     "building_logging_camp",
+     "building_wheat_farm"
+    ],
+    "capped": {
+     "building_coal_mine": "60",
+     "building_wind_farm": "40",
+     "building_solar_farm": "60"
+    },
+    "resources": [
+     {
+      "type": "building_lead_mine",
+      "discovered": "26",
+      "undiscovered": "91"
+     },
+     {
+      "type": "building_oil_rig",
+      "discovered": "0",
+      "undiscovered": "10"
+     }
+    ],
+    "subsistence_building": "building_subsistence_farm",
+    "naval_exit_id": 3163
+   }
+  ]
+ },
+ {
+  "name": "backup_state_people_1",
+  "ops": [
+   {
+    "op": "state_people",
+    "state": "STATE_ILLINOIS",
+    "homelands": [
+     "american",
+     "irish"
+    ],
+    "claims": [
+     "CAN"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "backup_state_name_1",
+  "ops": [
+   {
+    "op": "state_name",
+    "state": "STATE_ILLINOIS",
+    "name": "Illinois Test"
+   }
+  ]
+ },
+ {
+  "name": "backup_port_8",
+  "ops": [
+   {
+    "op": "port",
+    "state": "STATE_SINAI",
+    "province": "x8ED45E",
+    "sea": "x46C8FA"
+   }
+  ]
+ },
+ {
+  "name": "backup_hub_names_9",
+  "ops": [
+   {
+    "op": "hub_names",
+    "state": "STATE_SINAI",
+    "culture": null,
+    "names": {
+     "port": "Port Said"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_port_9",
+  "ops": [
+   {
+    "op": "port",
+    "state": "STATE_YEMEN",
+    "province": "x319060",
+    "sea": "x807D98"
+   }
+  ]
+ },
+ {
+  "name": "backup_hub_names_10",
+  "ops": [
+   {
+    "op": "hub_names",
+    "state": "STATE_YEMEN",
+    "culture": null,
+    "names": {
+     "port": "Aden"
+    }
+   }
+  ]
+ },
+ {
+  "name": "backup_strait_ends_1",
+  "ops": [
+   {
+    "op": "strait_ends",
+    "type": "canal_hormuz",
+    "stop": [
+     5380,
+     1478
+    ]
+   }
+  ]
+ },
+ {
+  "name": "backup_road_1",
+  "ops": [
+   {
+    "op": "road",
+    "type": "railway",
+    "from": "STATE_YEMEN",
+    "from_kind": "port",
+    "to": "STATE_HEDJAZ",
+    "to_kind": "port",
+    "points": [
+     [
+      5111.5,
+      1810.5
+     ],
+     [
+      5097.5,
+      1810.5
+     ],
+     [
+      5086.5,
+      1799.5
+     ],
+     [
+      5086.5,
+      1785.5
+     ],
+     [
+      5079.5,
+      1771.5
+     ],
+     [
+      5078.5,
+      1757.5
+     ],
+     [
+      5074.5,
+      1743.5
+     ],
+     [
+      5074.5,
+      1729.5
+     ],
+     [
+      5070.5,
+      1715.5
+     ],
+     [
+      5055.6,
+      1696.88
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "move_share",
+  "ops": [
+   {
+    "op": "move",
+    "provinces": [
+     "x28CEC2",
+     "x514C51"
+    ],
+    "to": "STATE_BRANDENBURG",
+    "pops": "share"
+   }
+  ]
+ },
+ {
+  "name": "move_stay",
+  "ops": [
+   {
+    "op": "move",
+    "provinces": [
+     "x28CEC2"
+    ],
+    "to": "STATE_BRANDENBURG",
+    "pops": "stay"
+   }
+  ]
+ },
+ {
+  "name": "move_custom",
+  "ops": [
+   {
+    "op": "move",
+    "provinces": [
+     "x28CEC2"
+    ],
+    "to": "STATE_BRANDENBURG",
+    "pops": "custom",
+    "pop_share": 25,
+    "building_share": ""
+   }
+  ]
+ },
+ {
+  "name": "move_error_sea",
+  "ops": [
+   {
+    "op": "move",
+    "provinces": [
+     "x1ACBFD"
+    ],
+    "to": "STATE_BRANDENBURG"
+   }
+  ]
+ },
+ {
+  "name": "give_share",
+  "ops": [
+   {
+    "op": "give",
+    "provinces": [
+     "x178C99",
+     "x55FD02"
+    ],
+    "country": "POL",
+    "pops": "share"
+   }
+  ]
+ },
+ {
+  "name": "give_custom",
+  "ops": [
+   {
+    "op": "give",
+    "provinces": [
+     "x178C99"
+    ],
+    "country": "POL",
+    "pops": "custom",
+    "pop_share": 10,
+    "building_share": 50
+   }
+  ]
+ },
+ {
+  "name": "give_whole_state",
+  "ops": [
+   {
+    "op": "give",
+    "provinces": [
+     "x76EF4E",
+     "x82F9A8",
+     "xDF4020"
+    ],
+    "country": "POL",
+    "pops": "share"
+   }
+  ]
+ },
+ {
+  "name": "give_error_tag",
+  "ops": [
+   {
+    "op": "give",
+    "provinces": [
+     "x178C99"
+    ],
+    "country": "ZZZ"
+   }
+  ]
+ },
+ {
+  "name": "new_state",
+  "ops": [
+   {
+    "op": "new_state",
+    "key": "STATE_TEST_NEW",
+    "name": "Test New",
+    "provinces": [
+     "x28CEC2",
+     "x514C51"
+    ],
+    "pops": "share"
+   }
+  ]
+ },
+ {
+  "name": "new_state_custom",
+  "ops": [
+   {
+    "op": "new_state",
+    "key": "STATE_TEST_NEW",
+    "name": "Test New",
+    "provinces": [
+     "x28CEC2"
+    ],
+    "pops": "custom",
+    "pop_share": 50,
+    "building_share": 0
+   }
+  ]
+ },
+ {
+  "name": "merge_posen",
+  "ops": [
+   {
+    "op": "merge",
+    "from": "STATE_POSEN",
+    "into": "STATE_GREATER_POLAND"
+   }
+  ]
+ },
+ {
+  "name": "new_state_then_remove",
+  "ops": [
+   {
+    "op": "new_state",
+    "key": "STATE_TEST_NEW",
+    "name": "Test New",
+    "provinces": [
+     "x28CEC2"
+    ],
+    "pops": "share"
+   },
+   {
+    "op": "move",
+    "provinces": [
+     "x28CEC2"
+    ],
+    "to": "STATE_POSEN",
+    "pops": "share"
+   },
+   {
+    "op": "remove_state",
+    "state": "STATE_TEST_NEW"
+   }
+  ]
+ },
+ {
+  "name": "merge_then_new_state_again",
+  "ops": [
+   {
+    "op": "merge",
+    "from": "STATE_LOWER_LUSATIA",
+    "into": "STATE_BRANDENBURG"
+   },
+   {
+    "op": "new_state",
+    "key": "STATE_TEST_LUSATIA",
+    "name": "Test Lusatia",
+    "provinces": [
+     "x76EF4E",
+     "x82F9A8",
+     "xDF4020"
+    ],
+    "pops": "share"
+   }
+  ]
+ },
+ {
+  "name": "merge_then_same_key_error",
+  "ops": [
+   {
+    "op": "merge",
+    "from": "STATE_LOWER_LUSATIA",
+    "into": "STATE_BRANDENBURG"
+   },
+   {
+    "op": "new_state",
+    "key": "STATE_LOWER_LUSATIA",
+    "name": "Lower Lusatia",
+    "provinces": [
+     "x76EF4E"
+    ],
+    "pops": "share"
+   }
+  ]
+ },
+ {
+  "name": "locator_city",
+  "ops": [
+   {
+    "op": "locator",
+    "state": "STATE_BRANDENBURG",
+    "kind": "city",
+    "province": "x61C0A0"
+   }
+  ]
+ },
+ {
+  "name": "hub_names_default",
+  "ops": [
+   {
+    "op": "hub_names",
+    "state": "STATE_BRANDENBURG",
+    "culture": null,
+    "names": {
+     "city": "Testburg",
+     "farm": "Testfeld",
+     "mine": "",
+     "wood": "Testwald"
+    }
+   }
+  ]
+ },
+ {
+  "name": "hub_names_culture",
+  "ops": [
+   {
+    "op": "hub_names",
+    "state": "STATE_BRANDENBURG",
+    "culture": "polish",
+    "names": {
+     "city": "Testów",
+     "farm": "",
+     "mine": "",
+     "wood": ""
+    }
+   }
+  ]
+ },
+ {
+  "name": "hub_names_remove",
+  "ops": [
+   {
+    "op": "hub_names",
+    "state": "STATE_LOWER_LUSATIA",
+    "culture": "polish",
+    "remove": true
+   }
+  ]
+ },
+ {
+  "name": "pictures",
+  "ops": [
+   {
+    "op": "pictures"
+   }
+  ]
+ },
+ {
+  "name": "picture_place",
+  "ops": [
+   {
+    "op": "picture_place",
+    "id": 65,
+    "kind": "city",
+    "state": "STATE_BRANDENBURG",
+    "x": 4409.95166,
+    "z": 2831.651123
+   }
+  ]
+ },
+ {
+  "name": "split_line",
+  "ops": [
+   {
+    "op": "split_line",
+    "provinces": [
+     "x069CFB"
+    ],
+    "a": [
+     4409.5,
+     750.0
+    ],
+    "b": [
+     4409.5,
+     777.0
+    ],
+    "new_side": "west"
+   }
+  ]
+ },
+ {
+  "name": "paint_new",
+  "ops": [
+   {
+    "op": "paint",
+    "target": "new",
+    "inside": "x069CFB",
+    "points": [
+     [
+      4410.5,
+      765.5
+     ]
+    ],
+    "radius": 3
+   }
+  ]
+ },
+ {
+  "name": "paint_border",
+  "ops": [
+   {
+    "op": "paint",
+    "target": "x069CFB",
+    "points": [
+     [
+      4398.5,
+      769.5
+     ]
+    ],
+    "radius": 3,
+    "border": true
+   }
+  ]
+ },
+ {
+  "name": "paint_over",
+  "ops": [
+   {
+    "op": "paint",
+    "target": "x069CFB",
+    "points": [
+     [
+      4398.5,
+      769.5
+     ]
+    ],
+    "radius": 2
+   }
+  ]
+ },
+ {
+  "name": "merge_provinces",
+  "ops": [
+   {
+    "op": "merge_provinces",
+    "from": [
+     "x069CFB"
+    ],
+    "into": "x61C0A0"
+   }
+  ]
+ },
+ {
+  "name": "subdivide",
+  "ops": [
+   {
+    "op": "subdivide",
+    "provinces": [
+     "x069CFB"
+    ],
+    "size": 20
+   }
+  ]
+ },
+ {
+  "name": "tidy_slivers_selected",
+  "ops": [
+   {
+    "op": "tidy_slivers",
+    "max_px": 40,
+    "provinces": [
+     "x069CFB",
+     "x43E776",
+     "x60BF20",
+     "x61C0A0",
+     "x82F715",
+     "x83B1A8",
+     "x9B9076",
+     "x9E7304",
+     "xA040A0",
+     "xA41EDD",
+     "xA65DA6",
+     "xB90BFF",
+     "xF77289",
+     "xF8D457"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "split_then_tidy",
+  "ops": [
+   {
+    "op": "split_line",
+    "provinces": [
+     "x069CFB"
+    ],
+    "a": [
+     4409.5,
+     750.0
+    ],
+    "b": [
+     4409.5,
+     777.0
+    ],
+    "new_side": "west"
+   },
+   {
+    "op": "tidy_slivers",
+    "max_px": 3
+   }
+  ]
+ },
+ {
+  "name": "terrain",
+  "ops": [
+   {
+    "op": "terrain",
+    "provinces": [
+     "x069CFB",
+     "x61C0A0"
+    ],
+    "terrain": "hills"
+   }
+  ]
+ },
+ {
+  "name": "terrain_error",
+  "ops": [
+   {
+    "op": "terrain",
+    "provinces": [
+     "x069CFB"
+    ],
+    "terrain": "ocean"
+   }
+  ]
+ },
+ {
+  "name": "traits_add",
+  "ops": [
+   {
+    "op": "traits",
+    "state": "STATE_BRANDENBURG",
+    "add": [
+     "state_trait_oder_river"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "traits_remove",
+  "ops": [
+   {
+    "op": "traits",
+    "state": "STATE_BRANDENBURG",
+    "remove": [
+     "state_trait_berlin_lakes"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "trait_new",
+  "ops": [
+   {
+    "op": "trait",
+    "new": true,
+    "key": "state_trait_test_hills",
+    "name": "Test Hills",
+    "icon": "gfx/interface/icons/state_trait_icons/river.dds",
+    "modifiers": {
+     "state_infrastructure_add": "5"
+    },
+    "states": [
+     "STATE_BRANDENBURG"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "delete_trait",
+  "ops": [
+   {
+    "op": "delete_trait",
+    "key": "state_trait_berlin_lakes"
+   }
+  ]
+ },
+ {
+  "name": "water_to_sea",
+  "ops": [
+   {
+    "op": "water",
+    "provinces": [
+     "x01C8C8"
+    ],
+    "to": "sea",
+    "seas": [
+     {
+      "province": "x01C8C8",
+      "key": "STATE_TEST_LAKE_SEA",
+      "name": "Test Lake Sea"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "water_to_sea_then_splines",
+  "ops": [
+   {
+    "op": "water",
+    "provinces": [
+     "x01C8C8"
+    ],
+    "to": "sea",
+    "seas": [
+     {
+      "province": "x01C8C8",
+      "key": "STATE_TEST_LAKE_SEA",
+      "name": "Test Lake Sea"
+     }
+    ]
+   },
+   {
+    "op": "naval_splines",
+    "provinces": [
+     "x01C8C8"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sea_lanes_error_has_points",
+  "ops": [
+   {
+    "op": "water",
+    "provinces": [
+     "x01C8C8"
+    ],
+    "to": "sea",
+    "seas": [
+     {
+      "province": "x01C8C8",
+      "key": "STATE_TEST_LAKE_SEA",
+      "name": "Test Lake Sea"
+     }
+    ]
+   },
+   {
+    "op": "sea_lanes",
+    "provinces": [
+     "x01C8C8"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sea_lanes",
+  "ops": [
+   {
+    "op": "sea_lanes",
+    "provinces": [
+     "x0D61A4",
+     "x16FAFA"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sea_lanes_then_splines",
+  "ops": [
+   {
+    "op": "sea_lanes",
+    "provinces": [
+     "x0D61A4",
+     "x16FAFA"
+    ]
+   },
+   {
+    "op": "naval_splines",
+    "provinces": [
+     "x0D61A4",
+     "x16FAFA"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "water_to_lake",
+  "ops": [
+   {
+    "op": "water",
+    "provinces": [
+     "x1ECBFD"
+    ],
+    "to": "lake"
+   }
+  ]
+ },
+ {
+  "name": "delete_strait",
+  "ops": [
+   {
+    "op": "delete_strait",
+    "key": "strait_mackinac"
+   }
+  ]
+ },
+ {
+  "name": "delete_then_new_strait",
+  "ops": [
+   {
+    "op": "delete_strait",
+    "key": "strait_mackinac"
+   },
+   {
+    "op": "strait",
+    "from": "x1DCBCB",
+    "to": "x1CFDFD",
+    "kind": "natural",
+    "name": "Straits of Mackinac",
+    "key": "mackinac",
+    "start": [
+     2164,
+     979
+    ],
+    "stop": [
+     2165,
+     979
+    ],
+    "land": [
+     "xE76A88",
+     "x781E75"
+    ],
+    "full_control": false
+   }
+  ]
+ },
+ {
+  "name": "canal_model_remove",
+  "ops": [
+   {
+    "op": "canal_model_remove",
+    "key": "welland"
+   }
+  ]
+ },
+ {
+  "name": "port_suggested",
+  "ops": [
+   {
+    "op": "port",
+    "state": "STATE_SINAI"
+   }
+  ]
+ },
+ {
+  "name": "port_back",
+  "ops": [
+   {
+    "op": "port",
+    "state": "STATE_SINAI",
+    "province": "xC01060"
+   }
+  ]
+ },
+ {
+  "name": "road_remove",
+  "ops": [
+   {
+    "op": "road_remove",
+    "from": "STATE_YEMEN",
+    "from_kind": "port",
+    "to": "STATE_HEDJAZ",
+    "to_kind": "port"
+   }
+  ]
+ },
+ {
+  "name": "roads_connect",
+  "ops": [
+   {
+    "op": "roads_connect",
+    "state": "STATE_YEMEN",
+    "type": "road",
+    "neighbours": [
+     "STATE_NEJD"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "roads_redo",
+  "ops": [
+   {
+    "op": "roads_redo",
+    "state": "STATE_YEMEN"
+   }
+  ]
+ },
+ {
+  "name": "state_pops",
+  "ops": [
+   {
+    "op": "state_pops",
+    "state": "STATE_BRANDENBURG",
+    "tag": "DDR",
+    "pops": [
+     {
+      "i": 0,
+      "culture": "north_german",
+      "religion": "protestant",
+      "size": 784009
+     },
+     {
+      "i": 1,
+      "culture": "north_german",
+      "religion": "atheist",
+      "size": 205324
+     },
+     {
+      "i": 2,
+      "culture": "north_german",
+      "religion": "catholic",
+      "size": 76237
+     },
+     {
+      "i": null,
+      "culture": "polish",
+      "religion": "catholic",
+      "size": 1234
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "state_buildings",
+  "ops": [
+   {
+    "op": "state_buildings",
+    "state": "STATE_BRANDENBURG",
+    "tag": "DDR",
+    "buildings": [
+     {
+      "id": "0:0",
+      "building": "building_rye_farm",
+      "levels": [
+       5
+      ],
+      "add": []
+     },
+     {
+      "id": "0:1",
+      "building": "building_government_administration",
+      "levels": [
+       7
+      ],
+      "add": []
+     },
+     {
+      "id": "0:2",
+      "building": "building_motor_industry",
+      "levels": [
+       8
+      ],
+      "add": []
+     },
+     {
+      "id": "0:3",
+      "building": "building_cement_plants",
+      "levels": [
+       1
+      ],
+      "add": []
+     },
+     {
+      "id": "0:4",
+      "building": "building_combustion_plant",
+      "levels": [
+       4
+      ],
+      "add": []
+     },
+     {
+      "id": "0:5",
+      "building": "building_skyscraper",
+      "levels": [
+       12
+      ],
+      "add": []
+     },
+     {
+      "id": "0:6",
+      "building": "building_railway",
+      "levels": [
+       6
+      ],
+      "add": []
+     },
+     {
+      "id": "0:7",
+      "building": "building_coal_mine",
+      "levels": [
+       4
+      ],
+      "add": []
+     },
+     {
+      "id": "0:8",
+      "building": "building_livestock_ranch",
+      "levels": [
+       4
+      ],
+      "add": []
+     },
+     {
+      "id": "0:9",
+      "building": "building_airport",
+      "levels": [
+       1
+      ],
+      "add": []
+     },
+     {
+      "id": "0:10",
+      "building": "building_electronic_components_manufactories",
+      "levels": [
+       1
+      ],
+      "add": []
+     },
+     {
+      "id": "0:11",
+      "building": "building_beverage_industries",
+      "levels": [
+       2
+      ],
+      "add": []
+     },
+     {
+      "id": "0:12",
+      "building": "building_oil_rig",
+      "levels": [
+       1
+      ],
+      "add": []
+     },
+     {
+      "id": "0:13",
+      "building": "building_food_industry",
+      "levels": [
+       9
+      ],
+      "add": []
+     },
+     {
+      "id": "0:14",
+      "building": "building_trade_center",
+      "levels": [
+       17
+      ],
+      "add": []
+     },
+     {
+      "id": "0:15",
+      "building": "building_service_sectors",
+      "levels": [
+       12
+      ],
+      "add": []
+     },
+     {
+      "id": "0:16",
+      "building": "building_banks",
+      "levels": [
+       2
+      ],
+      "add": []
+     },
+     {
+      "id": "0:17",
+      "building": "building_glassworks",
+      "levels": [
+       2
+      ],
+      "add": []
+     },
+     {
+      "id": "0:18",
+      "building": "building_furniture_manufactories",
+      "levels": [
+       4
+      ],
+      "add": []
+     },
+     {
+      "id": "0:19",
+      "building": "building_university",
+      "levels": [
+       1
+      ],
+      "add": []
+     },
+     {
+      "id": "0:20",
+      "building": "building_automobile_manufactories",
+      "levels": [
+       1
+      ],
+      "add": []
+     },
+     {
+      "id": "0:21",
+      "building": "building_textile_manufactories",
+      "levels": [
+       6
+      ],
+      "add": []
+     },
+     {
+      "id": "0:22",
+      "building": "building_tool_manufactories",
+      "levels": [
+       4
+      ],
+      "add": []
+     },
+     {
+      "id": "0:23",
+      "building": "building_oil_refineries",
+      "levels": [
+       1
+      ],
+      "add": []
+     },
+     {
+      "id": "0:24",
+      "building": "building_steelworks",
+      "levels": [
+       1
+      ],
+      "add": []
+     },
+     {
+      "id": "0:25",
+      "building": "building_telecommunications",
+      "levels": [
+       3
+      ],
+      "add": []
+     },
+     {
+      "id": "0:26",
+      "building": "building_hotels",
+      "levels": [
+       4
+      ],
+      "add": []
+     },
+     {
+      "id": "0:27",
+      "building": "building_construction_sector",
+      "levels": [
+       3
+      ],
+      "add": []
+     },
+     {
+      "id": "0:28",
+      "building": "building_plastic_refineries",
+      "levels": [
+       2
+      ],
+      "add": []
+     },
+     {
+      "id": "0:29",
+      "building": "building_aluminum_refinery",
+      "levels": [
+       1
+      ],
+      "add": []
+     },
+     {
+      "id": "0:30",
+      "building": "building_chemical_plants",
+      "levels": [
+       1
+      ],
+      "add": []
+     },
+     {
+      "id": "0:31",
+      "building": "building_pharmaceutical_industry",
+      "levels": [
+       1
+      ],
+      "add": []
+     },
+     {
+      "id": "0:32",
+      "building": "building_media_industry",
+      "levels": [
+       1
+      ],
+      "add": []
+     },
+     {
+      "id": "0:33",
+      "building": "building_hydroelectric_power_plant",
+      "levels": [
+       1
+      ],
+      "add": []
+     },
+     {
+      "building": "building_wheat_farm",
+      "owners": [
+       {
+        "kind": "country",
+        "country": "DDR",
+        "levels": 2
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "war_damage_fix_all",
+  "ops": [
+   {
+    "op": "war_damage_fix"
+   }
+  ]
+ },
+ {
+  "name": "war_damage_fix_one",
+  "ops": [
+   {
+    "op": "war_damage_fix",
+    "states": [
+     "STATE_BRANDENBURG"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fix_war_damage",
+  "ops": [
+   {
+    "op": "fix",
+    "fixes": [
+     {
+      "fix": "war_damage",
+      "state": "STATE_WALLONIA"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fix_locator",
+  "ops": [
+   {
+    "op": "fix",
+    "fixes": [
+     {
+      "fix": "locator",
+      "state": "STATE_BRANDENBURG",
+      "kind": "wood"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fix_port",
+  "ops": [
+   {
+    "op": "fix",
+    "fixes": [
+     {
+      "fix": "port",
+      "state": "STATE_SINAI"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fix_pops",
+  "ops": [
+   {
+    "op": "fix",
+    "fixes": [
+     {
+      "fix": "pops",
+      "state": "STATE_BRANDENBURG",
+      "tag": "USA",
+      "to": "DDR"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fix_pops_delete",
+  "ops": [
+   {
+    "op": "fix",
+    "fixes": [
+     {
+      "fix": "pops",
+      "state": "STATE_BRANDENBURG",
+      "tag": "USA",
+      "to": ""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fix_picture",
+  "ops": [
+   {
+    "op": "fix",
+    "fixes": [
+     {
+      "fix": "picture",
+      "id": 65,
+      "kind": "city",
+      "x": 4407.95166,
+      "z": 2833.651123
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "paint_border_then_fix_pieces",
+  "ops": [
+   {
+    "op": "paint",
+    "target": "x069CFB",
+    "points": [
+     [
+      4398.5,
+      769.5
+     ]
+    ],
+    "radius": 3,
+    "border": true
+   },
+   {
+    "op": "fix",
+    "fixes": [
+     {
+      "fix": "pieces",
+      "province": "x61C0A0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fix_several",
+  "ops": [
+   {
+    "op": "fix",
+    "fixes": [
+     {
+      "fix": "war_damage",
+      "state": "STATE_WALLONIA"
+     },
+     {
+      "fix": "war_damage",
+      "state": "STATE_BRANDENBURG"
+     },
+     {
+      "fix": "war_damage",
+      "state": "STATE_BRANDENBURG"
+     },
+     {
+      "fix": "war_damage",
+      "state": "STATE_BRANDENBURG"
+     },
+     {
+      "fix": "war_damage",
+      "state": "STATE_SCHLESWIG_HOLSTEIN"
+     }
+    ]
+   }
+  ]
+ }
+]

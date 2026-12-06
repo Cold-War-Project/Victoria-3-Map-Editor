@@ -1,0 +1,101 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Find Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin): the cut province(s) should show as new provinces with clean borders, no stray dots."
+  ]
+ },
+ "describe": [
+  "Cut x069CFB along a line into new provinces"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/history/states/00_states.txt": {
+   "created": false,
+   "diff": [
+    "@@ -2008,2 +2008,3 @@",
+    " \t\t\t\txA65DA6",
+    "+\t\t\t\txAD4D15",
+    " \t\t\t\txF8D457"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 47529,
+   "sha1": "aab95d6c2272e36526681f5f3407560130a7c4f3"
+  },
+  "<MOD>/map_data/province_terrains.txt": {
+   "created": false,
+   "diff": [
+    "@@ -20651,2 +20651,3 @@",
+    " x069CFB=\"forest\"",
+    "+xAD4D15=\"forest\"",
+    " xE000A0=\"plains\""
+   ],
+   "format": {
+    "bom": false,
+    "crlf": true
+   },
+   "lines": 40881,
+   "sha1": "2c9cd649207f5483ada4bab0e7cf6c773f60b982"
+  },
+  "<MOD>/map_data/state_regions/00_west_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1956,3 +1956,3 @@",
+    "     subsistence_building = \"building_subsistence_farm\"",
+    "-    provinces = { \"x069CFB\" \"x43E776\" \"x60BF20\" \"x61C0A0\" \"x82F715\" \"x83B1A8\" \"x9B9076\" \"x9E7304\" \"xA040A0\" \"xA41EDD\" \"xA65DA6\" \"xB90BFF\" \"xF77289\" \"xF8D457\" }",
+    "+    provinces = { \"x069CFB\" \"x43E776\" \"x60BF20\" \"x61C0A0\" \"x82F715\" \"x83B1A8\" \"x9B9076\" \"x9E7304\" \"xA040A0\" \"xA41EDD\" \"xA65DA6\" \"xAD4D15\" \"xB90BFF\" \"xF77289\" \"xF8D457\" }",
+    "     traits = { \"state_trait_lusatian_lignite\" \"state_trait_berlin_lakes\" }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 2423,
+   "sha1": "a3acdab16766eb2c0807babca83cd46b6a0062d9"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "New province(s): xAD4D15 (192 px, from x069CFB). Each starts in the same state, with the same owner and terrain as the one it was cut from."
+   ],
+   "what": "Cut x069CFB along a line into new provinces"
+  }
+ ],
+ "ops": [
+  {
+   "a": [
+    4409.5,
+    750.0
+   ],
+   "b": [
+    4409.5,
+    777.0
+   ],
+   "new_side": "west",
+   "op": "split_line",
+   "provinces": [
+    "x069CFB"
+   ]
+  }
+ ],
+ "png": "10e0bc71bf0b1afe74c076297426e49c34049916",
+ "problems": {
+  "files": [
+   "common/history/states/00_states.txt",
+   "map_data/province_terrains.txt",
+   "map_data/provinces.png",
+   "map_data/state_regions/00_west_europe.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

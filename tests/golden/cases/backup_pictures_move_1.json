@@ -1,0 +1,227 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_WALLONIA",
+   "STATE_BADEN",
+   "STATE_WADDAI",
+   "STATE_SHANDONG",
+   "STATE_BUKOVINA"
+  ],
+  "steps": [
+   "Find the town picture of Wallonia (Luxembourg). It stands on Belgium (BEL)'s land. Hover it: the tooltip should say Luxembourg.",
+   "Find the farm picture of Wallonia (Namur). It stands on Belgium (BEL)'s land. Hover it: the tooltip should say Namur.",
+   "Find the mine picture of Wallonia (Liège). It stands on Belgium (BEL)'s land. Hover it: the tooltip should say Liège.",
+   "Find the logging camp picture of Wallonia (Charleroi). It stands on Belgium (BEL)'s land. Hover it: the tooltip should say Charleroi.",
+   "Find the town picture of Baden (Karlsruhe). It stands on American Occupation Zone (AOZ)'s land. Hover it: the tooltip should say Karlsruhe.",
+   "Find the farm picture of Baden (Freiburg). It stands on French Occupation Zone (FOZ)'s land. Hover it: the tooltip should say Freiburg.",
+   "Find the mine picture of Baden (Konstanz). It stands on French Occupation Zone (FOZ)'s land. Hover it: the tooltip should say Konstanz.",
+   "Find the logging camp picture of Baden (Heidelberg). It stands on American Occupation Zone (AOZ)'s land. Hover it: the tooltip should say Heidelberg. Note: the picture is on province xE0A2B9, not on its locator province x318061.",
+   "Find the town picture of Waddai (Ndjamena). It stands on United States of Latin Africa (EQA)'s land. Hover it: the tooltip should say Ndjamena.",
+   "Find the farm picture of Waddai (Bongor). It stands on United States of Latin Africa (EQA)'s land. Hover it: the tooltip should say Bongor.",
+   "Find the mine picture of Waddai (Rafina). It stands on United States of Latin Africa (EQA)'s land. Hover it: the tooltip should say Rafina.",
+   "Find the logging camp picture of Waddai (Sarh). It stands on United States of Latin Africa (EQA)'s land. Hover it: the tooltip should say Sarh.",
+   "Find the town picture of Shandong (Jinan). It stands on Republic Of China (ROC)'s land. Hover it: the tooltip should say Jinan.",
+   "Find the farm picture of Shandong (Linyi). It stands on People's Republic Of China (PRC)'s land. Hover it: the tooltip should say Linyi.",
+   "Find the mine picture of Shandong (Rizhao). It stands on People's Republic Of China (PRC)'s land. Hover it: the tooltip should say Rizhao.",
+   "Find the logging camp picture of Shandong (Yantai). It stands on People's Republic Of China (PRC)'s land. Hover it: the tooltip should say Yantai.",
+   "Find the port picture of Shandong (Qingdao). It stands on land no country owns (or water). Hover it: the tooltip should say Qingdao. Note: the picture is on province xA63FD5, not on its locator province xAC24A6.",
+   "Find the town picture of Bukovina (Czernowitz). It stands on Romania (ROM)'s land. Hover it: the tooltip should say Czernowitz.",
+   "Find the farm picture of Bukovina (Radautz). It stands on Romania (ROM)'s land. Hover it: the tooltip should say Radautz. Note: the picture is on province x067DF0, not on its locator province x00A7F4.",
+   "Find the mine picture of Bukovina (Kimpolung). It stands on Romania (ROM)'s land. Hover it: the tooltip should say Kimpolung.",
+   "Find the logging camp picture of Bukovina (Suceava). It stands on Romania (ROM)'s land. Hover it: the tooltip should say Suceava. Note: the picture is on province x067DF0, not on its locator province x00A7F4.",
+   "…and 14 more state(s) had pictures moved; check a few of them the same way."
+  ]
+ },
+ "describe": [
+  "Move 24 map picture(s) onto their locator provinces"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/gfx/map/map_object_data/generated_map_object_locators_port.txt": {
+   "created": false,
+   "diff": [
+    "@@ -605,3 +605,3 @@",
+    " \t\t\tid=180",
+    "-\t\t\tposition={ 4838.500000 0.000000 2245.500000 }",
+    "+\t\t\tposition={ 4831.000000 0.000000 2230.000000 }",
+    " \t\t\trotation={ 0.000000 0.995312 0.000000 0.096714 }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": false
+   },
+   "lines": 2280,
+   "sha1": "e53daea51e56f9fb10d99c2e801c84efeb5449fe"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "Moved onto their locator provinces: Wallonia city, Baden city, Waddai city, Shandong city, Bukovina city, Ryukyu Islands city, Lower Lusatia city, Zanzibar farm, Aleppo farm, Suzhou farm, Central Java farm, Lower Lusatia farm, Brandenburg mine, Durango mine, Lima mine, West Java mine, Libyan Desert mine, Eastern Himalayas mine, Ryukyu Islands mine, Brandenburg wood, Ruhr wood, Libyan Desert wood, Eastern Himalayas wood, Sinai port."
+   ],
+   "what": "Move 24 map picture(s) onto their locator provinces"
+  }
+ ],
+ "ops": [
+  {
+   "moves": [
+    {
+     "id": 49,
+     "kind": "city",
+     "x": 4234,
+     "z": 2752
+    },
+    {
+     "id": 68,
+     "kind": "city",
+     "x": 4289,
+     "z": 2729
+    },
+    {
+     "id": 238,
+     "kind": "city",
+     "x": 4442,
+     "z": 1770
+    },
+    {
+     "id": 511,
+     "kind": "city",
+     "x": 6797,
+     "z": 2402
+    },
+    {
+     "id": 922,
+     "kind": "city",
+     "x": 4674,
+     "z": 2677
+    },
+    {
+     "id": 1030,
+     "kind": "city",
+     "x": 6918,
+     "z": 2078
+    },
+    {
+     "id": 3159,
+     "kind": "city",
+     "x": 4415,
+     "z": 2828
+    },
+    {
+     "id": 224,
+     "kind": "farm",
+     "x": 4986,
+     "z": 1324
+    },
+    {
+     "id": 409,
+     "kind": "farm",
+     "x": 4921,
+     "z": 2349
+    },
+    {
+     "id": 512,
+     "kind": "farm",
+     "x": 6839,
+     "z": 2276
+    },
+    {
+     "id": 912,
+     "kind": "farm",
+     "x": 6623,
+     "z": 1362
+    },
+    {
+     "id": 3159,
+     "kind": "farm",
+     "x": 4427,
+     "z": 2816
+    },
+    {
+     "id": 65,
+     "kind": "mine",
+     "x": 4407,
+     "z": 2822
+    },
+    {
+     "id": 330,
+     "kind": "mine",
+     "x": 1735,
+     "z": 2116
+    },
+    {
+     "id": 367,
+     "kind": "mine",
+     "x": 2377,
+     "z": 1244
+    },
+    {
+     "id": 544,
+     "kind": "mine",
+     "x": 6523,
+     "z": 1371
+    },
+    {
+     "id": 587,
+     "kind": "mine",
+     "x": 4437,
+     "z": 2195
+    },
+    {
+     "id": 921,
+     "kind": "mine",
+     "x": 6124,
+     "z": 2145
+    },
+    {
+     "id": 1030,
+     "kind": "mine",
+     "x": 7041,
+     "z": 2170
+    },
+    {
+     "id": 65,
+     "kind": "wood",
+     "x": 4389,
+     "z": 2839
+    },
+    {
+     "id": 584,
+     "kind": "wood",
+     "x": 4251,
+     "z": 2806
+    },
+    {
+     "id": 587,
+     "kind": "wood",
+     "x": 4336,
+     "z": 2105
+    },
+    {
+     "id": 921,
+     "kind": "wood",
+     "x": 6131,
+     "z": 2146
+    },
+    {
+     "id": 180,
+     "kind": "port",
+     "x": 4831,
+     "z": 2230
+    }
+   ],
+   "op": "pictures_move"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "gfx/map/map_object_data/generated_map_object_locators_port.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

@@ -1,0 +1,227 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [],
+  "steps": [
+   "Click a few of the states that got war damage (Brandenburg, East Java, Guangdong, Lombardy, Malaya, North Borneo): each owner's part should show devastation."
+  ]
+ },
+ "describe": [
+  "Add missing war damage lines"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/history/states/00_states.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1688,2 +1688,3 @@",
+    " \t\tregion_state:BEL = { add_devastation = 11 } # start_history devastation: war damage 0.05, ground",
+    "+\t\tregion_state:LUX = { add_devastation = 11 } # war damage copied by the map editor from BEL",
+    " \t}",
+    "@@ -2042,2 +2043,5 @@",
+    " \t\tregion_state:POL = { add_devastation = 60 } # start_history devastation: war damage 0.39, ground, bombing",
+    "+\t\tregion_state:FRA = { add_devastation = 60 } # war damage copied by the map editor from DDR",
+    "+\t\tregion_state:GBR = { add_devastation = 60 } # war damage copied by the map editor from DDR",
+    "+\t\tregion_state:USA = { add_devastation = 60 } # war damage copied by the map editor from DDR",
+    " \t}",
+    "@@ -2066,2 +2070,3 @@",
+    " \t\tregion_state:BOZ = { add_devastation = 60 } # start_history devastation: war damage 0.58, ground, bombing",
+    "+\t\tregion_state:DEN = { add_devastation = 60 } # war damage copied by the map editor from BOZ",
+    " \t}",
+    "@@ -2316,2 +2321,3 @@",
+    " \t\tregion_state:ITA = { add_devastation = 41 } # start_history devastation: war damage 0.21, ground, bombing",
+    "+\t\tregion_state:SWI = { add_devastation = 41 } # war damage copied by the map editor from ITA",
+    " \t}",
+    "@@ -3487,2 +3493,3 @@",
+    " \t\tregion_state:POL = { add_devastation = 60 } # start_history devastation: war damage 0.39, ground",
+    "+\t\tregion_state:DDR = { add_devastation = 60 } # war damage copied by the map editor from POL",
+    " \t}",
+    "@@ -28828,2 +28835,3 @@",
+    " \t\tregion_state:MYY = { add_devastation = 39 } # start_history devastation: war damage 0.20, ground",
+    "+\t\tregion_state:THA = { add_devastation = 60 } # war damage copied by the map editor from MYM",
+    " \t}",
+    "@@ -28996,2 +29004,3 @@",
+    " \t\tregion_state:MYM = { add_devastation = 60 } # start_history devastation: war damage 0.42, ground, bombing",
+    "+\t\tregion_state:HND = { add_devastation = 60 } # war damage copied by the map editor from MYM",
+    " \t}",
+    "@@ -29823,2 +29832,3 @@",
+    " \t\tregion_state:ROC = { add_devastation = 18 } # CCW thread 1946 devastation (start-situation rule, China war damage 0.088): ground",
+    "+\t\tregion_state:HKN = { add_devastation = 18 } # war damage copied by the map editor from ROC",
+    " \t}",
+    "@@ -31273,2 +31283,3 @@",
+    " \t\tregion_state:ROC = { add_devastation = 18 } # CCW thread 1946 devastation (start-situation rule, China war damage 0.088): ground",
+    "+\t\tregion_state:MAO = { add_devastation = 18 } # war damage copied by the map editor from ROC",
+    " \t}",
+    "@@ -32865,2 +32876,3 @@",
+    " \t\tregion_state:ROC = { add_devastation = 18 } # CCW thread 1946 devastation (start-situation rule, China war damage 0.088): ground",
+    "+\t\tregion_state:USA = { add_devastation = 18 } # war damage copied by the map editor from ROC",
+    " \t}",
+    "@@ -33042,2 +33054,3 @@",
+    " \t\tregion_state:MYY = { add_devastation = 39 } # start_history devastation: war damage 0.20, ground",
+    "+\t\tregion_state:SGP = { add_devastation = 39 } # war damage copied by the map editor from MYY",
+    " \t}",
+    "@@ -33097,2 +33110,3 @@",
+    " \t\tregion_state:MYY = { add_devastation = 39 } # start_history devastation: war damage 0.20, ground",
+    "+\t\tregion_state:BRU = { add_devastation = 39 } # war damage copied by the map editor from MYY",
+    " \t}",
+    "@@ -33284,2 +33298,4 @@",
+    " \t\tregion_state:NET = { add_devastation = 16 } # 1946 war devastation by the start_history rule, set by the decolonization thread (kept by hand: the generator holds IDS back): war damage 0.08, ground",
+    "+\t\tregion_state:AST = { add_devastation = 59 } # war damage copied by the map editor from IDS",
+    "+\t\tregion_state:SGP = { add_devastation = 59 } # war damage copied by the map editor from IDS",
+    " \t}",
+    "@@ -33715,2 +33731,3 @@",
+    " \t\tregion_state:NET = { add_devastation = 16 } # start_history devastation: war damage 0.08, ground",
+    "+\t\tregion_state:POR = { add_devastation = 16 } # war damage copied by the map editor from NET",
+    " \t}",
+    "@@ -41686,2 +41703,3 @@",
+    " \t\tregion_state:RUS = { add_devastation = 36 } # start_history devastation: war damage 0.18, ground",
+    "+\t\tregion_state:FIN = { add_devastation = 36 } # war damage copied by the map editor from RUS",
+    " \t}",
+    "@@ -41883,2 +41901,3 @@",
+    " \t\tregion_state:RUS = { add_devastation = 36 } # start_history devastation: war damage 0.18, ground",
+    "+\t\tregion_state:FIN = { add_devastation = 36 } # war damage copied by the map editor from RUS",
+    " \t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 47547,
+   "sha1": "7c4988351912760179bd318f1f6d70b1ed16a93d"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "Brandenburg: war damage for FRA (60), GBR (60), USA (60) from DDR.",
+    "East Java: war damage for AST (59), SGP (59) from IDS.",
+    "Guangdong: war damage for MAO (18) from ROC.",
+    "Lombardy: war damage for SWI (41) from ITA.",
+    "Malaya: war damage for SGP (39) from MYY.",
+    "North Borneo: war damage for BRU (39) from MYY.",
+    "Oulu: war damage for FIN (36) from RUS.",
+    "Pegu: war damage for HND (60) from MYM.",
+    "Ryukyu Islands: war damage for USA (18) from ROC.",
+    "Schleswig-Holstein: war damage for DEN (60) from BOZ.",
+    "Shaozhou: war damage for HKN (18) from ROC.",
+    "Sunda Islands: war damage for POR (16) from NET.",
+    "Tenasserim: war damage for THA (60) from MYM.",
+    "Wallonia: war damage for LUX (11) from BEL.",
+    "West Karelia: war damage for FIN (36) from RUS.",
+    "West Prussia: war damage for DDR (60) from POL."
+   ],
+   "what": "Add missing war damage lines"
+  }
+ ],
+ "ops": [
+  {
+   "op": "war_damage_fix"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/history/states/00_states.txt"
+  ],
+  "fixed": [
+   [
+    "note",
+    "STATE_BRANDENBURG",
+    "France (FRA)'s part of Brandenburg has no war damage, but DDR 60, POL 60 do."
+   ],
+   [
+    "note",
+    "STATE_BRANDENBURG",
+    "United Kingdom (GBR)'s part of Brandenburg has no war damage, but DDR 60, POL 60 do."
+   ],
+   [
+    "note",
+    "STATE_BRANDENBURG",
+    "United States of America (USA)'s part of Brandenburg has no war damage, but DDR 60, POL 60 do."
+   ],
+   [
+    "note",
+    "STATE_EAST_JAVA",
+    "Australia (AST)'s part of East Java has no war damage, but IDS 59, NET 16 do."
+   ],
+   [
+    "note",
+    "STATE_EAST_JAVA",
+    "Singapore (SGP)'s part of East Java has no war damage, but IDS 59, NET 16 do."
+   ],
+   [
+    "note",
+    "STATE_GUANGDONG",
+    "Macão (MAO)'s part of Guangdong has no war damage, but ROC 18 do."
+   ],
+   [
+    "note",
+    "STATE_LOMBARDY",
+    "Switzerland (SWI)'s part of Lombardy has no war damage, but ITA 41 do."
+   ],
+   [
+    "note",
+    "STATE_MALAYA",
+    "Singapore (SGP)'s part of Malaya has no war damage, but MYY 39 do."
+   ],
+   [
+    "note",
+    "STATE_NORTH_BORNEO",
+    "Brunei (BRU)'s part of North Borneo has no war damage, but MYY 39 do."
+   ],
+   [
+    "note",
+    "STATE_OULU",
+    "Finland (FIN)'s part of Oulu has no war damage, but RUS 36 do."
+   ],
+   [
+    "note",
+    "STATE_PEGU",
+    "India (HND)'s part of Pegu has no war damage, but MYM 60 do."
+   ],
+   [
+    "note",
+    "STATE_RYUKYU_ISLANDS",
+    "United States of America (USA)'s part of Ryukyu Islands has no war damage, but ROC 18 do."
+   ],
+   [
+    "note",
+    "STATE_SCHLESWIG_HOLSTEIN",
+    "Denmark (DEN)'s part of Schleswig-Holstein has no war damage, but BOZ 60 do."
+   ],
+   [
+    "note",
+    "STATE_SHAOZHOU",
+    "Hong Kong (HKN)'s part of Shaozhou has no war damage, but ROC 18 do."
+   ],
+   [
+    "note",
+    "STATE_SUNDA_ISLANDS",
+    "Portugal (POR)'s part of Sunda Islands has no war damage, but NET 16 do."
+   ],
+   [
+    "note",
+    "STATE_TENASSERIM",
+    "Thailand (THA)'s part of Tenasserim has no war damage, but MYM 60, MYY 39 do."
+   ],
+   [
+    "note",
+    "STATE_WALLONIA",
+    "Luxembourg (LUX)'s part of Wallonia has no war damage, but BEL 11 do."
+   ],
+   [
+    "note",
+    "STATE_WEST_KARELIA",
+    "Finland (FIN)'s part of West Karelia has no war damage, but RUS 36 do."
+   ],
+   [
+    "note",
+    "STATE_WEST_PRUSSIA",
+    "East Germany (DDR)'s part of West Prussia has no war damage, but POL 60 do."
+   ]
+  ],
+  "new": []
+ }
+}

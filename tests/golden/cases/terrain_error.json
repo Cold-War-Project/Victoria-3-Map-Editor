@@ -1,0 +1,21 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: ocean isn't a land terrain in common/terrain. Pick one of: plains, river, forest, hills, mountain, jungle, wetland, desert, tundra, savanna, snow, farmland_rye, pasture, farmland_rice, farmland_millet, plantation, farmland_wheat, farmland_maize, cleared_land, mining, forestry, urban, docks.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "op": "terrain",
+   "provinces": [
+    "x069CFB"
+   ],
+   "terrain": "ocean"
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

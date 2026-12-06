@@ -1,0 +1,60 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Find Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin). Its town should now sit on province x61C0A0.",
+   "Find the town picture of Brandenburg (Berlin). It stands on East Germany (DDR)'s land. Hover it: the tooltip should say Berlin. Note: the picture is on province xF8D457, not on its locator province x61C0A0."
+  ]
+ },
+ "describe": [
+  "Make x61C0A0 the city locator of Brandenburg"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/map_data/state_regions/00_west_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -1958,3 +1958,3 @@",
+    "     traits = { \"state_trait_lusatian_lignite\" \"state_trait_berlin_lakes\" }",
+    "-    city = \"xF8D457\"",
+    "+    city = \"x61C0A0\"",
+    "     farm = \"x83B1A8\""
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 2423,
+   "sha1": "26e340169dec2314be372520a1ccfa53356a78ba"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "STATE_BRANDENBURG's city locator is now x61C0A0."
+   ],
+   "what": "Make x61C0A0 the city locator of Brandenburg"
+  }
+ ],
+ "ops": [
+  {
+   "kind": "city",
+   "op": "locator",
+   "province": "x61C0A0",
+   "state": "STATE_BRANDENBURG"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "map_data/state_regions/00_west_europe.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

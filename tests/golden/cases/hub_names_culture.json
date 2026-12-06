@@ -1,0 +1,93 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Find Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin). Hover each picture: the names should be town Berlin, farm Potsdam, mine Cottbus, logging camp Frankfurt an der Oder (these show only when a country of polish culture owns it).",
+   "Find the town picture of Brandenburg (Berlin). It stands on East Germany (DDR)'s land. Hover it: the tooltip should say Berlin.",
+   "Find the farm picture of Brandenburg (Potsdam). It stands on East Germany (DDR)'s land. Hover it: the tooltip should say Potsdam.",
+   "Find the mine picture of Brandenburg (Cottbus). It stands on East Germany (DDR)'s land. Hover it: the tooltip should say Cottbus.",
+   "Find the logging camp picture of Brandenburg (Frankfurt an der Oder). It stands on East Germany (DDR)'s land. Hover it: the tooltip should say Frankfurt an der Oder."
+  ]
+ },
+ "describe": [
+  "Hub names of Brandenburg: set the polish owners names"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/scripted_effects/cwp_map_editor_hub_names.txt": {
+   "created": false,
+   "diff": [
+    "@@ -8,2 +8,9 @@",
+    " \t\tif = {",
+    "+\t\t\tlimit = { state_region = s:STATE_BRANDENBURG }",
+    "+\t\t\tif = {",
+    "+\t\t\t\tlimit = { owner ?= { country_has_primary_culture = cu:polish } }",
+    "+\t\t\t\tset_hub_names = polish",
+    "+\t\t\t}",
+    "+\t\t}",
+    "+\t\telse_if = {",
+    " \t\t\tlimit = { state_region = s:STATE_LOWER_LUSATIA }"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 27,
+   "sha1": "5168e24e416d6e8bdda576a064cac31c5c001d8e"
+  },
+  "<MOD>/localization/english/replace/map/map_editor_hub_names_l_english.yml": {
+   "created": false,
+   "diff": [
+    "@@ -21,2 +21,6 @@",
+    "  HUB_NAME_STATE_YEMEN_port: \"Aden\"  # was: al-Hudaydah",
+    "+ HUB_NAME_STATE_BRANDENBURG_city_polish: \"Testów\"",
+    "+ HUB_NAME_STATE_BRANDENBURG_farm_polish: \"Potsdam\"",
+    "+ HUB_NAME_STATE_BRANDENBURG_mine_polish: \"Cottbus\"",
+    "+ HUB_NAME_STATE_BRANDENBURG_wood_polish: \"Frankfurt an der Oder\"",
+    " "
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 26,
+   "sha1": "55d8f67072650b75822906e5d5f3af93050aa04e"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "Brandenburg, polish owners: city Testów, farm Potsdam, mine Cottbus, wood Frankfurt an der Oder.",
+    "Shown when the owner of Brandenburg (or of its part of the state) has polish as a primary culture."
+   ],
+   "what": "Hub names of Brandenburg: set the polish owners names"
+  }
+ ],
+ "ops": [
+  {
+   "culture": "polish",
+   "names": {
+    "city": "Testów",
+    "farm": "",
+    "mine": "",
+    "wood": ""
+   },
+   "op": "hub_names",
+   "state": "STATE_BRANDENBURG"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/scripted_effects/cwp_map_editor_hub_names.txt",
+   "localization/english/replace/map/map_editor_hub_names_l_english.yml"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

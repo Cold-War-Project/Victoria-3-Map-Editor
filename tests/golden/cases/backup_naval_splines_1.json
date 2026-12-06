@@ -1,0 +1,24 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: Lake Ontario (STATE_LAKE_ONTARIO) already has naval splines.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "op": "naval_splines",
+   "provinces": [
+    "x1ACBFD",
+    "x1BDFFD",
+    "x1CFDFD",
+    "x1DCBCB",
+    "x1ECBFD"
+   ]
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

@@ -1,0 +1,66 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Switch to the Terrain map mode (the map modes at the bottom right). In Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin), the 2 painted province(s) should show as hills. Hover one: the tooltip's terrain should say hills."
+  ]
+ },
+ "describe": [
+  "Make 2 provinces hills"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/map_data/province_terrains.txt": {
+   "created": false,
+   "diff": [
+    "@@ -20646,3 +20646,3 @@",
+    " xA41EDD=\"forest\"",
+    "-x61C0A0=\"plains\"",
+    "+x61C0A0=\"hills\"",
+    " x9E7304=\"forest\"",
+    "@@ -20650,3 +20650,3 @@",
+    " x82F9A8=\"plains\"",
+    "-x069CFB=\"forest\"",
+    "+x069CFB=\"hills\"",
+    " xE000A0=\"plains\""
+   ],
+   "format": {
+    "bom": false,
+    "crlf": true
+   },
+   "lines": 40880,
+   "sha1": "9f5153504428315147fd30dd05f847813dc1e8d0"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "2 province(s) now hills (were forest 1, plains 1). The Terrain types map mode shows it after saving."
+   ],
+   "what": "Make 2 provinces hills"
+  }
+ ],
+ "ops": [
+  {
+   "op": "terrain",
+   "provinces": [
+    "x069CFB",
+    "x61C0A0"
+   ],
+   "terrain": "hills"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "map_data/province_terrains.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

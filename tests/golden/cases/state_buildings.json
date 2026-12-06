@@ -1,0 +1,356 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Click Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin), then East Germany (DDR)'s part of it, and open its buildings. The building levels should match what you set in the editor."
+  ]
+ },
+ "describe": [
+  "DDR's buildings in Brandenburg"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/history/buildings/00_west_europe.txt": {
+   "created": false,
+   "diff": [
+    "@@ -22661,3 +22661,3 @@",
+    " \t\t\t\t\t\tcountry=\"c:DDR\"",
+    "-\t\t\t\t\t\tlevels=4",
+    "+\t\t\t\t\t\tlevels=5",
+    " \t\t\t\t\t}",
+    "@@ -23051,2 +23051,12 @@",
+    " \t\t\t\tactivate_production_methods={ \"pm_hydroelectric_dam\" }",
+    "+\t\t\t}",
+    "+\t\t\tcreate_building={",
+    "+\t\t\t\tbuilding=\"building_wheat_farm\"",
+    "+\t\t\t\tadd_ownership={",
+    "+\t\t\t\t\tcountry={",
+    "+\t\t\t\t\t\tcountry=\"c:DDR\"",
+    "+\t\t\t\t\t\tlevels=2",
+    "+\t\t\t\t\t}",
+    "+\t\t\t\t}",
+    "+\t\t\t\treserves=1",
+    " \t\t\t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 28396,
+   "sha1": "c57165eccaa84537ba2984c1e563f7df11737386"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "DDR's buildings in Brandenburg: 1 changed, 1 added (the game picks their production methods).",
+    "New owner levels: wheat farm: 2 owned by DDR itself."
+   ],
+   "what": "DDR's buildings in Brandenburg"
+  }
+ ],
+ "ops": [
+  {
+   "buildings": [
+    {
+     "add": [],
+     "building": "building_rye_farm",
+     "id": "0:0",
+     "levels": [
+      5
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_government_administration",
+     "id": "0:1",
+     "levels": [
+      7
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_motor_industry",
+     "id": "0:2",
+     "levels": [
+      8
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_cement_plants",
+     "id": "0:3",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_combustion_plant",
+     "id": "0:4",
+     "levels": [
+      4
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_skyscraper",
+     "id": "0:5",
+     "levels": [
+      12
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_railway",
+     "id": "0:6",
+     "levels": [
+      6
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_coal_mine",
+     "id": "0:7",
+     "levels": [
+      4
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_livestock_ranch",
+     "id": "0:8",
+     "levels": [
+      4
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_airport",
+     "id": "0:9",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_electronic_components_manufactories",
+     "id": "0:10",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_beverage_industries",
+     "id": "0:11",
+     "levels": [
+      2
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_oil_rig",
+     "id": "0:12",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_food_industry",
+     "id": "0:13",
+     "levels": [
+      9
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_trade_center",
+     "id": "0:14",
+     "levels": [
+      17
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_service_sectors",
+     "id": "0:15",
+     "levels": [
+      12
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_banks",
+     "id": "0:16",
+     "levels": [
+      2
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_glassworks",
+     "id": "0:17",
+     "levels": [
+      2
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_furniture_manufactories",
+     "id": "0:18",
+     "levels": [
+      4
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_university",
+     "id": "0:19",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_automobile_manufactories",
+     "id": "0:20",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_textile_manufactories",
+     "id": "0:21",
+     "levels": [
+      6
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_tool_manufactories",
+     "id": "0:22",
+     "levels": [
+      4
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_oil_refineries",
+     "id": "0:23",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_steelworks",
+     "id": "0:24",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_telecommunications",
+     "id": "0:25",
+     "levels": [
+      3
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_hotels",
+     "id": "0:26",
+     "levels": [
+      4
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_construction_sector",
+     "id": "0:27",
+     "levels": [
+      3
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_plastic_refineries",
+     "id": "0:28",
+     "levels": [
+      2
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_aluminum_refinery",
+     "id": "0:29",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_chemical_plants",
+     "id": "0:30",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_pharmaceutical_industry",
+     "id": "0:31",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_media_industry",
+     "id": "0:32",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "add": [],
+     "building": "building_hydroelectric_power_plant",
+     "id": "0:33",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "building": "building_wheat_farm",
+     "owners": [
+      {
+       "country": "DDR",
+       "kind": "country",
+       "levels": 2
+      }
+     ]
+    }
+   ],
+   "op": "state_buildings",
+   "state": "STATE_BRANDENBURG",
+   "tag": "DDR"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/history/buildings/00_west_europe.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

@@ -1,0 +1,18 @@
+# Personal and generated folders (never part of the code)
+backups/
+cache/
+Unsaved edits/
+Renders/
+Test cards/
+settings.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Test output
+tests/_output/

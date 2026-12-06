@@ -1,0 +1,22 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: POL already owns all of them.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "country": "POL",
+   "op": "give",
+   "pops": "share",
+   "provinces": [
+    "x76EF4E"
+   ]
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

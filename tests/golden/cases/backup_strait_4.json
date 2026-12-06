@@ -1,0 +1,35 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: There's already a strait or canal called canal_detroit_river.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "from": "x1CFDFD",
+   "full_control": false,
+   "key": "detroit_river",
+   "kind": "canal",
+   "land": [
+    "x42E736",
+    "x0B0C98"
+   ],
+   "name": "Detroit River",
+   "op": "strait",
+   "start": [
+    2217,
+    1057
+   ],
+   "stop": [
+    2211,
+    1066
+   ],
+   "to": "x1BDFFD"
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

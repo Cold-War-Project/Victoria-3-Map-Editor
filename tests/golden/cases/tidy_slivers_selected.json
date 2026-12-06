@@ -1,0 +1,34 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: No land province of 40 pixels or less can be merged into a neighbour of the same state and owner.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "max_px": 40,
+   "op": "tidy_slivers",
+   "provinces": [
+    "x069CFB",
+    "x43E776",
+    "x60BF20",
+    "x61C0A0",
+    "x82F715",
+    "x83B1A8",
+    "x9B9076",
+    "x9E7304",
+    "xA040A0",
+    "xA41EDD",
+    "xA65DA6",
+    "xB90BFF",
+    "xF77289",
+    "xF8D457"
+   ]
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

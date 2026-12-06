@@ -1,0 +1,23 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: All those provinces are already in STATE_POSEN.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "op": "move",
+   "pops": "share",
+   "provinces": [
+    "x28CEC2",
+    "x514C51"
+   ],
+   "to": "STATE_POSEN"
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

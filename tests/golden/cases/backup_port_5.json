@@ -1,0 +1,45 @@
+{
+ "bins": {
+  "<MOD>/gfx/map/spline_network/spline_network.splnet": "1a0f735942a29b1292bdd6970c6c78fb97941d4d"
+ },
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_MICHIGAN"
+  ],
+  "steps": [
+   "Click Michigan (owned by United States of America (USA); its town is Detroit) and open its buildings: Port and Naval Base should be in the list you can build.",
+   "Its port should open onto the Lake Erie: hover the port picture, or look at a fleet stationed there (it should sit in the Lake Erie).",
+   "Find the port picture of Michigan (Detroit). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Detroit."
+  ]
+ },
+ "describe": [
+  "Port for Michigan: suggested province, out into the suggested sea"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Naval splines: port of Michigan (1 points, its old lane replaced).",
+    "Michigan: port x6486DD, ships sail out into Lake Erie (STATE_LAKE_ERIE, naval_exit_id = 3161) (was port x6486DD, naval exit 3161). Port picture at (2200.5, 1081.5), turned 45 degrees."
+   ],
+   "what": "Port for Michigan: suggested province, out into the suggested sea"
+  }
+ ],
+ "ops": [
+  {
+   "op": "port",
+   "state": "STATE_MICHIGAN"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "gfx/map/spline_network/spline_network.splnet"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

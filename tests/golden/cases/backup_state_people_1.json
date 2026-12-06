@@ -1,0 +1,65 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_ILLINOIS"
+  ],
+  "steps": [
+   "In Illinois's state panel, the homelands should be: american, irish.",
+   "Hover Illinois in the Diplomatic map mode (or look under claims in its state panel): it should be claimed by Canada (CAN)."
+  ]
+ },
+ "describe": [
+  "Homelands and claims of Illinois"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/history/states/00_states.txt": {
+   "created": false,
+   "diff": [
+    "@@ -13737,2 +13737,4 @@",
+    " \t\tadd_homeland = cu:american",
+    "+\t\tadd_homeland = cu:irish",
+    "+\t\tadd_claim = c:CAN",
+    " \t}"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 47530,
+   "sha1": "97c78da829eac532d19eb4764a3f5f89ee540e3f"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "Illinois: homeland +irish, claim +CAN (common/history/states)."
+   ],
+   "what": "Homelands and claims of Illinois"
+  }
+ ],
+ "ops": [
+  {
+   "claims": [
+    "CAN"
+   ],
+   "homelands": [
+    "american",
+    "irish"
+   ],
+   "op": "state_people",
+   "state": "STATE_ILLINOIS"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/history/states/00_states.txt"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Victoria 3 Map Editor</title>
+<link rel="stylesheet" href="css/viewer.css">
+</head>
+<body>
+<header>
+  <h1>Victoria 3 Map Editor</h1>
+  <span class="proj" id="projname">No mod open</span>
+  <div class="modes" id="modes">
+    <button data-mode="provinces">Provinces</button>
+    <button data-mode="states">States</button>
+    <button data-mode="owners" class="on">Owners</button>
+    <button data-mode="population">Population</button>
+    <button data-mode="terrain" title="The real ground: height (shaded hills), rivers and towns. Used to plan canals.">Terrain</button>
+    <button data-mode="changes">Changes</button>
+    <select aria-label="More map modes" class="keep-order" id="lensSel" title="More map modes"><option value="">More…</option></select>
+    <button id="straitsBtn" title="Draw the straits and other crossings from adjacencies.csv">Straits</button>
+    <button id="routesBtn" title="Find the fastest ship or army route between two places">Routes</button>
+  </div>
+  <div class="search">
+    <input aria-label="Search" type="text" id="search" placeholder="Search a state, city, country, resource, culture…" autocomplete="off">
+    <div id="results"></div>
+  </div>
+  <div class="spacer"></div>
+  <span class="sub" id="editLabel"></span>
+  <button id="editBtn" title="Move provinces between states and more. Nothing is written until you save.">Edit</button>
+  <button id="guidebtn" title="How to use the map editor">Guide</button>
+  <button id="setbtn" title="How the editor names the files, script keys and notes it makes in this mod">Mod settings</button>
+  <button id="openbtn">Open a mod…</button>
+</header>
+<main>
+  <div id="mapwrap"><canvas id="map"></canvas><div id="mapbanner" role="status" aria-live="polite"></div><div id="legend"></div><div id="straitLegend"></div></div>
+  <aside id="panel">
+    <h2>Welcome</h2>
+    <p class="hint">Click anywhere on the map to see that state and province.</p>
+    <p class="hint">Scroll to zoom. Drag to move the map.</p>
+  </aside>
+</main>
+<footer id="status" role="status" aria-live="polite"><span>Loading…</span></footer>
+
+<dialog id="overlay" class="win" aria-labelledby="openTitle">
+  <div class="card">
+    <h2 id="openTitle">Open a mod</h2>
+    <div class="sub">The map is read from the mod's files on top of the game's own files. Nothing is changed unless you use Edit and save.</div>
+    <div class="tip">Pick the mod you want to look at or edit. Tip: edit a copy of your mod first, so your real mod stays safe while you try things. <a data-guide="g-start">More in the guide</a></div>
+    <div class="modlist" id="modlist"><span class="busy">Looking for mods…</span></div>
+    <div class="sub" style="margin-bottom:6px">Or paste the full path of a mod folder:</div>
+    <div class="row"><input aria-label="Mod folder" type="text" id="custompath" placeholder="C:\…\Victoria 3\mod\My mod"><button id="customopen">Open</button></div>
+    <div class="err" id="openerr"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button id="closeopen" style="display:none">Cancel</button></div>
+  </div>
+</dialog>
+
+<dialog id="startscreen" class="win" aria-label="Welcome"><div class="card">
+  <h1 style="margin:0 0 4px">Victoria 3 Map Editor</h1>
+  <div class="sub" style="margin-bottom:14px">See your mod's map and starting setup, and change states, owners and city names, without touching the game's own files.</div>
+  <div class="startchoices">
+    <button id="startgo" class="main"><b>Go straight to the map</b><span>Open a mod and start looking around.</span></button>
+    <button id="startguide"><b>Read the guide first</b><span>How everything works, step by step. Open it any time with Guide in the top bar.</span></button>
+  </div>
+  <label class="startopt"><input type="checkbox" id="startagain"> Show this screen when the app starts</label>
+</div></dialog>
+
+<dialog id="guidemodal" class="win" aria-label="Guide"><div class="card">
+  <div class="guidetop">
+    <h2 style="margin:0;flex:1">Guide</h2>
+    <label class="sub"><input type="checkbox" id="guidestart"> Start screen</label>
+    <button id="guideclose">Close</button>
+  </div>
+  <div class="guidewrap"><nav id="guidenav"></nav><div id="guidebody"><span class="busy">Loading the guide…</span></div></div>
+  <div class="row" style="justify-content:space-between;margin-top:8px"><button id="guideprev">← Back</button><button id="guidenext">Next →</button></div>
+</div></dialog>
+
+<dialog id="trmodal" class="win" aria-labelledby="trtitle"><div class="card">
+  <h2 id="trtitle">Make a new state trait</h2>
+  <div class="sub" id="trsub"></div>
+  <div id="trbody"></div>
+  <div class="err" id="trerr"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
+    <button id="trdelete" class="danger" style="margin-right:auto">Remove the trait…</button>
+    <button id="trapply" class="main">Save the trait</button>
+    <button id="trclose">Cancel</button>
+  </div>
+</div></dialog>
+
+<dialog id="setmodal" class="win" aria-labelledby="setTitle"><div class="card">
+  <h2 id="setTitle">Mod settings: naming</h2>
+  <div class="sub" id="setsub"></div>
+  <div class="tip">Set these once so every file the editor makes follows your mod's own naming rules. If you're happy with the editor's defaults, you don't need to change anything. <a data-guide="g-settings">More in the guide</a></div>
+  <div id="setbody"></div>
+  <div class="err" id="seterr"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
+    <button id="setforget">Forget my own settings</button>
+    <button id="setlocal" class="main" title="Saved on this computer only, for this mod. Wins over the mod's file.">Save just for me</button>
+    <button id="setmod" title="Saved in the mod folder (map_editor_settings.json), so a team can share it.">Save for this mod</button>
+    <button id="setclose">Close</button>
+  </div>
+</div></dialog>
+
+<dialog id="modal" class="win" aria-labelledby="modaltitle"><div class="card">
+  <h2 id="modaltitle">Change list</h2>
+  <div class="sub" id="modalsub"></div>
+  <textarea aria-label="Text" id="modaltext" readonly></textarea>
+  <div class="row" style="justify-content:flex-end;margin-top:10px">
+    <span id="copied" class="sub" style="align-self:center"></span>
+    <button id="copybtn">Copy to clipboard</button><button id="modalclose">Close</button>
+  </div>
+</div></dialog>
+
+<dialog id="appdialog" class="ask" aria-labelledby="dlgTitle"></dialog>
+<datalist id="dlStates"></datalist>
+<datalist id="dlCountries"></datalist>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

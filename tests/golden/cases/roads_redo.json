@@ -1,0 +1,44 @@
+{
+ "bins": {
+  "<MOD>/gfx/map/spline_network/spline_network.splnet": "3a01976e9508c435227b0f103ae58a4207ed572d"
+ },
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_YEMEN"
+  ],
+  "steps": [
+   "Roads and railways live in gfx/map/spline_network/spline_network.splnet. If the game crashes while loading the map, or roads and railways are missing everywhere, close it and tell Claude: Claude will check error.log for spline lines.",
+   "Zoom in on Yemen (split between Aden (ADE), Yemen (YEM); its town is Aden) and follow each of its roads and railways: they should keep to valleys, passes and coasts rather than running straight over hills and mountains, and each should still end at the same towns and buildings as before.",
+   "Some links kept their old path because the new one was a long detour (see the edit's notes in the editor); those should look exactly as before."
+  ]
+ },
+ "describe": [
+  "Re-plan the roads and railways of Yemen along the ground"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Yemen: 5 link(s) re-planned along the ground: road city-wood, road to Oman (farm-port), road city-farm, railway city-port, railway to Hedjaz (port-port). Old path kept (long detour; plan it by hand, or redo with 'take the new path anyway'): railway mine-port (new path 1.7 times as long)."
+   ],
+   "what": "Re-plan the roads and railways of Yemen along the ground"
+  }
+ ],
+ "ops": [
+  {
+   "op": "roads_redo",
+   "state": "STATE_YEMEN"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "gfx/map/spline_network/spline_network.splnet"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

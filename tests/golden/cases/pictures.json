@@ -1,0 +1,17 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: The game hasn't written any positions yet. Save your edits, start the game once with this mod (to the main menu is enough), close it, then try again.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "op": "pictures"
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

@@ -1,0 +1,47 @@
+{
+ "bins": {
+  "<MOD>/gfx/map/spline_network/spline_network.splnet": "59d57d959381245df15fc3d438431ce1639e1554"
+ },
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_YEMEN",
+   "STATE_HEDJAZ"
+  ],
+  "steps": [
+   "Roads and railways live in gfx/map/spline_network/spline_network.splnet. If the game crashes while loading the map, or roads and railways are missing everywhere, close it and tell Claude: Claude will check error.log for spline lines.",
+   "Zoom in on the border of Yemen (split between Aden (ADE), Yemen (YEM); its town is Aden) and Hedjaz (split between Nejd (NEJ), Emirate of Transjordan (EOT); its town is Mecca): the road or railway between Yemen and Hedjaz should be gone, and the other lines there should look as before."
+  ]
+ },
+ "describe": [
+  "Remove the link from Yemen's port to Hedjaz's port"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Removed the link from Yemen's port to Hedjaz's port."
+   ],
+   "what": "Remove the link from Yemen's port to Hedjaz's port"
+  }
+ ],
+ "ops": [
+  {
+   "from": "STATE_YEMEN",
+   "from_kind": "port",
+   "op": "road_remove",
+   "to": "STATE_HEDJAZ",
+   "to_kind": "port"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "gfx/map/spline_network/spline_network.splnet"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

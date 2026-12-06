@@ -1,0 +1,60 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_BRANDENBURG"
+  ],
+  "steps": [
+   "Find province x069CFB in Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin). Its border with x61C0A0 should follow the painted shape, with no stray dots, and both provinces should still be there.",
+   "The border brush changes only map_data/provinces.png; map_data/nodes.dat (the game's terrain data) is not changed, because the game accepts changed provinces without it (tested with new provinces on 2026-12-05). If the game crashes while loading, or the map shows odd blocky shapes near the painted border, close it and tell Claude: Claude will check error.log for map_data and province lines."
+  ]
+ },
+ "describe": [
+  "Move the border of x069CFB (border brush)"
+ ],
+ "error": "EditError: x61C0A0 is in one piece now.",
+ "failed_at": 1,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "x069CFB took 11 px from x61C0A0."
+   ],
+   "what": "Move the border of x069CFB (border brush)"
+  }
+ ],
+ "ops": [
+  {
+   "border": true,
+   "op": "paint",
+   "points": [
+    [
+     4398.5,
+     769.5
+    ]
+   ],
+   "radius": 3,
+   "target": "x069CFB"
+  },
+  {
+   "fixes": [
+    {
+     "fix": "pieces",
+     "province": "x61C0A0"
+    }
+   ],
+   "op": "fix"
+  }
+ ],
+ "ops_kept_after_error": 1,
+ "png": "0cd9fa282f8535afd74c5b6f606491b55d43c758",
+ "problems": {
+  "files": [
+   "map_data/provinces.png"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

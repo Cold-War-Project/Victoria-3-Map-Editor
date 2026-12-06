@@ -1,0 +1,46 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_OHIO"
+  ],
+  "steps": [
+   "Find Ohio (owned by United States of America (USA); its town is Columbus). Hover each picture: the names should be town Columbus, port Toledo, farm Cleveland, mine Athens, logging camp Cincinnati.",
+   "Find the town picture of Ohio (Columbus). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Columbus.",
+   "Find the farm picture of Ohio (Cleveland). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Cleveland.",
+   "Find the mine picture of Ohio (Athens). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Athens.",
+   "Find the logging camp picture of Ohio (Cincinnati). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Cincinnati.",
+   "Find the port picture of Ohio (Toledo). It stands on United States of America (USA)'s land. Hover it: the tooltip should say Toledo."
+  ]
+ },
+ "describe": [
+  "Hub names of Ohio: set the default names"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Ohio, the default: no change."
+   ],
+   "what": "Hub names of Ohio: set the default names"
+  }
+ ],
+ "ops": [
+  {
+   "names": {
+    "port": "Toledo"
+   },
+   "op": "hub_names",
+   "state": "STATE_OHIO"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

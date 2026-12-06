@@ -1,0 +1,25 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: There's already a state called STATE_LOWER_LUSATIA.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "key": "STATE_LOWER_LUSATIA",
+   "name": "Lower Lusatia",
+   "op": "new_state",
+   "pops": "share",
+   "provinces": [
+    "x76EF4E",
+    "x82F9A8",
+    "xDF4020"
+   ]
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

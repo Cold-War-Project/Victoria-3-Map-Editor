@@ -1,0 +1,38 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: There's already a trait called state_trait_berlin_lakes (in cwp_map_editor_state_traits.txt). Pick another key, or change that one.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "icon": "gfx/interface/icons/state_trait_icons/river.dds",
+   "key": "state_trait_berlin_lakes",
+   "modifiers": {
+    "state_infrastructure_add": "10",
+    "state_migration_pull_mult": "0.1"
+   },
+   "name": "Berlin Lakes",
+   "new": true,
+   "op": "trait",
+   "states": [
+    "STATE_BRANDENBURG"
+   ],
+   "tech_modifiers": [
+    {
+     "modifiers": {
+      "state_construction_mult": "0.05"
+     },
+     "technologies": [
+      "academia"
+     ]
+    }
+   ]
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

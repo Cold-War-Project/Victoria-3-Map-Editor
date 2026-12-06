@@ -1,0 +1,39 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [],
+  "steps": [
+   "Open the buildings of the state with the canal: building_wiley_dondero_strait should be in the list you can build."
+  ]
+ },
+ "describe": [
+  "Canal building building_wiley_dondero_strait"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "building_wiley_dondero_strait: can be built in New York by a country owning all of it."
+   ],
+   "what": "Canal building building_wiley_dondero_strait"
+  }
+ ],
+ "ops": [
+  {
+   "buildable": true,
+   "building": "building_wiley_dondero_strait",
+   "name": "Wiley-Dondero Canal",
+   "op": "canal_building",
+   "state": "STATE_NEW_YORK"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

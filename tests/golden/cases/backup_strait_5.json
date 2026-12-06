@@ -1,0 +1,35 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: There's already a strait or canal called strait_mackinac.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "from": "x1DCBCB",
+   "full_control": false,
+   "key": "mackinac",
+   "kind": "natural",
+   "land": [
+    "xE76A88",
+    "x781E75"
+   ],
+   "name": "Straits of Mackinac",
+   "op": "strait",
+   "start": [
+    2164,
+    979
+   ],
+   "stop": [
+    2165,
+    979
+   ],
+   "to": "x1CFDFD"
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}

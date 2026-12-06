@@ -1,0 +1,96 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [],
+  "steps": [
+   "The strait or canal strait_mackinac should be gone from the map."
+  ]
+ },
+ "describe": [
+  "Remove the strait or canal strait_mackinac"
+ ],
+ "error": null,
+ "files": {
+  "<MOD>/common/strait_definitions/cwp_map_editor_straits.txt": {
+   "created": false,
+   "diff": [
+    "@@ -62,14 +62,2 @@",
+    " ",
+    "-strait_mackinac = {",
+    "-\ttype = natural",
+    " ",
+    "-\ttotal_block_requires_full_control = no",
+    "-\tmilitary_block_requires_full_control = no",
+    "-",
+    "-\tfirst_land_endpoint = xE76A88",
+    "-\tsecond_land_endpoint = x781E75",
+    "-",
+    "-\tfirst_sea_endpoint = x1DCBCB",
+    "-\tsecond_sea_endpoint = x1CFDFD",
+    "-}",
+    "-"
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 63,
+   "sha1": "6fb28ebf17081cf23530dfa509b80957f26e755e"
+  },
+  "<MOD>/localization/english/cwp/map/map_editor_straits_l_english.yml": {
+   "created": false,
+   "diff": [
+    "@@ -6,3 +6,2 @@",
+    "  canal_detroit_river: \"Detroit River\"",
+    "- strait_mackinac: \"Straits of Mackinac\"",
+    " "
+   ],
+   "format": {
+    "bom": true,
+    "crlf": true
+   },
+   "lines": 7,
+   "sha1": "ee0b9be4c2c6f5003e93375f89acbda8c26f8d86"
+  },
+  "<MOD>/map_data/adjacencies.csv": {
+   "created": false,
+   "diff": [
+    "@@ -246,2 +246 @@",
+    " x1CFDFD;x1BDFFD;canal_detroit_river;-1;2217;2559;2211;2550;;Detroit River",
+    "-x1DCBCB;x1CFDFD;canal_mackinac;-1;2164;2637;2165;2637;;Straits of Mackinac"
+   ],
+   "format": {
+    "bom": false,
+    "crlf": true
+   },
+   "lines": 246,
+   "sha1": "700e9bbb04e7df3576ef5753795b0520b4e35700"
+  }
+ },
+ "notes": [
+  {
+   "notes": [
+    "Removed strait_mackinac: its definition and 1 adjacencies.csv row(s)."
+   ],
+   "what": "Remove the strait or canal strait_mackinac"
+  }
+ ],
+ "ops": [
+  {
+   "key": "strait_mackinac",
+   "op": "delete_strait"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [
+   "common/strait_definitions/cwp_map_editor_straits.txt",
+   "localization/english/cwp/map/map_editor_straits_l_english.yml",
+   "map_data/adjacencies.csv"
+  ],
+  "fixed": [],
+  "new": []
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "bins": {},
+ "card": {
+  "fleet": false,
+  "run": false,
+  "states": [
+   "STATE_YEMEN",
+   "STATE_HEDJAZ"
+  ],
+  "steps": [
+   "Roads and railways live in gfx/map/spline_network/spline_network.splnet. If the game crashes while loading the map, or roads and railways are missing everywhere, close it and tell Claude: Claude will check error.log for spline lines.",
+   "Zoom in on the border of Yemen (split between Aden (ADE), Yemen (YEM); its town is Aden) and Hedjaz (split between Nejd (NEJ), Emirate of Transjordan (EOT); its town is Mecca). A railway should run from Yemen's port to Hedjaz's port along the route you drew (a railway may only show once a state has a Railway building; if neither has one, build one first, or use the console) and there should be no second line between the same two places."
+  ]
+ },
+ "describe": [
+  "Railway from Yemen's port to Hedjaz's port"
+ ],
+ "error": null,
+ "files": {},
+ "notes": [
+  {
+   "notes": [
+    "Railway from Yemen's port to Hedjaz's port (23 points) in gfx/map/spline_network/spline_network.splnet."
+   ],
+   "what": "Railway from Yemen's port to Hedjaz's port"
+  }
+ ],
+ "ops": [
+  {
+   "from": "STATE_YEMEN",
+   "from_kind": "port",
+   "op": "road",
+   "points": [
+    [
+     5111.5,
+     1810.5
+    ],
+    [
+     5097.5,
+     1810.5
+    ],
+    [
+     5086.5,
+     1799.5
+    ],
+    [
+     5086.5,
+     1785.5
+    ],
+    [
+     5079.5,
+     1771.5
+    ],
+    [
+     5078.5,
+     1757.5
+    ],
+    [
+     5074.5,
+     1743.5
+    ],
+    [
+     5074.5,
+     1729.5
+    ],
+    [
+     5070.5,
+     1715.5
+    ],
+    [
+     5055.6,
+     1696.88
+    ]
+   ],
+   "to": "STATE_HEDJAZ",
+   "to_kind": "port",
+   "type": "railway"
+  }
+ ],
+ "png": null,
+ "problems": {
+  "files": [],
+  "fixed": [],
+  "new": []
+ }
+}

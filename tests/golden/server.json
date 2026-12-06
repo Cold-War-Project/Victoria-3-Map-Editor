@@ -1,0 +1,510 @@
+{
+ "GET /": [
+  200,
+  "text/html:True"
+ ],
+ "GET /api/adjacencies": [
+  200,
+  "list[True]"
+ ],
+ "GET /api/blender": [
+  200,
+  [
+   "blender",
+   "found"
+  ]
+ ],
+ "GET /api/canal/routes": [
+  200,
+  [
+   "routes"
+  ]
+ ],
+ "GET /api/canal/suggest?x1=4300&y1=700&x2=4330&y2=720": [
+  200,
+  [
+   "high",
+   "length",
+   "low",
+   "points",
+   "towns"
+  ]
+ ],
+ "GET /api/data": [
+  200,
+  [
+   "countries",
+   "load_seconds",
+   "mod",
+   "name",
+   "pmap_rev",
+   "powner",
+   "problems",
+   "provinces",
+   "pstate",
+   "ptype",
+   "states"
+  ]
+ ],
+ "GET /api/diff/provinces": [
+  200,
+  [
+   "codes",
+   "compared_with"
+  ]
+ ],
+ "GET /api/diff/report": [
+  200,
+  [
+   "text"
+  ]
+ ],
+ "GET /api/diff/state?key=STATE_BRANDENBURG": [
+  200,
+  [
+   "changes",
+   "key"
+  ]
+ ],
+ "GET /api/diff/summary": [
+  200,
+  [
+   "compared_with",
+   "countries_at_start",
+   "examples",
+   "mod",
+   "population",
+   "provinces",
+   "provinces_removed",
+   "states_changed",
+   "states_new",
+   "states_removed"
+  ]
+ ],
+ "GET /api/edit/canals": [
+  200,
+  [
+   "buildings",
+   "routes",
+   "straits"
+  ]
+ ],
+ "GET /api/edit/damage": [
+  200,
+  [
+   "missing"
+  ]
+ ],
+ "GET /api/edit/hubs?state=STATE_BRANDENBURG": [
+  200,
+  [
+   "cultures",
+   "default",
+   "kinds",
+   "name",
+   "state",
+   "team_script",
+   "variants"
+  ]
+ ],
+ "GET /api/edit/lanes": [
+  200,
+  [
+   "missing",
+   "no_splines"
+  ]
+ ],
+ "GET /api/edit/people?state=STATE_BRANDENBURG": [
+  200,
+  [
+   "building_types",
+   "buildings",
+   "companies",
+   "cultures",
+   "name",
+   "owner_sites",
+   "owners",
+   "pops",
+   "religions",
+   "state",
+   "state_owners"
+  ]
+ ],
+ "GET /api/edit/port?state=STATE_SINAI": [
+  200,
+  [
+   "city",
+   "coast",
+   "current",
+   "name",
+   "pick",
+   "state"
+  ]
+ ],
+ "GET /api/edit/preview": [
+  200,
+  [
+   "edits",
+   "files",
+   "fixed_problems",
+   "new_problems"
+  ]
+ ],
+ "GET /api/edit/road_suggest?from=STATE_YEMEN&from_kind=city&to=STATE_NEJD&to_kind=city&type=road": [
+  200,
+  [
+   "climb",
+   "length",
+   "points",
+   "type",
+   "water"
+  ]
+ ],
+ "GET /api/edit/roads?state=STATE_YEMEN": [
+  200,
+  [
+   "hubs",
+   "links",
+   "name",
+   "neighbours",
+   "state"
+  ]
+ ],
+ "GET /api/edit/state_values?state=STATE_BRANDENBURG": [
+  200,
+  [
+   "arable_land",
+   "arable_resources",
+   "capped",
+   "claims",
+   "has_history",
+   "homelands",
+   "is_sea",
+   "name",
+   "naval_exit_id",
+   "options",
+   "port",
+   "resources",
+   "state",
+   "subsistence_building"
+  ]
+ ],
+ "GET /api/edit/status": [
+  200,
+  [
+   "can_redo",
+   "can_undo",
+   "editable",
+   "edits",
+   "files",
+   "kept",
+   "last_save",
+   "redo_list",
+   "why"
+  ]
+ ],
+ "GET /api/edit/test_card": [
+  400,
+  [
+   "error"
+  ]
+ ],
+ "GET /api/edit/traits": [
+  200,
+  [
+   "by_state",
+   "names_file",
+   "new_file",
+   "traits",
+   "unknown"
+  ]
+ ],
+ "GET /api/edit/traits?lists=1": [
+  200,
+  [
+   "by_state",
+   "icons",
+   "modifier_types",
+   "modifiers_date",
+   "modifiers_file",
+   "names_file",
+   "new_file",
+   "technologies",
+   "traits",
+   "unknown"
+  ]
+ ],
+ "GET /api/find?q=coal&limit=5": [
+  200,
+  "list[True]"
+ ],
+ "GET /api/info?kind=country&key=DDR": [
+  200,
+  [
+   "capital",
+   "color",
+   "cultures",
+   "defined_in",
+   "kind",
+   "name",
+   "population",
+   "state_count",
+   "states",
+   "tag",
+   "tier",
+   "type"
+  ]
+ ],
+ "GET /api/info?kind=province&key=x28CEC2": [
+  200,
+  [
+   "id",
+   "is_locator_for",
+   "kind",
+   "owner",
+   "owner_name",
+   "state",
+   "state_name",
+   "terrain",
+   "type"
+  ]
+ ],
+ "GET /api/info?kind=state&key=STATE_BRANDENBURG": [
+  200,
+  [
+   "arable_land",
+   "arable_resources",
+   "capped_resources",
+   "claims",
+   "defined_in",
+   "homelands",
+   "id",
+   "key",
+   "kind",
+   "locators",
+   "name",
+   "naval_exit_id",
+   "owners",
+   "pop_types",
+   "pops_by_country",
+   "population",
+   "province_count",
+   "resources",
+   "sea",
+   "subsistence_building",
+   "top_cultures",
+   "traits"
+  ]
+ ],
+ "GET /api/land": [
+  200,
+  [
+   "calibration",
+   "cities",
+   "costs",
+   "crossings",
+   "harsh",
+   "harsh_terrains",
+   "impassable"
+  ]
+ ],
+ "GET /api/lens?id=state_size": [
+  404,
+  [
+   "error"
+  ]
+ ],
+ "GET /api/lenses": [
+  200,
+  "list[True]"
+ ],
+ "GET /api/mods": [
+  200,
+  [
+   "current",
+   "mod_folder",
+   "mods"
+  ]
+ ],
+ "GET /api/naming": [
+  200,
+  [
+   "can_save_mod",
+   "defaults",
+   "files_now",
+   "key_now",
+   "labels",
+   "local",
+   "mod",
+   "mod_file",
+   "mod_file_exists",
+   "old_files",
+   "order",
+   "sources",
+   "values",
+   "why_not"
+  ]
+ ],
+ "GET /api/naval": [
+  200,
+  [
+   "calibration",
+   "defines",
+   "file",
+   "file_source",
+   "height",
+   "links",
+   "nodes",
+   "ports",
+   "ships",
+   "straits",
+   "width"
+  ]
+ ],
+ "GET /api/nothing_here": [
+  404,
+  [
+   "error"
+  ]
+ ],
+ "GET /api/pictures": [
+  200,
+  [
+   "pictures"
+  ]
+ ],
+ "GET /api/ping": [
+  200,
+  [
+   "ok"
+  ]
+ ],
+ "GET /api/problems?state=STATE_BRANDENBURG": [
+  200,
+  "list[True]"
+ ],
+ "GET /api/towns": [
+  200,
+  [
+   "towns"
+  ]
+ ],
+ "GET /api/ui": [
+  200,
+  [
+   "start_screen",
+   "tips"
+  ]
+ ],
+ "GET /guide.html": [
+  200,
+  "text/html:True"
+ ],
+ "GET /map/base_provinces.png": [
+  200,
+  "sha1:780fa82b711c7186e2cce7d9f5d67a76bbbe333a"
+ ],
+ "GET /map/height4.bin": [
+  200,
+  "sha1:f34ca850797d5c3e27e4c77cf3be040cb3679dd7"
+ ],
+ "GET /map/provinces.png": [
+  200,
+  "sha1:f41254d8181bac5b6fbdb92f617aa2f0a9e0f96e"
+ ],
+ "GET /map/terrain.png": [
+  200,
+  "sha1:4c8de5423c928fed905e2cf39118679dd8663a54"
+ ],
+ "POST 00 /api/edit/op": [
+  200,
+  [
+   "data",
+   "result",
+   "status"
+  ]
+ ],
+ "POST 01 /api/edit/op": [
+  200,
+  [
+   "data",
+   "result",
+   "status"
+  ]
+ ],
+ "POST 02 /api/edit/undo": [
+  200,
+  [
+   "data",
+   "result",
+   "status"
+  ]
+ ],
+ "POST 03 /api/edit/redo": [
+  200,
+  [
+   "data",
+   "result",
+   "status"
+  ]
+ ],
+ "POST 04 /api/edit/jump": [
+  200,
+  [
+   "data",
+   "result",
+   "status"
+  ]
+ ],
+ "POST 05 /api/edit/jump": [
+  200,
+  [
+   "data",
+   "result",
+   "status"
+  ]
+ ],
+ "POST 06 /api/edit/op": [
+  400,
+  [
+   "error"
+  ]
+ ],
+ "POST 07 /api/edit/discard": [
+  200,
+  [
+   "data",
+   "result",
+   "status"
+  ]
+ ],
+ "POST 08 /api/edit/forget": [
+  200,
+  [
+   "data",
+   "result",
+   "status"
+  ]
+ ],
+ "POST 09 /api/slivers": [
+  200,
+  [
+   "found",
+   "kept"
+  ]
+ ],
+ "POST 10 /api/terrains": [
+  200,
+  [
+   "now",
+   "types",
+   "used"
+  ]
+ ],
+ "POST 11 /api/edit/nonsense": [
+  404,
+  [
+   "error"
+  ]
+ ]
+}

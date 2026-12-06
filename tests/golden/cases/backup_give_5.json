@@ -1,0 +1,22 @@
+{
+ "bins": {},
+ "card": null,
+ "describe": [],
+ "error": "EditError: USA already owns all of them.",
+ "failed_at": 0,
+ "files": {},
+ "notes": [],
+ "ops": [
+  {
+   "country": "USA",
+   "op": "give",
+   "pops": "share",
+   "provinces": [
+    "x43E776"
+   ]
+  }
+ ],
+ "ops_kept_after_error": 0,
+ "png": null,
+ "problems": null
+}
