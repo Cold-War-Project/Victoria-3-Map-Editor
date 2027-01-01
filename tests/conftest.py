@@ -104,3 +104,54 @@ def clean_ws(ws):
     ws.discard()
     yield ws
     ws.discard()
+
+
+MINI_FIXTURES_DIR = os.path.join(ROOT, "tests", "fixtures")
+MINI_GAME = os.path.join(MINI_FIXTURES_DIR, "mini_game")
+MINI_MOD = os.path.join(MINI_FIXTURES_DIR, "mini_mod")
+MINI_SUBMOD = os.path.join(MINI_FIXTURES_DIR, "mini_submod")
+
+
+@pytest.fixture
+def mini_sandbox(tmp_path):
+    """Writable throw-away copy of mini_mod + mini_game + mini_submod (zero Victoria 3 install needed)."""
+    import shutil
+
+    game = tmp_path / "mini_game"
+    mod = tmp_path / "mini_mod"
+    submod = tmp_path / "mini_submod"
+    shutil.copytree(MINI_GAME, game)
+    shutil.copytree(MINI_MOD, mod)
+    shutil.copytree(MINI_SUBMOD, submod)
+    return {"game": str(game), "mod": str(mod), "submod": str(submod)}
+
+
+@pytest.fixture
+def mini_project(mini_sandbox):
+    """Fresh Project on the 128x64 synthetic mini_mod (zero Victoria 3 install needed)."""
+    from engine.project import Project
+
+    return Project(mini_sandbox["mod"], mini_sandbox["game"])
+
+
+@pytest.fixture
+def mini_ws(mini_project):
+    """Fresh Workspace on mini_project, already replayed."""
+    from engine import edits
+
+    w = edits.Workspace(mini_project)
+    w.replay()
+    return w
+
+
+def launch_browser(pw):
+    """Launch headless Chromium, falling back to installed Edge/Chrome if ms-playwright cache is absent."""
+    try:
+        return pw.chromium.launch()
+    except Exception:
+        for ch in ("msedge", "chrome"):
+            try:
+                return pw.chromium.launch(channel=ch, args=["--disable-gpu"])
+            except Exception:
+                continue
+        raise

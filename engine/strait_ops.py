@@ -20,14 +20,15 @@ Ops:
 import os
 import re
 
+from . import naming
 from . import textedit as te
+from .coords import game_z
 from .errors import EditError
+from .paths import norm
 from .pdx import prov_id
+from .registry import Edit
 
 ADJ_REL = os.path.join("map_data", "adjacencies.csv")
-from .coords import MAP_H  # noqa: E402
-from .paths import norm
-from .registry import Edit
 
 
 def slug(name):
@@ -38,13 +39,14 @@ class StraitOps:
     # ---------- names in the editor's own localisation file ----------
 
     def name_set(self, setting, key, name):
-        mp = self.mod_file(self.naming.file(setting))
-        t = self.text(mp)
-        if not t.strip():
-            t = "l_english:\n" + self.naming.note(setting)
-        safe = name.replace('"', "'")
-        t = re.sub(r"^ " + re.escape(key) + r":.*\n", "", t, flags=re.M)
-        t = t.rstrip("\n") + f'\n {key}: "{safe}"\n'
+        rel = self.naming.file(setting)
+        mp = self.mod_file(rel)
+        t = naming.write_loc_file(
+            self.text(mp),
+            naming.lang_of_loc_path(rel),
+            [(key, name)],
+            note=self.naming.note(setting),
+        )
         self.put(mp, t)
         self.p.loc[key] = name
 
@@ -135,7 +137,8 @@ class StraitOps:
         path = self.p.file(ADJ_REL)
         t = self.text(path)
         nl = "\n"
-        row = f"{a};{b};{ctype};-1;{sx};{MAP_H - sy};{tx};{MAP_H - ty};;{name}"
+        map_h = self.p.map_h
+        row = f"{a};{b};{ctype};-1;{sx};{game_z(sy, map_h)};{tx};{game_z(ty, map_h)};;{name}"
         lines = t.split(nl)
         # before a trailing empty line, so the file keeps its ending
         end = len(lines)
@@ -237,10 +240,11 @@ class StraitOps:
             if len(c) < 8 or c[2].strip() != ctype:
                 continue
             old = c[4:8]
+            map_h = self.p.map_h
             if start:
-                c[4], c[5] = str(int(round(start[0]))), str(MAP_H - int(round(start[1])))
+                c[4], c[5] = str(int(round(start[0]))), str(game_z(int(round(start[1])), map_h))
             if stop:
-                c[6], c[7] = str(int(round(stop[0]))), str(MAP_H - int(round(stop[1])))
+                c[6], c[7] = str(int(round(stop[0]))), str(game_z(int(round(stop[1])), map_h))
             lines[i] = ";".join(c) + ln[len(body) :]
             done.append(
                 f"{c[0]} to {c[1]}: start {old[0]},{old[1]} -> {c[4]},{c[5]}, end {old[2]},{old[3]} -> {c[6]},{c[7]}"

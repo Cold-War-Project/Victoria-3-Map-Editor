@@ -111,16 +111,85 @@ def parse(text):
     return block(True)
 
 
-# Pending edits: full path (os.path.normcase) -> the file's edited text. read_text returns
-# these instead of the file on disk, so the map shows edits before they are saved.
-OVERLAY = {}
+_MISSING = object()
+
+
+class VFS:
+    """Immutable per-Project virtual file overlay (edited text and binary files before saving).
+
+    Replacing `project.vfs = VFS(...)` swaps the whole overlay atomically without mutating shared
+    state across projects or concurrent reader threads.
+    """
+
+    __slots__ = ("_text", "_bins", "_orig_paths")
+
+    def __init__(self, text_files=None, bin_files=None):
+        self._text = {}
+        self._orig_paths = {}
+        if text_files:
+            for path, content in text_files.items():
+                k = os.path.normcase(os.path.abspath(path))
+                self._text[k] = content
+                self._orig_paths[k] = os.path.abspath(path)
+        self._bins = {}
+        if bin_files:
+            for path, data in bin_files.items():
+                k = os.path.normcase(os.path.abspath(path))
+                self._bins[k] = data
+                self._orig_paths[k] = os.path.abspath(path)
+
+    def get_text(self, path):
+        if not self._text:
+            return None
+        return self._text.get(os.path.normcase(os.path.abspath(path)))
+
+    def has_text(self, path):
+        if not self._text:
+            return False
+        return os.path.normcase(os.path.abspath(path)) in self._text
+
+    def get_bytes(self, path):
+        """Return bytes, None (deleted), or _MISSING if not overlaid."""
+        if not self._bins:
+            return _MISSING
+        return self._bins.get(os.path.normcase(os.path.abspath(path)), _MISSING)
+
+    def has_any(self, path):
+        k = os.path.normcase(os.path.abspath(path))
+        if k in self._text:
+            return True
+        if k in self._bins:
+            return self._bins[k] is not None
+        return False
+
+    def is_deleted(self, path):
+        if not self._bins:
+            return False
+        k = os.path.normcase(os.path.abspath(path))
+        return k in self._bins and self._bins[k] is None
+
+    def folder_paths(self, folder, ext=".txt", recursive=False):
+        """Overlaid files inside `folder` (direct children, or nested when recursive=True) ending with `ext`."""
+        if not self._text and not self._bins:
+            return []
+        root = os.path.normcase(os.path.abspath(folder))
+        prefix = root + os.sep
+        ext_l = ext.lower()
+        out = []
+        for k in set(self._text) | set(self._bins):
+            if k in self._bins and self._bins[k] is None:
+                continue
+            orig = self._orig_paths[k]
+            if not orig.lower().endswith(ext_l):
+                continue
+            d = os.path.normcase(os.path.dirname(orig))
+            if d == root or (recursive and d.startswith(prefix)):
+                out.append(orig)
+        return out
 
 
 def read_text(path):
-    t = OVERLAY.get(os.path.normcase(os.path.abspath(path)))
-    if t is not None:
-        return t
-    with open(path, "r", encoding="utf-8-sig", errors="replace") as f:
+    with open(path, encoding="utf-8-sig", errors="replace") as f:
         return f.read()
 
 
@@ -150,4 +219,4 @@ def cint(pid):
 
 def cid(c):
     """A colour number as a province id, e.g. 65280 -> "x00FF00"."""
-    return "x%06X" % int(c)
+    return f"x{int(c):06X}"

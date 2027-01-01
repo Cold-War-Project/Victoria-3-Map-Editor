@@ -957,6 +957,7 @@
     "2 province(s) of DDR moved from STATE_BRANDENBURG to STATE_TEST_LUSATIA.",
     "DDR had no part of STATE_TEST_LUSATIA yet, so it now owns a new part of it (a split state).",
     "20% of DDR's pops in STATE_BRANDENBURG (497,075 people) moved to STATE_TEST_LUSATIA.",
+    "Left building_hydroelectric_power_plant in STATE_BRANDENBURG: STATE_TEST_LUSATIA has no discovered or capped resource capacity for it.",
     "20% of DDR's building levels in STATE_BRANDENBURG went to STATE_TEST_LUSATIA: 33 level(s) of 21 building(s).",
     "It has the same homelands and claims as STATE_BRANDENBURG.",
     "Test Lusatia: war damage for DDR (60), POL (60) from STATE_BRANDENBURG.",

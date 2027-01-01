@@ -33,8 +33,12 @@
  "GET /api/data": [
   200,
   [
+   "base_mods",
    "countries",
+   "is_git",
    "load_seconds",
+   "map_h",
+   "map_w",
    "mod",
    "name",
    "pmap_rev",
@@ -147,7 +151,12 @@
    "edits",
    "files",
    "fixed_problems",
-   "new_problems"
+   "new_problems",
+   "pre_existing_problems",
+   "touched_direct_provinces",
+   "touched_provinces",
+   "touched_state_only",
+   "touched_states"
   ]
  ],
  "GET /api/edit/road_suggest?from=STATE_YEMEN&from_kind=city&to=STATE_NEJD&to_kind=city&type=road": [
@@ -322,8 +331,10 @@
   200,
   [
    "current",
+   "game_valid",
    "mod_folder",
-   "mods"
+   "mods",
+   "recents"
   ]
  ],
  "GET /api/naming": [
@@ -392,7 +403,10 @@
  "GET /api/ui": [
   200,
   [
+   "data_split",
+   "inspector_width",
    "start_screen",
+   "theme",
    "tips"
   ]
  ],

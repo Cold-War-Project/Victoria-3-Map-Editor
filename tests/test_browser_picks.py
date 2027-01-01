@@ -12,19 +12,22 @@ pytestmark = [pytest.mark.sandbox, pytest.mark.browser]
 def test_pick_buttons(server):  # noqa: F811
     from playwright.sync_api import sync_playwright
 
+    from tests.conftest import launch_browser
+
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = launch_browser(pw)
         try:
             page = browser.new_page(viewport=VIEW, device_scale_factor=1)
+            page.add_init_script("localStorage.setItem('editMode', 'tools')")  # these tests use the boxes under All tools
             d = Driver(page)
             d.open(server + "/")
             box = page.locator("#map").bounding_box()
             centre = (box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.click("#cmdBtn")
             page.fill("#search", "Brandenburg")
             d.settle()
             page.press("#search", "Enter")
             d.settle()
-            d.click("#editBtn")
             page.mouse.click(*centre)  # select one province of Brandenburg
             d.settle()
             assert "1 province" in page.inner_text("#panel")

@@ -13,15 +13,17 @@ export function stateLabel(s) { return `${s.name} (${s.key})`; }
 export function countryLabel(c) { return `${c.name} (${c.tag})`; }
 export function countryFromText(t) {
   t = (t || "").trim();
-  const m = t.match(/\(([A-Za-z0-9]{3})\)\s*$/) || t.match(/^([A-Za-z0-9]{3})$/);
+  const m = t.match(/\(([A-Za-z0-9_]{2,6})\)\s*$/) || t.match(/^([A-Za-z0-9_]{2,6})$/);
   const tag = m ? m[1].toUpperCase() : null;
   return S.D.countries.find((c) => c.defined && (tag ? c.tag === tag : c.name.toLowerCase() === t.toLowerCase()));
 }
 export function stateFromText(t) {
   t = (t || "").trim();
-  const m = t.match(/\((STATE_\w+)\)\s*$/) || t.match(/^(STATE_\w+)$/i);
-  const key = m ? m[1].toUpperCase() : null;
-  return S.D.states.find((s) => (key ? s.key === key : s.name.toLowerCase() === t.toLowerCase()));
+  const m = t.match(/\(([A-Za-z0-9_]+)\)\s*$/);
+  const key = m ? m[1] : t;
+  return S.D.states.find(
+    (s) => s.key.toLowerCase() === key.toLowerCase() || s.name.toLowerCase() === t.toLowerCase()
+  );
 }
 
 const WORDS = {
@@ -41,8 +43,10 @@ export function pickerHtml({ id, kind, label, value = "", placeholder, what }) {
 export function fillLists() {
   if (S.pickerListsFor === S.editRev && S.pickerListsD === S.D) return;
   S.pickerListsFor = S.editRev; S.pickerListsD = S.D;
-  $("dlStates").innerHTML = S.D.states.filter((s) => !s.sea).map((s) => `<option value="${esc(stateLabel(s))}">`).join("");
-  $("dlCountries").innerHTML = S.D.countries.filter((c) => c.defined).map((c) => `<option value="${esc(countryLabel(c))}">`).join("");
+  const landStates = S.D.states.filter((s) => !s.sea).slice().sort((a, b) => a.name.localeCompare(b.name));
+  const countries = S.D.countries.filter((c) => c.defined).slice().sort((a, b) => a.name.localeCompare(b.name));
+  $("dlStates").innerHTML = landStates.map((s) => `<option value="${esc(stateLabel(s))}">`).join("");
+  $("dlCountries").innerHTML = countries.map((c) => `<option value="${esc(countryLabel(c))}">`).join("");
 }
 
 function fieldPick(h) {

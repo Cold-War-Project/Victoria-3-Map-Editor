@@ -1,6 +1,6 @@
 """A port for a state on the shore (part of the Workspace in edits.py).
 
-What the game needs for a state that touches the sea (checked against 1.15.3, 2026-12-05). Without it
+What the game needs for a state that touches the sea (Victoria 3 1.15.3). Without it
 error.log says "State Region X is coastal but is missing a port hub" and "No Port / Treaty Port
 province designated for coastal State Region":
   map_data/state_regions     port = "xAAAAAA"     a province of the state on the shore (the port hub)
@@ -10,7 +10,7 @@ province designated for coastal State Region":
       the port picture: an instance with id = the state's id, position = { x 0 z } (z counted from the
       bottom of the map). The game's own 371 ports stand on land, one or two pixels from the water, and
       are turned a quarter turn (about 90 degrees) anticlockwise from the direction of the water
-      (measured on the game's file, 2026-12-05).
+      (measured on vanilla).
 
 Op:
   {"op": "port", "state": "STATE_OHIO", "province": "xAAAAAA", "sea": "xBBBBBB",
@@ -24,7 +24,7 @@ import re
 import numpy as np
 
 from . import textedit as te
-from .coords import MAP_H  # noqa: E402
+from .coords import game_z  # noqa: E402
 from .errors import EditError
 from .pdx import cid, cint, prov_id
 from .registry import Edit, Route
@@ -89,7 +89,7 @@ class PortOps:
                 hit[:, -1] = False
             if dx == 1:
                 hit[:, 0] = False
-            for yy, xx in zip(*np.nonzero(hit)):
+            for yy, xx in zip(*np.nonzero(hit), strict=False):
                 key = (cid(crop[yy, xx]), cid(nb[yy, xx]))
                 out.setdefault(key, set()).add((int(xx + x0), int(yy + y0)))
         city = ((getattr(self, "locators", None) or self.base_locators).get(state) or {}).get("city")
@@ -167,7 +167,12 @@ class PortOps:
                 for lp, v in shores.items()
             ],
         }
-        out["coast"].sort(key=lambda c: c["dist"])
+        other_locs = {
+            p
+            for k, p in ((getattr(self, "locators", None) or self.base_locators).get(state) or {}).items()
+            if k != "port" and p
+        }
+        out["coast"].sort(key=lambda c: (c["province"] in other_locs, c["dist"]))
         if not out["coast"]:
             out["pick"] = None
             return out
@@ -266,7 +271,7 @@ class PortOps:
             raise EditError(f"{rel} has no instances = {{ }} list.")
         a = math.radians(angle)
         qy, qw = math.sin(a / 2), math.cos(a / 2)
-        x, z = at[0], MAP_H - at[1]
+        x, z = at[0], game_z(at[1], self.p.map_h)
         if sid in inst:
             s, e = inst[sid]
             old = t[s:e]
@@ -325,7 +330,15 @@ EDITS = [
 
 def _port_route(r):
     q = r.q
-    at = [float(v) for v in q["at"].split(",")] if q.get("at") else None
+    at = None
+    if q.get("at"):
+        parts = q["at"].split(",")
+        if len(parts) != 2:
+            raise EditError("'at' must be two comma-separated numbers (x,y).")
+        try:
+            at = [float(v) for v in parts]
+        except ValueError as e:
+            raise EditError("'at' must be two numbers (x,y).") from e
     return r.ws.port_suggest(q.get("state", "").upper(), q.get("province") or None, q.get("sea") or None, at)
 
 

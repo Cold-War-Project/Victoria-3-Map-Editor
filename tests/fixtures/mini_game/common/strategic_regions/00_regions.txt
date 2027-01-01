@@ -1,0 +1,3 @@
+region_mini = {
+	states = { STATE_ALPHA REGION_BETA }
+}

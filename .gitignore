@@ -4,6 +4,7 @@ cache/
 Unsaved edits/
 Renders/
 Test cards/
+logs/
 settings.json
 
 # Python
@@ -14,5 +15,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Test output
+# Test output & build artifacts
 tests/_output/
+dist/
+build/

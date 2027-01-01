@@ -1,10 +1,16 @@
 // The editor's page: each part sets itself up in the order the page has always started in.
 import { setup as setup_core_dom } from "./core/dom.js";
 import { setup as setup_app_dialog } from "./app/dialog.js";
+import { setup as setup_app_shell } from "./app/shell.js";
+import { setup as setup_app_keymap } from "./app/keymap.js";
 import { setup as setup_app_open_mod } from "./app/open-mod.js";
 import { setup as setup_map_load } from "./map/load.js";
 import { setup as setup_view_compare } from "./view/compare.js";
 import { setup as setup_map_view } from "./map/view.js";
+import { setup as setup_map_borders } from "./map/borders.js";
+import { setup as setup_map_city_overlay } from "./map/city-overlay.js";
+import { setup as setup_map_labels } from "./map/labels.js";
+import { setup as setup_map_selection } from "./map/selection.js";
 import { setup as setup_panel_info } from "./panel/info.js";
 import { setup as setup_view_search } from "./view/search.js";
 import { setup as setup_view_lenses } from "./view/lenses.js";
@@ -19,7 +25,10 @@ import { setup as setup_edit_picks } from "./edit/picks.js";
 import { setup as setup_edit_picker } from "./edit/picker.js";
 import { setup as setup_edit_panel } from "./edit/panel.js";
 import { setup as setup_edit_edits_tab } from "./edit/edits-tab.js";
+import { setup as setup_flows_flow } from "./flows/flow.js";
+import { setup as setup_flows_borders } from "./flows/borders.js";
 import { setup as setup_features_states } from "./features/states.js";
+import { setup as setup_features_brush } from "./features/brush.js";
 import { setup as setup_features_shapes } from "./features/shapes.js";
 import { setup as setup_features_terrain_paint } from "./features/terrain-paint.js";
 import { setup as setup_features_subdivide } from "./features/subdivide.js";
@@ -34,24 +43,34 @@ import { setup as setup_features_water } from "./features/water.js";
 import { setup as setup_features_canal_route } from "./features/canal-route.js";
 import { setup as setup_features_roads } from "./features/roads.js";
 import { setup as setup_features_hubs } from "./features/hubs.js";
+import { setup as setup_features_city_layout } from "./features/city-layout.js";
 import { setup as setup_features_traits } from "./features/traits.js";
 import { setup as setup_app_guide } from "./app/guide.js";
 import { setup as setup_app_settings } from "./app/settings.js";
 import { setup as setup_app_modal } from "./app/modal.js";
+import { setup as setup_app_checklists } from "./app/checklists.js";
+import { setup as setup_ws_data } from "./workspaces/data.js";
+import { setup as setup_ws_review } from "./workspaces/review.js";
 import { S } from "./core/store.js";
 import { showOpen } from "./app/open-mod.js";
 import { loadProject } from "./map/load.js";
 import { resize } from "./map/view.js";
 import { applyUI } from "./app/guide.js";
 import { getJSON } from "./core/api.js";
-import { closeWin, openWin } from "./app/dialog.js";
+import { closeWin } from "./app/dialog.js";
 
 setup_core_dom();
 setup_app_dialog();
+setup_app_shell();
+setup_app_keymap();
 setup_app_open_mod();
 setup_map_load();
 setup_view_compare();
 setup_map_view();
+setup_map_borders();
+setup_map_city_overlay();
+setup_map_labels();
+setup_map_selection();
 setup_panel_info();
 setup_view_search();
 setup_view_lenses();
@@ -66,7 +85,10 @@ setup_edit_picks();
 setup_edit_picker();
 setup_edit_panel();
 setup_edit_edits_tab();
+setup_flows_flow();
 setup_features_states();
+setup_features_brush();
+setup_flows_borders();
 setup_features_shapes();
 setup_features_terrain_paint();
 setup_features_subdivide();
@@ -81,10 +103,14 @@ setup_features_water();
 setup_features_canal_route();
 setup_features_roads();
 setup_features_hubs();
+setup_features_city_layout();
 setup_features_traits();
 setup_app_guide();
 setup_app_settings();
 setup_app_modal();
+setup_app_checklists();
+setup_ws_data();
+setup_ws_review();
 
 // ---------- start ----------
 // tell the server this tab is still open (it stops itself ~20 s after the last tab closes)
@@ -96,8 +122,6 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) fetc
   resize();
   S.UI = Object.assign(S.UI, await getJSON("/api/ui").catch(() => ({})));
   applyUI();
-  const open = showOpen(false);  // the "Open a mod" window, under the start screen
-  if (S.UI.start_screen) openWin("startscreen");  // the mod loads behind it meanwhile
-  const current = await open;
+  const current = await showOpen(false);
   if (current) { closeWin("overlay"); await loadProject(); }
 })();

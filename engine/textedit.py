@@ -7,15 +7,24 @@ file's own byte order mark and line endings.
 
 import re
 
+from .errors import EditError
+
 _TOKEN = re.compile(r'#[^\n]*|"(?:[^"\\\n]|\\.)*"|[{}]|=|[^\s{}=#"]+')
 
 
 def load(path):
-    """(text with \\n line endings, the file's format) from a file on disk."""
+    """(text with \\n line endings, the file's format) from a file on disk. Strict UTF-8 (no U+FFFD)."""
     with open(path, "rb") as f:
         raw = f.read()
     bom = raw.startswith(b"\xef\xbb\xbf")
-    text = raw.decode("utf-8-sig", errors="replace")
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError as e:
+        line = raw[: e.start].count(b"\n") + 1
+        raise EditError(
+            f"Invalid UTF-8 in {path} at line {line}, byte {e.start} ({e.reason}). "
+            "Save the file as UTF-8 before editing it here."
+        ) from e
     crlf = "\r\n" in text
     return text.replace("\r\n", "\n"), {"bom": bom, "crlf": crlf}
 
@@ -136,11 +145,13 @@ def replace(text, lo, hi, new):
 # which holds for the map and history files).
 
 _COMMENT = re.compile(r"#[^\n]*")
+_STR_OR_COMMENT = re.compile(r'"(?:[^"\\\n]|\\.)*"|#[^\n]*')
+_QUOTED = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 
 
 def depth_at(text, lo, pos):
-    """How many blocks deep pos is, counting from lo."""
-    s = _COMMENT.sub("", text[lo:pos])
+    """How many blocks deep pos is, counting from lo (ignoring comments and quoted strings)."""
+    s = _STR_OR_COMMENT.sub("", text[lo:pos])
     return s.count("{") - s.count("}")
 
 
@@ -150,7 +161,7 @@ def find_block(text, key, lo=0, hi=None, depth=0):
     pat = re.compile(r"(?<![^\s{}])" + re.escape(key) + r"\s*=\s*\{")
     for m in pat.finditer(text, lo, hi):
         ls = line_start(text, m.start())
-        if "#" in text[ls : m.start()]:
+        if "#" in _QUOTED.sub("", text[ls : m.start()]):
             continue
         if depth_at(text, lo, m.start()) == depth:
             op = m.end() - 1

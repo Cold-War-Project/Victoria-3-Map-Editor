@@ -27,7 +27,7 @@ import re
 
 from PIL import Image
 
-from . import pdx
+from . import locations, naming, pdx
 from . import textedit as te
 from .errors import EditError
 from .paths import norm
@@ -49,24 +49,92 @@ _CACHE = {}
 
 
 def _docs(p):
-    """Documents\\Paradox Interactive\\Victoria 3\\docs (next to the mod folder), written by script_docs."""
-    if not p.mod:
-        return None
-    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(p.mod))), "docs")
+    """Victoria 3's script docs folder (from user_data_dir(), with fallback next to the mod folder)."""
+    d = locations.docs_dir()
+    if os.path.isfile(os.path.join(d, "modifiers.log")):
+        return d
+    if p.mod:
+        sibling = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(p.mod))), "docs")
+        if os.path.isfile(os.path.join(sibling, "modifiers.log")):
+            return sibling
+    return d
+
+
+def _fallback_modifier_types(p):
+    """Synthesize non-blocking fallback modifiers from common/modifier_type_definitions, buildings & goods
+    when Victoria 3's docs/modifiers.log has not been generated yet."""
+    seen = {}
+    for path in p.folder_files("common/modifier_type_definitions"):
+        try:
+            tree = p.parse_file(path)
+        except Exception:
+            continue
+        for key, body in tree.items():
+            if not key or not isinstance(body, pdx.Block):
+                continue
+            mask = "state" if key.startswith("state_") else "building" if key.startswith("building_") else "goods_output" if key.startswith("goods_") else "state"
+            seen[key] = {
+                "key": key,
+                "name": p.loc.get(key, key.replace("_", " ").title()),
+                "desc": "From common/modifier_type_definitions (docs/modifiers.log not found)",
+                "mask": mask,
+            }
+    for path in p.folder_files("common/buildings"):
+        try:
+            tree = p.parse_file(path)
+        except Exception:
+            continue
+        for bkey, body in tree.items():
+            if not bkey or not isinstance(body, pdx.Block):
+                continue
+            k = f"{bkey}_throughput_add"
+            seen.setdefault(
+                k,
+                {
+                    "key": k,
+                    "name": f"{bkey} throughput",
+                    "desc": "Synthesized fallback modifier (run Victoria 3 with -script_docs for full list)",
+                    "mask": "building",
+                },
+            )
+    for path in p.folder_files("common/goods"):
+        try:
+            tree = p.parse_file(path)
+        except Exception:
+            continue
+        for gkey, body in tree.items():
+            if not gkey or not isinstance(body, pdx.Block):
+                continue
+            k = f"goods_output_{gkey}_mult"
+            seen.setdefault(
+                k,
+                {
+                    "key": k,
+                    "name": f"{gkey} output",
+                    "desc": "Synthesized fallback modifier (run Victoria 3 with -script_docs for full list)",
+                    "mask": "goods_output",
+                },
+            )
+    return {
+        "types": sorted(seen.values(), key=lambda t: t["key"]),
+        "file": None,
+        "date": None,
+        "fallback": True,
+    }
 
 
 def modifier_types(p):
-    """[{key, name, desc, mask}] usable in a state trait, from docs/modifiers.log (cached by file time)."""
+    """[{key, name, desc, mask}] usable in a state trait, from docs/modifiers.log (or fallback)."""
     d = _docs(p)
     path = os.path.join(d, "modifiers.log") if d else None
     if not path or not os.path.isfile(path):
-        return {"types": [], "file": None, "date": None}
+        return _fallback_modifier_types(p)
     mt = os.path.getmtime(path)
     c = _CACHE.get("mods")
     if c and c[0] == (path, mt):
         return c[1]
     out, cur = [], None
-    with open(path, "r", encoding="utf-8-sig", errors="replace") as f:
+    with open(path, encoding="utf-8-sig", errors="replace") as f:
         for line in f:
             if line.startswith("--- Potential"):
                 break  # templates (with <building> etc.), not real names
@@ -81,7 +149,7 @@ def modifier_types(p):
                 v = re.sub(r"[\x00-\x1f]", "", v).strip()
                 cur[{"Mask": "mask", "Name": "name", "Description": "desc"}[m.group(1)]] = v
     types = sorted((t for t in out if t["mask"] in MASKS), key=lambda t: t["key"])
-    res = {"types": types, "file": path, "date": datetime.date.fromtimestamp(mt).isoformat()}
+    res = {"types": types, "file": path, "date": datetime.date.fromtimestamp(mt).isoformat(), "fallback": False}
     _CACHE["mods"] = ((path, mt), res)
     return res
 
@@ -90,7 +158,7 @@ def technologies(p):
     keys = []
     for path in p.folder_files("common/technology/technologies"):
         try:
-            for e in pdx.parse_file(path):
+            for e in p.parse_file(path):
                 if e.key and isinstance(e.value, pdx.Block):
                     keys.append(e.key)
         except Exception:
@@ -148,7 +216,7 @@ class TraitOps:
             return self.files[k]
         if k in self.orig:
             return self.orig[k][1]
-        with open(path, "r", encoding="utf-8-sig", errors="replace") as f:
+        with open(path, encoding="utf-8-sig", errors="replace") as f:
             return f.read().replace("\r\n", "\n")
 
     def _trait_files(self):
@@ -223,7 +291,7 @@ class TraitOps:
                         if f.lower().endswith("_l_english.yml"):
                             path = os.path.join(d, f)
                             try:
-                                with open(path, "r", encoding="utf-8-sig", errors="replace") as fh:
+                                with open(path, encoding="utf-8-sig", errors="replace") as fh:
                                     if "state_trait_" in fh.read():
                                         files.append(path)
                             except OSError:
@@ -263,9 +331,7 @@ class TraitOps:
                     pd,
                     key=key,
                     name=names.get(key, ""),
-                    file=os.path.relpath(
-                        d["path"], self.p.mod if self.p.source(d["path"]) == "mod" else self.p.game
-                    ).replace("\\", "/"),
+                    file=self.p.rel_path(d["path"]).replace("\\", "/"),
                     source=self.p.source(d["path"]),
                     states=sorted(used.get(key, [])),
                 )
@@ -473,15 +539,15 @@ class TraitOps:
             self.put(where, t2)
             self.note(f'Name "{safe}" written in {os.path.relpath(where, self.p.mod)}.')
             return
-        mp = self.mod_file(self.naming.file("trait_names"))
-        t = self.text(mp)
-        if not t.strip():
-            t = "l_english:\n" + self.naming.note("trait_names")
-        t = re.sub(r"^ " + re.escape(key) + r":.*\n", "", t, flags=re.M)
-        was = (
-            f"  # was: {names[key].replace(chr(34), '')}" if key in names else ""
-        )  # no quote marks (see hub_ops.loc_set)
-        t = t.rstrip("\n") + f'\n {key}: "{safe}"{was}\n'
+        rel = self.naming.file("trait_names")
+        mp = self.mod_file(rel)
+        comment = f"# was: {names[key].replace(chr(34), '')}" if key in names else ""
+        t = naming.write_loc_file(
+            self.text(mp),
+            naming.lang_of_loc_path(rel),
+            [(key, safe, comment)],
+            note=self.naming.note("trait_names"),
+        )
         self.put(mp, t)
 
     def _op_delete_trait(self, op):
@@ -554,7 +620,7 @@ class TraitOps:
                             continue
                         path = os.path.join(d, f)
                         try:
-                            with open(path, "r", encoding="utf-8-sig", errors="replace") as fh:
+                            with open(path, encoding="utf-8-sig", errors="replace") as fh:
                                 t = fh.read()
                         except OSError:
                             continue

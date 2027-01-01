@@ -86,7 +86,7 @@ def test_edit_panel_boxes_are_registered():
         assert inside in ids, f"no box called {inside} to put boxes inside"
     for b in found:
         assert bool(b[2]) != bool(b[4]), f"{b[0]}: a box is either on a tab or inside another box"
-        assert b[4] in (None, "borders", "state", "provinces", "sea", "edits"), f"{b[0]}: no tab called {b[4]}"
+        assert b[4] in (None, "borders", "state", "provinces", "sea", "towns", "roads", "edits"), f"{b[0]}: no tab called {b[4]}"
     places = [(b[2] or b[4], b[1]) for b in found]
     assert len(places) == len(set(places)), "two boxes share an order number in the same place"
 

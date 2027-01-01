@@ -33,8 +33,8 @@ class StateFiles:
                 return natural
             try:
                 v = float(v)
-            except (TypeError, ValueError):
-                raise EditError(f"The share must be a number from 0 to 100, not {v!r}.")
+            except (TypeError, ValueError) as err:
+                raise EditError(f"The share must be a number from 0 to 100, not {v!r}.") from err
             if not 0 <= v <= 100:
                 raise EditError("The share must be from 0 to 100 percent.")
             return v / 100
@@ -241,7 +241,13 @@ class StateFiles:
                 total += go
                 whole = t[te.line_start(t, c["start"]) : c["close"] + 1]
                 moved_blocks.insert(
-                    0, re.sub(r"(\bsize\s*=\s*)\d+", lambda mm: mm.group(1) + str(go), whole, count=1)
+                    0,
+                    re.sub(
+                        r"(\bsize\s*=\s*)\d+",
+                        lambda mm, _go=go: mm.group(1) + str(_go),
+                        whole,
+                        count=1,
+                    ),
                 )
                 a = c["open"] + m.start(1)
                 t = te.replace(t, a, a + len(m.group(1)), str(stay))
@@ -299,7 +305,7 @@ class StateFiles:
 
     @staticmethod
     def bname(t, b):
-        m = re.search(r'\bbuilding\s*=\s*"?(building_\w+)"?', t[b["open"] : b["close"]])
+        m = re.search(r'\bbuilding\s*=\s*"?([\w]+)"?', t[b["open"] : b["close"]])
         return m.group(1) if m else None
 
     @staticmethod
@@ -332,6 +338,9 @@ class StateFiles:
         dtag = new_tag or tag
         moved = []  # (building name, whole create_building text with only the moved levels)
         levels_moved = 0
+        skipped_res = []
+        rv_to = self.region_values(to) if to != fs and to in self.region_path else None
+        rv_fs = self.region_values(fs) if rv_to is not None and fs in self.region_path else None
         for src in self.building_files_with(fs):
             t, sb, rs = self.find_rs(src, fs, tag)
             if not rs:
@@ -342,6 +351,16 @@ class StateFiles:
                 owners = self.owners(t, b)
                 if not name or not owners:
                     continue
+                if rv_to is not None:
+                    # Do not migrate resource/mine buildings into a state that has zero discovered amount
+                    # or no matching resource cap when the source state treats that building as a resource.
+                    to_cap = rv_to["capped"].get(name, 0)
+                    to_disc, to_undisc = rv_to["res"].get(name, [0, 0])
+                    is_res_in_to_zero = name in rv_to["res"] and to_disc <= 0 and to_cap <= 0
+                    is_res_in_fs = rv_fs is not None and (name in rv_fs["capped"] or name in rv_fs["res"])
+                    if is_res_in_to_zero or (is_res_in_fs and to_cap <= 0 and to_disc <= 0):
+                        skipped_res.append(name)
+                        continue
                 # monuments (level = 1, no owners list) only move when the owner leaves the state
                 goes = [n if f >= 1 else 0 if c is None else int(n * f + 0.5) for c, n in owners]
                 if not any(goes):
@@ -351,17 +370,25 @@ class StateFiles:
                 base = te.line_start(t, b["start"])
                 # the moved copy: each owner entry with the levels that go, entries with none left out
                 copy = block
-                for (c, n), go in sorted(
-                    zip(owners, goes), key=lambda x: -(x[0][0]["start"] if x[0][0] else 0)
+                for (c, _n), go in sorted(
+                    zip(owners, goes, strict=False), key=lambda x: -(x[0][0]["start"] if x[0][0] else 0)
                 ):
                     if c is None:
-                        copy = re.sub(r"(\blevels?\s*=\s*)\d+", lambda m: m.group(1) + str(go), copy, count=1)
+                        copy = re.sub(
+                            r"(\blevels?\s*=\s*)\d+",
+                            lambda m, _go=go: m.group(1) + str(_go),
+                            copy,
+                            count=1,
+                        )
                         continue
                     cs, ce = te.whole_lines(t, c)
                     cs, ce = cs - base, ce - base
                     if go:
                         ent = re.sub(
-                            r"(\blevels\s*=\s*)\d+", lambda m: m.group(1) + str(go), copy[cs:ce], count=1
+                            r"(\blevels\s*=\s*)\d+",
+                            lambda m, _go=go: m.group(1) + str(_go),
+                            copy[cs:ce],
+                            count=1,
                         )
                         copy = copy[:cs] + ent + copy[ce:]
                     else:
@@ -369,11 +396,11 @@ class StateFiles:
                 moved.insert(0, (name, copy))
                 levels_moved += sum(goes)
                 # what stays behind
-                if all(n - go <= 0 for (_, n), go in zip(owners, goes)):
+                if all(n - go <= 0 for (_, n), go in zip(owners, goes, strict=False)):
                     t = t[:whole_s] + t[whole_e:]
                 else:
                     for (c, n), go in sorted(
-                        zip(owners, goes), key=lambda x: -(x[0][0]["start"] if x[0][0] else 0)
+                        zip(owners, goes, strict=False), key=lambda x: -(x[0][0]["start"] if x[0][0] else 0)
                     ):
                         if not go:
                             continue
@@ -399,6 +426,11 @@ class StateFiles:
                 s, e = te.whole_lines(t, rs2)
                 t = t[:s] + t[e:]
             self.put(src, t)
+        if skipped_res:
+            names = ", ".join(sorted(set(skipped_res)))
+            self.note(
+                f"Left {names} in {fs}: {to} has no discovered or capped resource capacity for it."
+            )
         if not moved:
             return
         if new_tag:
@@ -410,7 +442,7 @@ class StateFiles:
             moved = [(name, gov(blk)) for name, blk in moved]
             if f >= 1:
                 fixed = [self._fix_fd_owner(blk, fs, tag, new_tag) for _, blk in moved]
-                moved = [(name, blk) for (name, _), (blk, _) in zip(moved, fixed)]
+                moved = [(name, blk) for (name, _), (blk, _) in zip(moved, fixed, strict=False)]
                 n_fixed = sum(k for _, k in fixed)
                 for path in self.building_files:
                     new, k = self._fix_fd_owner(self.text(path), fs, tag, new_tag)
@@ -425,7 +457,7 @@ class StateFiles:
         elif f >= 1:
             fixed = [self._fix_region(blk, fs, to, tag) for _, blk in moved]
             n_fixed = sum(k for _, k in fixed)
-            moved = [(name, blk) for (name, _), (blk, _) in zip(moved, fixed)]
+            moved = [(name, blk) for (name, _), (blk, _) in zip(moved, fixed, strict=False)]
             n_fixed += self._rename_owner_region(fs, to, tag)
             if n_fixed:
                 self.note(
@@ -433,7 +465,7 @@ class StateFiles:
                     f"that named {fs} now name {to}."
                 )
         dests = self.building_files_with(to)
-        dst = (
+        default_dst = (
             dests[0]
             if dests
             else self.building_files_with(fs)[0]
@@ -442,6 +474,16 @@ class StateFiles:
         )
         merged = 0
         for name, blk in moved:
+            # Check ALL destination files in `dests` so buildings in dests[1:] merge in place instead of duplicating
+            dst = default_dst
+            for cand in dests:
+                ct, _sb, crs = self.find_rs(cand, to, dtag)
+                if crs and any(
+                    c["key"] == "create_building" and self.bname(ct, c) == name
+                    for c in te.children(ct, *te.inner(crs))
+                ):
+                    dst = cand
+                    break
             merged += self.building_add(dst, to, dtag, name, blk)
         pct = "all" if f >= 1 else f"{round(f * 100)}%"
         where = f"{new_tag}'s part of {to}" if new_tag and fs == to else to
@@ -497,12 +539,18 @@ class StateFiles:
             else:
                 ao = te.child(t, *te.inner(target), "add_ownership")
                 if not ao:
-                    continue
-                ind = te.indent_at(t, ao["start"]) + te.step(t)
-                cl = te.line_start(t, ao["close"])
-                t = te.replace(
-                    t, cl, cl, te.reindent(tmp[te.line_start(tmp, c["start"]) : c["close"] + 1], ind)
-                )
+                    # Target building had only level = N (no add_ownership): preserve both by inserting add_ownership
+                    ind = te.indent_at(t, target["start"]) + te.step(t)
+                    ent_txt = te.reindent(tmp[te.line_start(tmp, c["start"]) : c["close"] + 1], ind + te.step(t))
+                    ao_blk = f"{ind}add_ownership = {{\n{ent_txt}{ind}}}\n"
+                    cl = te.line_start(t, target["close"])
+                    t = te.replace(t, cl, cl, ao_blk)
+                else:
+                    ind = te.indent_at(t, ao["start"]) + te.step(t)
+                    cl = te.line_start(t, ao["close"])
+                    t = te.replace(
+                        t, cl, cl, te.reindent(tmp[te.line_start(tmp, c["start"]) : c["close"] + 1], ind)
+                    )
             self.put(path, t)
         return 1
 
@@ -522,14 +570,16 @@ class StateFiles:
 
     @staticmethod
     def _fix_fd_owner(text, state, tag, new_tag):
-        """(text, count): ownership lines building = { country = c:tag region = state } now name new_tag."""
+        """(text, count): ownership lines building = { type = building_financial_district|building_manor_house country = c:tag region = state } now name new_tag."""
         n = 0
 
         def fix(m):
             nonlocal n
             s = m.group()
-            if re.search(r'country\s*=\s*"?c:' + re.escape(tag) + r"\b", s) and re.search(
-                r'region\s*=\s*"?' + re.escape(state) + r"\b", s
+            if (
+                re.search(r'type\s*=\s*"?(?:building_financial_district|building_manor_house)"?', s)
+                and re.search(r'country\s*=\s*"?c:' + re.escape(tag) + r"\b", s)
+                and re.search(r'region\s*=\s*"?' + re.escape(state) + r"\b", s)
             ):
                 n += 1
                 return re.sub(r"c:" + re.escape(tag) + r"\b", "c:" + new_tag, s)
@@ -539,7 +589,7 @@ class StateFiles:
 
     @staticmethod
     def _fix_region(text, fs, to, tag):
-        """(text, count): ownership lines building = { country = c:tag region = fs } changed to name to."""
+        """(text, count): ownership lines building = { type = ... country = c:tag region = fs } changed to name to."""
         n = 0
 
         def fix(m):

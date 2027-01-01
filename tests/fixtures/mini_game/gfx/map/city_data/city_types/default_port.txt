@@ -1,0 +1,23 @@
+default_port = {
+	city_type = port
+	weight = -1
+	min_residential_buildings = 1
+	max_residential_buildings = 40
+	max_residence_points = 60
+	rich_building_offsets = {
+		position = 0.1
+		rotation = 0.0
+	}
+	mid_building_offsets = {
+		position = 0.1
+		rotation = 0.0
+	}
+	poor_building_offsets = {
+		position = 0.1
+		rotation = 0.0
+	}
+	building_offsets = {
+		position = 0.0
+		rotation = 0.0
+	}
+}

@@ -43,20 +43,52 @@ function lanesHtml() {
   if (!ids.length) return "";
   if (!S.LANES) { loadLanes(); return `<div class="busy">Checking…</div>`; }
   let h = "";
-  {
-    {
-      const no = ids.filter((id) => S.LANES.includes(id));
-      h += `<div class="sub"><b>Sea lanes</b></div>`;
-      h += no.length ? `<div class="sub">${no.map(esc).join(", ")} ${no.length > 1 ? "have" : "has"} no route points for ships. This adds them to naval_network.txt: lanes, a centre point and a harbour for each shore province.</div>
-        <div class="row" style="margin-top:6px"><button id="edLanes" class="main">Add sea lanes</button></div>`
-        : `<div class="sub">The selected sea already has route points for ships.</div>`;
-      const ns = ids.filter((id) => S.SPLINES.includes(id));
-      h += `<div class="sub" style="margin-top:10px"><b>Naval splines</b></div>`;
-      h += !ns.length ? `<div class="sub">The selected sea already has naval splines (the dashed sea lanes ships sail along).</div>`
-        : no.length ? `<div class="sub">Add sea lanes first: they place the sea's centre point, where its naval splines start.</div>`
-        : `<div class="sub">${ns.map(esc).join(", ")} ${ns.length > 1 ? "have" : "has"} no naval splines, the dashed lanes ships sail along. This adds them to the mod's own copy of spline_network.splnet. Make the ports first.</div>
-        <div class="row" style="margin-top:6px"><button id="edSplines" class="main">Add naval splines</button></div>`;
-    }
+  const no = ids.filter((id) => S.LANES.includes(id));
+  const haveLanes = ids.filter((id) => !S.LANES.includes(id));
+  h += `<div class="sub"><b>Sea lanes (naval_network.txt)</b></div>`;
+  if (no.length) {
+    h += `<div class="sub">${no.map(esc).join(", ")} ${no.length > 1 ? "have" : "has"} no route points for ships. This adds them to naval_network.txt: lanes, a centre point and a harbour for each shore province.</div>
+      <div class="row" style="margin-top:6px"><button type="button" id="edLanes" class="main">Add sea lanes</button></div>`;
+  }
+  if (haveLanes.length) {
+    h += `<div class="sec-card" style="margin-top:6px">
+      <div class="sub"><b>Rebuild sea-lane node density</b> (${haveLanes.length} sea zone${haveLanes.length > 1 ? "s" : ""})</div>
+      <div class="rt-row">
+        <label for="edLanesSpacing">Node spacing</label>
+        <select id="edLanesSpacing" aria-label="Sea-lane node spacing" class="keep-order grow">
+          <option value="4">Very dense (4 px)</option>
+          <option value="6" selected>Dense (6 px)</option>
+          <option value="8">Vanilla standard (8 px)</option>
+          <option value="12">Light (12 px)</option>
+        </select>
+      </div>
+      <div class="row"><button type="button" id="edLanesRebuild" class="small primary">Rebuild sea-lane nodes</button></div>
+    </div>`;
+  }
+  const ns = ids.filter((id) => S.SPLINES.includes(id));
+  const haveSplines = ids.filter((id) => !S.SPLINES.includes(id));
+  h += `<div class="sub" style="margin-top:10px"><b>Naval splines (spline_network.splnet)</b></div>`;
+  if (ns.length) {
+    h += no.length
+      ? `<div class="sub">Add sea lanes first: they place the sea's centre point, where its naval splines start.</div>`
+      : `<div class="sub">${ns.map(esc).join(", ")} ${ns.length > 1 ? "have" : "has"} no naval splines, the dashed lanes ships sail along. This adds them to the mod's own copy of spline_network.splnet. Make the ports first.</div>
+        <div class="row" style="margin-top:6px"><button type="button" id="edSplines" class="main">Add naval splines</button></div>`;
+  }
+  if (haveSplines.length) {
+    h += `<div class="sec-card" style="margin-top:6px">
+      <div class="sub"><b>Densify / resample naval splines</b> (${haveSplines.length} sea zone${haveSplines.length > 1 ? "s" : ""})</div>
+      <div class="rt-row">
+        <label for="edSplinesSpacing">Waypoint spacing</label>
+        <select id="edSplinesSpacing" aria-label="Naval spline waypoint spacing" class="keep-order grow">
+          <option value="8">Dense (8 px · ~3× waypoints)</option>
+          <option value="12" selected>Medium dense (12 px · ~2× waypoints)</option>
+          <option value="16">Slightly denser (16 px)</option>
+          <option value="24">Vanilla standard (24 px)</option>
+        </select>
+      </div>
+      <div class="sub">Resamples intermediate waypoints on all sea &amp; coastal spline strips touching the selected sea(s) while preserving Victoria 3's 1-hub-per-sea-state rule.</div>
+      <div class="row"><button type="button" id="edSplinesDensify" class="small primary">Resample naval splines</button></div>
+    </div>`;
   }
   return h;
 }
@@ -93,9 +125,21 @@ export function waterWire(on) {
     const ids = [...waterSel].filter((id) => (S.LANES || []).includes(id));
     editSend("op", { op: { op: "sea_lanes", provinces: ids } }).then((j) => { if (j) { S.LANES = null; editPanel(); } });
   });
+  on("edLanesRebuild", () => {
+    const ids = [...waterSel].filter((id) => S.D.ptype[pIndex(id)] === 1 && !(S.LANES || []).includes(id));
+    const el = document.getElementById("edLanesSpacing");
+    const spacing = el ? +el.value : 6;
+    editSend("op", { op: { op: "sea_lanes_rebuild", provinces: ids, spacing } }).then((j) => { if (j) { S.LANES = null; editPanel(); } });
+  });
   on("edSplines", () => {
     const ids = [...waterSel].filter((id) => S.SPLINES.includes(id));
     editSend("op", { op: { op: "naval_splines", provinces: ids } }).then((j) => { if (j) { S.LANES = null; editPanel(); } });
+  });
+  on("edSplinesDensify", () => {
+    const ids = [...waterSel].filter((id) => S.D.ptype[pIndex(id)] === 1 && !(S.SPLINES || []).includes(id));
+    const el = document.getElementById("edSplinesSpacing");
+    const spacing = el ? +el.value : 12;
+    editSend("op", { op: { op: "naval_splines_density", provinces: ids, spacing } }).then((j) => { if (j) { S.LANES = null; editPanel(); } });
   });
   on("edWater", async () => {
     const ids = [...waterSel];

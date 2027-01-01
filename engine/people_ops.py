@@ -1,4 +1,4 @@
-"""Pops and buildings editor (part of the Workspace in edits.py). Owner's pick 2026-12-05: edit what's there,
+"""Pops and buildings editor (part of the Workspace in edits.py): edit what's there,
 per state and owner; templates are parked.
 
 Where they live (one owner's part of a state = region_state:TAG inside s:STATE_X):
@@ -22,10 +22,10 @@ Edits change values in place, so comments and the file's layout stay.
       owner = {"kind": "country" | "financial_district" | "manor_house" | "self" | "company",
                "country": "TAG" (default: the state's owner), "region": "STATE_Y" (financial district,
                manor house), "type": "company_x" (company), "levels": n}
-      Owner's pick 2026-12-05: all five kinds the game's create_building accepts (script docs, effects.log).
+      : all five kinds the game's create_building accepts (script docs, effects.log).
       The game has no "unowned" levels for normal buildings: only monuments use a bare level = n.
       Financial districts and manor houses are never created on their own line (not in the game's files nor
-      CWP's): the game makes one the first time an ownership line names it, in that country's part of that state.
+      mod-defined): the game makes one the first time an ownership line names it, in that country's part of that state.
 """
 
 import re
@@ -39,8 +39,8 @@ from .registry import Edit, Route
 def _int(v, what, low=0):
     try:
         n = int(str(v).replace(",", "").strip())
-    except ValueError:
-        raise EditError(f"{what}: {v!r} isn't a whole number.")
+    except ValueError as err:
+        raise EditError(f"{what}: {v!r} isn't a whole number.") from err
     if n < low:
         raise EditError(f"{what} must be at least {low}.")
     return n
@@ -105,7 +105,7 @@ class PeopleOps:
                 for n, c in enumerate(blocks)
             ]
             rows = []
-            for fi, path, t, blocks in self._building_blocks(key, tag):
+            for fi, _path, t, blocks in self._building_blocks(key, tag):
                 for n, c in enumerate(blocks):
                     entries = []
                     for e, lv in self.owners(t, c):
@@ -306,7 +306,7 @@ class PeopleOps:
             for k in ("culture", "size"):
                 new = re.sub(
                     r"(\b" + k + r'\s*=\s*)("?)[\w.]+\2',
-                    lambda m: f"{m.group(1)}{m.group(2)}{w[k]}{m.group(2)}",
+                    lambda m, _w=w, _k=k: f"{m.group(1)}{m.group(2)}{_w[_k]}{m.group(2)}",
                     new,
                     count=1,
                 )
@@ -314,7 +314,7 @@ class PeopleOps:
                 if w.get("religion"):
                     new = re.sub(
                         r'(\breligion\s*=\s*)("?)\w+\2',
-                        lambda m: f"{m.group(1)}{m.group(2)}{w['religion']}{m.group(2)}",
+                        lambda m, _w=w: f"{m.group(1)}{m.group(2)}{_w['religion']}{m.group(2)}",
                         new,
                         count=1,
                     )
@@ -328,7 +328,7 @@ class PeopleOps:
                 else:
                     new = re.sub(
                         r"(\bculture\s*=\s*\"?\w+\"?)",
-                        lambda mm: f"{mm.group(1)} religion = {w['religion']}",
+                        lambda mm, _w=w: f"{mm.group(1)} religion = {_w['religion']}",
                         new,
                         count=1,
                     )
@@ -364,8 +364,8 @@ class PeopleOps:
             raise EditError("No building list given.")
         kinds = self._building_keys()
         have = {}
-        for fi, path, t, blocks in self._building_blocks(key, tag):
-            for n, c in enumerate(blocks):
+        for fi, _path, _t, blocks in self._building_blocks(key, tag):
+            for n, _c in enumerate(blocks):
                 have[f"{fi}:{n}"] = (fi, n)
         keep = {w["id"]: w for w in want if w.get("id")}
         bad = [i for i in keep if i not in have]
@@ -435,7 +435,7 @@ class PeopleOps:
                     continue
                 new_t = t
                 for (e, old), v in sorted(
-                    zip(entries, lv), key=lambda x: -(x[0][0]["start"] if x[0][0] else c["open"])
+                    zip(entries, lv, strict=False), key=lambda x: -(x[0][0]["start"] if x[0][0] else c["open"])
                 ):
                     if v == old:
                         continue
@@ -522,7 +522,7 @@ def card_state_buildings(c, op):
                 c.add(
                     f"In {name}'s Ownership tab: {lv} level(s) should belong to the company {o.get('type')} ({c.cname(ctag)})."
                 )
-            elif kind == "c":
+            elif kind == "self":
                 c.add(
                     f"In {name}'s Ownership tab: {lv} level(s) should be owned by the building itself (its own owners)."
                 )

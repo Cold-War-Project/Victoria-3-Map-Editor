@@ -10,7 +10,6 @@ import colorsys
 import os
 import re
 
-from . import pdx
 from . import textedit as te
 
 # ---------------------------------------------------------------- helpers
@@ -420,6 +419,8 @@ def check(p):
     ws = getattr(p, "workspace", None)
     if ws is not None and getattr(ws, "_painted", None):
         out += ws.piece_problems()
+    sev_rank = {"error": 0, "warning": 1, "note": 2}
+    out.sort(key=lambda i: (sev_rank.get(i["severity"], 9), i.get("state") or "", i.get("what") or ""))
     return out
 
 
@@ -496,6 +497,14 @@ def _check_land_states(p, add):
                 [port],
                 button=_port_button(k),
             )
+        if port and p.loc and f"HUB_NAME_{k}_port" not in p.loc:
+            add(
+                "warning",
+                k,
+                f"{name} has a port locator ({port}) but no port hub name (HUB_NAME_{k}_port).",
+                f"Set a port name for {name} under Towns -> Hub names so the port has a clean in-game label.",
+                [port],
+            )
         if port and not s["naval_exit_id"]:
             add(
                 "warning",
@@ -517,8 +526,18 @@ def _check_land_states(p, add):
                 "error",
                 k,
                 f"{name}'s naval exit {s['naval_exit_id']} isn't the id of any sea zone.",
-                "Use the id = of a sea zone from map_data/state_regions/99_seas.txt.",
+                "Use the id = of a sea zone from the mod's sea state regions file.",
             )
+        for list_name in ("impassable", "prime_land"):
+            for pid in s.get(list_name) or []:
+                if pid not in provs:
+                    add(
+                        "warning",
+                        k,
+                        f"{name}'s {list_name} lists {pid}, which isn't one of its provinces.",
+                        f"Remove {pid} from {list_name} in map_data/state_regions.",
+                        [pid],
+                    )
         # ownership
         unowned = sorted(provs - set(p.province_owner))
         if s["provinces"] and len(unowned) == len(provs):
@@ -633,7 +652,7 @@ def _check_capitals(p, add):
 
 
 def _check_war_damage(p, add):
-    # war damage: every owner of a war-damaged state should have its own line (West Berlin lesson, 2026-12-05)
+    # war damage: every owner of a war-damaged state should have its own line
     for k, dmg in getattr(p, "devastation", {}).items():
         owners = p.state_owners.get(k, {})
         for tag in sorted(set(owners) - set(dmg)):
@@ -679,6 +698,76 @@ def _check_traits(p, add):
             )
 
 
+def _check_spline_anchors(p, add):
+    """Validate spline_network.splnet version and check that all hub/road anchors sit inside the map."""
+    sp_path = p.file("gfx/map/spline_network/spline_network.splnet")
+    if not sp_path:
+        return
+    try:
+        from .splnet import Splnet, SplnetError
+
+        net = Splnet(p.read_bytes(sp_path))
+    except (OSError, SplnetError):
+        return
+    if not getattr(net, "spline_write_supported", True):
+        add(
+            "warning",
+            None,
+            net.version_warning or f"Unsupported spline_network.splnet version {net.version}.",
+            "Spline editing is disabled for this format version to prevent corrupting spline_network.splnet.",
+        )
+        return
+    W, H = getattr(p, "map_w", 0), getattr(p, "map_h", 0)
+    if not W or not H:
+        return
+    # Horizontal x can legitimately wrap past [0, W] across the Pacific dateline; vertical z cannot
+    oob = [
+        (aid, x, z)
+        for aid, (x, z) in net.anchors.items()
+        if not (-W <= x <= 2 * W and -1 <= z <= H + 1)
+    ]
+    if oob:
+        sample = ", ".join(f"anchor {aid} ({x:.1f}, {z:.1f})" for aid, x, z in sorted(oob)[:5])
+        add(
+            "warning",
+            None,
+            f"{len(oob)} spline anchor(s) in spline_network.splnet lie outside the {W}x{H} map ({sample}).",
+            "Check moved hub pictures or regenerate road/naval splines for affected states.",
+        )
+
+
+def _check_canals(p, add):
+    """Warn if an artificial canal in common/strait_definitions has no canal building opening it."""
+    opened = set()
+    for path in p.folder_files("common/buildings"):
+        try:
+            t = p.read_text(path)
+        except OSError:
+            continue
+        if "strait" in t:
+            opened.update(re.findall(r'\bstrait\s*=\s*"?(\w+)"?', t))
+    seen = {}
+    for path in p.folder_files("common/strait_definitions"):
+        try:
+            t = p.read_text(path)
+        except OSError:
+            continue
+        for c in te.children(t):
+            body = t[c["open"] : c["close"]]
+            m = re.search(r"\btype\s*=\s*(\w+)", body)
+            seen[c["key"]] = m.group(1).lower() if m else ""
+    for key, kind in sorted(seen.items()):
+        if kind == "artificial" and key not in opened:
+            label = p.loc.get(key) or key
+            add(
+                "warning",
+                None,
+                f"Artificial canal '{label}' ({key}) has no canal building.",
+                "Fleets stay blocked until a canal building with strait = "
+                f"{key} is built (add one under Water -> Canal building, or change the crossing to a Natural strait).",
+            )
+
+
 CHECKS = [
     _check_duplicates,
     _check_unstated,
@@ -687,6 +776,8 @@ CHECKS = [
     _check_capitals,
     _check_war_damage,
     _check_traits,
+    _check_canals,
+    _check_spline_anchors,
 ]
 
 
@@ -718,15 +809,10 @@ def _dmg_button(k):
 def _trait_defs(p):
     """{trait key: icon} from common/state_traits, including new files with unsaved edits."""
     files = {os.path.basename(x).lower(): x for x in p.folder_files("common/state_traits")}
-    if p.mod:
-        root = os.path.normcase(os.path.join(p.mod, "common", "state_traits")) + os.sep
-        for k in pdx.OVERLAY:
-            if k.startswith(root) and k.endswith(".txt"):
-                files[os.path.basename(k)] = k
     out = {}
     for name in sorted(files):
         try:
-            t = pdx.read_text(files[name])
+            t = p.read_text(files[name])
         except OSError:
             continue
         for c in te.children(t):

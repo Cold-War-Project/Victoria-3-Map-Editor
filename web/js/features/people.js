@@ -6,7 +6,7 @@ import { countryFromText, countryLabel, pickerHtml, stateFromText } from "../edi
 import { editSend } from "../edit/send.js";
 import { registerBox } from "../edit/boxes.js";
 import { errorAnswer, getJSON } from "../core/api.js";
-// owner kinds for building levels (owner's pick 2026-12-05: all five the game accepts), alphabetical
+// owner kinds for building levels (all five the game accepts), alphabetical
 export const PEO_KINDS = [["self", "The building itself"], ["company", "Company"], ["country", "Country itself (government)"],
   ["financial_district", "Financial district"], ["manor_house", "Manor house"]];
 export function peoOwnerWho(o) {
@@ -40,14 +40,21 @@ export async function loadPeople(key) {
 export function peoMakeDraft() {
   if (S.peoDraft && S.peoDraft.tag === S.peoTag && S.peoDraft.state === S.PEO.state) return S.peoDraft;
   S.peoPick = null; S.peoOwn = null;
+  const cacheKey = `${S.PEO.state}:${S.peoTag}`;
+  if (S.peoDrafts && S.peoDrafts[cacheKey]) {
+    S.peoDraft = S.peoDrafts[cacheKey];
+    return S.peoDraft;
+  }
   S.peoDraft = { state: S.PEO.state, tag: S.peoTag,
     pops: (S.PEO.pops[S.peoTag] || []).map((x) => ({ i: x.i, culture: x.culture, religion: x.religion, pop_type: x.pop_type, size: x.size })),
     buildings: (S.PEO.buildings[S.peoTag] || []).map((b) => ({ id: b.id, building: b.building, entries: b.entries.map((e) => ({ ...e })) })) };
+  if (!S.peoDrafts) S.peoDrafts = {};
+  S.peoDrafts[cacheKey] = S.peoDraft;
   return S.peoDraft;
 }
 export function peopleHtml(key) {
   let h = `<div class="edbox">`;
-  if (!key) return h + `<div class="hint">Select a land state first: <b>Shift</b>+click one of its provinces on the map.</div></div>`;
+  if (!key) return h + `<div class="hint">Select a land state first: <b>Double-Click</b> one of its provinces on the map.</div></div>`;
   if (!S.PEO || S.PEO.state !== key) { loadPeople(key); return h + `<div class="busy">Loading…</div></div>`; }
   if (S.PEO.error) return h + `<div class="issue warning">${esc(S.PEO.error)}</div></div>`;
   if (!S.PEO.owners.length) return h + `<div class="sub">Nobody owns ${esc(S.PEO.name)} at the start, so it has no pops or buildings.</div></div>`;
@@ -59,14 +66,14 @@ export function peopleHtml(key) {
     <input aria-label="Religion" type="text" data-pop="${n}" data-f="religion" list="edReligions" value="${esc(x.religion)}" placeholder="religion" title="Leave empty for the culture's own religion" style="flex:1">
     <input aria-label="Size" type="number" data-pop="${n}" data-f="size" min="1" value="${x.size}" style="width:96px">
     <button data-popdel="${n}" title="Take this pop out">×</button></div>${x.pop_type ? `<div class="sub" style="margin:-4px 0 4px">pop type: ${esc(x.pop_type)}</div>` : ""}`).join("") || `<div class="sub">No pops.</div>`;
-  h += `<div class="row" style="margin-top:4px"><button id="edPopAdd">+ Add a pop</button><button id="edPopApply" class="main">Save the pops</button><button id="edPeoReset">Clear changes</button></div>`;
+  h += `<div class="row" style="margin-top:4px"><button id="edPopAdd">+ Add a pop</button><button id="edPopApply" class="main">Add pops to change list</button><button id="edPeoReset">Clear changes</button></div>`;
   const lv = d.buildings.reduce((a, b) => a + b.entries.reduce((s, e) => s + (+e.levels || 0), 0), 0);
   h += `<div class="sub" style="margin-top:10px"><b>Buildings</b> (${d.buildings.length}, ${fmt(lv)} levels)</div>`;
   h += d.buildings.map((b, n) => `<div class="rt-row peo-row">${b.id ? `<span style="flex:1.4">${esc(pretty(b.building))}</span>` : `<input aria-label="Building" type="text" data-bld="${n}" list="edBuildTypes" value="${esc(b.building)}" placeholder="building_…" style="flex:1.4">`}
     ${b.entries.map((e, k) => `<span class="sub${e.owner ? " peo-new" : ""}" title="${esc(e.who)}${e.owner ? " (new)" : ""}">${esc(e.who.length > 18 ? e.who.slice(0, 17) + "…" : e.who)}</span><input aria-label="Levels for ${esc(e.who)}" type="number" data-blv="${n}:${k}" min="0" value="${e.levels}" style="width:58px">`).join("")}
     <button data-bldown="${n}" title="Give some levels of this building to an owner">+ owner</button><button data-blddel="${n}" title="Take this building out">×</button></div>${S.peoPick === n ? peoOwnHtml() : ""}`).join("") || `<div class="sub">No buildings.</div>`;
-  h += `<div class="row" style="margin-top:4px"><button id="edBldAdd">+ Add a building</button><button id="edBldApply" class="main">Save the buildings</button><button id="edPeoReset2">Clear changes</button></div>`;
-  h += `<div class="sub">A new building starts owned by ${esc(S.peoTag)} itself; press + owner to give levels to another owner. 0 levels for an owner takes that owner out. New owners are shown in italics until you press Save the buildings.</div>`;
+  h += `<div class="row" style="margin-top:4px"><button id="edBldAdd">+ Add a building</button><button id="edBldApply" class="main">Add buildings to change list</button><button id="edPeoReset2">Clear changes</button></div>`;
+  h += `<div class="sub">A new building starts owned by ${esc(S.peoTag)} itself; press + owner to give levels to another owner. 0 levels for an owner takes that owner out. New owners are shown in italics until you add them to the change list.</div>`;
   h += `<datalist id="edPeoCompanies">${S.PEO.companies.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>`;
   h += `<datalist id="edCultures">${S.PEO.cultures.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
     <datalist id="edReligions">${S.PEO.religions.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
@@ -125,7 +132,16 @@ export function peopleWire(on) {
       S.peoPick = null; S.editMsg = ""; editPanel();
     });
   }
-  document.querySelectorAll("[data-peotag]").forEach((b) => (b.onclick = () => { S.peoTag = b.dataset.peotag; S.peoDraft = null; editPanel(); }));
+  document.querySelectorAll("[data-peotag]").forEach((b) => (b.onclick = () => {
+    if (S.peoDraft && S.peoDraft.state && S.peoDraft.tag) {
+      if (!S.peoDrafts) S.peoDrafts = {};
+      S.peoDrafts[`${S.peoDraft.state}:${S.peoDraft.tag}`] = S.peoDraft;
+    }
+    S.peoTag = b.dataset.peotag;
+    S.peoDraft = (S.peoDrafts && S.PEO) ? (S.peoDrafts[`${S.PEO.state}:${S.peoTag}`] || null) : null;
+    S.peoPick = null;
+    editPanel();
+  }));
   document.querySelectorAll("[data-pop]").forEach((el) => (el.onchange = () => { const x = S.peoDraft.pops[+el.dataset.pop]; x[el.dataset.f] = el.dataset.f === "size" ? +el.value : el.value.trim(); }));
   document.querySelectorAll("[data-popdel]").forEach((b) => (b.onclick = () => { S.peoDraft.pops.splice(+b.dataset.popdel, 1); editPanel(); }));
   document.querySelectorAll("[data-bld]").forEach((el) => (el.onchange = () => { S.peoDraft.buildings[+el.dataset.bld].building = el.value.trim(); }));
@@ -133,8 +149,13 @@ export function peopleWire(on) {
   document.querySelectorAll("[data-blddel]").forEach((b) => (b.onclick = () => { S.peoDraft.buildings.splice(+b.dataset.blddel, 1); editPanel(); }));
   on("edPopAdd", () => { S.peoDraft.pops.push({ i: null, culture: "", religion: "", size: 1000 }); editPanel(); });
   on("edBldAdd", () => { const o = { kind: "country", country: S.peoTag, levels: 1 }; S.peoDraft.buildings.push({ id: null, building: "", entries: [{ who: peoOwnerWho(o), levels: 1, owner: o }] }); editPanel(); });
-  on("edPeoReset", () => { S.peoDraft = null; editPanel(); });
-  on("edPeoReset2", () => { S.peoDraft = null; editPanel(); });
+  const clearCurDraft = () => {
+    if (S.peoDrafts && S.PEO) delete S.peoDrafts[`${S.PEO.state}:${S.peoTag}`];
+    S.peoDraft = null;
+    editPanel();
+  };
+  on("edPeoReset", clearCurDraft);
+  on("edPeoReset2", clearCurDraft);
   on("edPopApply", () => editSend("op", { op: { op: "state_pops", state: S.peoDraft.state, tag: S.peoDraft.tag,
     pops: S.peoDraft.pops.map((x) => ({ i: x.i, culture: x.culture, religion: x.religion, size: x.size })) } }));
   on("edBldApply", () => editSend("op", { op: { op: "state_buildings", state: S.peoDraft.state, tag: S.peoDraft.tag,
@@ -148,7 +169,7 @@ export function peopleWire(on) {
 export function setup() {
   registerBox({ id: "people", tab: "state", order: 40, title: "Pops and buildings", help: "The state's people and buildings at the start, for each country that owns part of it.", guide: "g-statepage",
     html: (ctx) => peopleHtml(ctx.guessKey), wire: peopleWire });
-  onEvent("edit:refresh", () => { S.PEO = null; S.peoDraft = null; });
-  // ---------- pops and buildings editor (owner's pick 2026-12-05: edit what's there, per state and owner) ----------
-  S.PEO = null; S.peoLoading = null; S.peoTag = ""; S.peoDraft = null; S.peoPick = null; S.peoOwn = null;
+  onEvent("edit:refresh", () => { S.PEO = null; S.peoDraft = null; S.peoDrafts = {}; });
+  // ---------- pops and buildings editor (edit what's there, per state and owner) ----------
+  S.PEO = null; S.peoLoading = null; S.peoTag = ""; S.peoDraft = null; S.peoDrafts = {}; S.peoPick = null; S.peoOwn = null;
 }

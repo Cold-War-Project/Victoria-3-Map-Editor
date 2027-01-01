@@ -1,0 +1,8 @@
+x110000="plains"
+x220000="plains"
+x330000="forest"
+x440000="hills"
+x550000="mountain"
+x660000="plains"
+x0000AA="ocean"
+x00AAFF="lakes"

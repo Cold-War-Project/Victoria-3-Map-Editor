@@ -32,8 +32,8 @@ import re
 import numpy as np
 from PIL import Image
 
-from . import pdx
 from . import textedit as te
+from .coords import game_z, node_row, picture_row
 from .errors import EditError
 from .paths import norm
 from .pdx import cid, cint, prov_id  # noqa: F401 - cid, cint kept as province_ops.cid/cint
@@ -53,6 +53,7 @@ class ProvinceOps:
     def _pm_base(self):
         """The province map as it is on disk: int32 colours, [y, x]. Kept between replays (it's big)."""
         if getattr(self, "_pm_base_arr", None) is None:
+            self._record_disk_sha1(os.path.join(self.p.mod, PNG_REL))
             path = self.p.file(PNG_REL)
             if not path:
                 raise EditError("The mod and the game have no map_data/provinces.png.")
@@ -67,7 +68,83 @@ class ProvinceOps:
         if getattr(self, "pmap", None) is None:
             self.pmap = self._pm_base().copy()
             self._colours = None
+            base_bb = getattr(self, "_base_bboxes", None)
+            self._bboxes = {k: list(v) for k, v in base_bb.items()} if base_bb else {}
         return self.pmap
+
+    def _bbox_of(self, c):
+        """Conservative bounding box [y0, y1, x0, x1] guaranteed to contain all pixels of colour c, or None."""
+        pm = self.pm()
+        if getattr(self, "_bboxes", None) is None:
+            self._bboxes = {}
+        bb = self._bboxes.get(c)
+        if bb is not None:
+            return bb
+        base_bb = getattr(self, "_base_bboxes", None)
+        if base_bb is None:
+            base_bb = self._base_bboxes = {}
+        if c in base_bb and not self.pmap_changed():
+            bb = list(base_bb[c])
+            self._bboxes[c] = bb
+            return bb
+        ys, xs = np.nonzero(pm == c)
+        if not len(ys):
+            return None
+        bb = [int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1]
+        self._bboxes[c] = bb
+        if not self.pmap_changed():
+            base_bb[c] = list(bb)
+        return bb
+
+    def _mark_dirty(self, y0, y1, x0, x1):
+        """Record a mutated [x0, y0, x1, y1] pixel rectangle for the current op's dirty-rect patch."""
+        H, W = self.pm().shape
+        x0 = max(0, min(W, int(x0)))
+        x1 = max(0, min(W, int(x1)))
+        y0 = max(0, min(H, int(y0)))
+        y1 = max(0, min(H, int(y1)))
+        if x1 > x0 and y1 > y0:
+            cur = getattr(self, "_cur_op_dirty", None)
+            if cur is not None:
+                cur.append((x0, y0, x1, y1))
+
+    def _set_new_bbox(self, c, y0, y1, x0, x1):
+        """Record the exact bounding box of a brand-new province colour c."""
+        if getattr(self, "_bboxes", None) is None:
+            self._bboxes = {}
+        self._bboxes[c] = [int(y0), int(y1), int(x0), int(x1)]
+        self._mark_dirty(y0, y1, x0, x1)
+
+    def _expand_bbox(self, c, y0, y1, x0, x1):
+        """Expand an existing colour c's conservative bounding box to include [y0:y1, x0:x1]."""
+        bb = self._bbox_of(c)
+        if bb is None:
+            self._bboxes[c] = [int(y0), int(y1), int(x0), int(x1)]
+        else:
+            if y0 < bb[0]:
+                bb[0] = int(y0)
+            if y1 > bb[1]:
+                bb[1] = int(y1)
+            if x0 < bb[2]:
+                bb[2] = int(x0)
+            if x1 > bb[3]:
+                bb[3] = int(x1)
+        self._mark_dirty(y0, y1, x0, x1)
+
+    def _count_pixels(self, c):
+        """Count pixels of colour c using its conservative bbox slice instead of scanning the full map."""
+        bb = self._bbox_of(c)
+        if bb is None:
+            return 0
+        y0, y1, x0, x1 = bb
+        return int((self.pm()[y0:y1, x0:x1] == c).sum())
+
+    def _has_pixels(self, c):
+        bb = self._bbox_of(c)
+        if bb is None:
+            return False
+        y0, y1, x0, x1 = bb
+        return bool((self.pm()[y0:y1, x0:x1] == c).any())
 
     def pmap_changed(self):
         return getattr(self, "pmap", None) is not None and not np.array_equal(self.pmap, self._pm_base())
@@ -109,10 +186,14 @@ class ProvinceOps:
 
     def _where(self, pid):
         c = cint(pid)
-        ys, xs = np.nonzero(self.pm() == c)
+        bb = self._bbox_of(c)
+        if bb is None:
+            raise EditError(f"Province {prov_id(pid)} isn't on the map.")
+        y0, y1, x0, x1 = bb
+        ys, xs = np.nonzero(self.pm()[y0:y1, x0:x1] == c)
         if not len(ys):
             raise EditError(f"Province {prov_id(pid)} isn't on the map.")
-        return ys, xs
+        return ys + y0, xs + x0
 
     # ---------- ops ----------
 
@@ -122,11 +203,28 @@ class ProvinceOps:
             raise EditError("The line needs two different points.")
         side_pref = op.get("new_side", "smaller")
         far = {"north": (0, -1e7), "south": (0, 1e7), "west": (-1e7, 0), "east": (1e7, 0)}
+        W = self.pm().shape[1]
+        dx = float(bx) - float(ax)
+        if W:
+            if dx > W * 0.5:
+                dx -= W
+            elif dx < -W * 0.5:
+                dx += W
+        dy = float(by) - float(ay)
         made, missed = [], []
         for pid in op.get("provinces") or []:
             pid = prov_id(pid)
+            if self._kind(pid) == "sea":
+                raise EditError(
+                    f"{pid} is a sea province. Victoria 3 requires exactly one province per sea state, "
+                    "so sea provinces cannot be split."
+                )
             ys, xs = self._where(pid)
-            cross = (bx - ax) * (ys - ay) - (by - ay) * (xs - ax)
+            dxs = xs.astype(np.float64) - float(ax)
+            if W:
+                dxs = np.where(dxs > W * 0.5, dxs - W, np.where(dxs < -W * 0.5, dxs + W, dxs))
+            dys = ys.astype(np.float64) - float(ay)
+            cross = dx * dys - dy * dxs
             pos = cross > 0
             n1 = int(pos.sum())
             if n1 == 0 or n1 == len(pos):
@@ -134,11 +232,25 @@ class ProvinceOps:
                 continue
             if side_pref in far:
                 fx, fy = far[side_pref]
-                newmask = pos if (bx - ax) * (ay + fy - ay) - (by - ay) * (ax + fx - ax) > 0 else ~pos
+                ref_cross = dx * fy - dy * fx
+                if abs(ref_cross) > 1e-6:
+                    newmask = pos if ref_cross > 0 else ~pos
+                else:
+                    # Axis-aligned line parallel to requested cardinal direction: compare half centroids
+                    if side_pref == "north":
+                        newmask = pos if ys[pos].mean() < ys[~pos].mean() else ~pos
+                    elif side_pref == "south":
+                        newmask = pos if ys[pos].mean() > ys[~pos].mean() else ~pos
+                    elif side_pref == "west":
+                        newmask = pos if dxs[pos].mean() < dxs[~pos].mean() else ~pos
+                    else:
+                        newmask = pos if dxs[pos].mean() > dxs[~pos].mean() else ~pos
             else:
                 newmask = pos if n1 <= len(pos) - n1 else ~pos
             new = cid(self._new_colour(op, pid))
-            self.pm()[ys[newmask], xs[newmask]] = cint(new)
+            ny, nx = ys[newmask], xs[newmask]
+            self.pm()[ny, nx] = cint(new)
+            self._set_new_bbox(cint(new), int(ny.min()), int(ny.max()) + 1, int(nx.min()), int(nx.max()) + 1)
             self._province_added(new, pid)
             made.append(f"{new} ({int(newmask.sum())} px, from {pid})")
         if not made:
@@ -161,7 +273,7 @@ class ProvinceOps:
         yy, xx = np.mgrid[y0:y1, x0:x1]
         mask = np.zeros(yy.shape, bool)
         samples = [pts[0]]
-        for a, b in zip(pts[:-1], pts[1:]):
+        for a, b in zip(pts[:-1], pts[1:], strict=False):
             n = int(max(abs(b - a))) + 1
             for t in np.linspace(0, 1, n + 1)[1:]:
                 samples.append(a + (b - a) * t)
@@ -178,16 +290,22 @@ class ProvinceOps:
         region = pm[y0 : y0 + mask.shape[0], x0 : x0 + mask.shape[1]]
         if op.get("target") == "new":
             src = prov_id(op.get("inside") or "")
+            if self._kind(src) == "sea":
+                raise EditError(
+                    f"{src} is a sea province. Victoria 3 requires exactly one province per sea state, "
+                    "so a new province cannot be painted inside a sea."
+                )
             m = mask & (region == cint(src))
             n = int(m.sum())
             if not n:
                 raise EditError(
                     f"The brush didn't touch {src}. A new province is painted inside one province."
                 )
-            if n == int((pm == cint(src)).sum()):
+            if n == self._count_pixels(cint(src)):
                 raise EditError(f"That would paint over all of {src}. Leave some of it.")
             new = cid(self._new_colour(op))
             region[m] = cint(new)
+            self._set_new_bbox(cint(new), y0, y0 + mask.shape[0], x0, x0 + mask.shape[1])
             self._province_added(new, src)
             self.note(
                 f"New province {new} painted inside {src} ({n} px), in the same state, with the same owner and terrain."
@@ -212,6 +330,8 @@ class ProvinceOps:
                 f"The brush only touched {tgt} itself"
                 + (" or other kinds of province (sea, lake, land don't mix)." if skipped else ".")
             )
+        if took:
+            self._expand_bbox(cint(tgt), y0, y0 + mask.shape[0], x0, x0 + mask.shape[1])
         self.note(
             f"{tgt} grew into: "
             + ", ".join(took)
@@ -220,11 +340,11 @@ class ProvinceOps:
         )
         for c in under:
             v = cid(c)
-            if v not in skipped and not (pm == c).any():
+            if v not in skipped and not self._has_pixels(c):
                 self._province_removed(v, tgt)
 
     def _paint_border(self, op, tgt, kind, y0, x0, mask, region):
-        """Border brush (owner's picks 2026-12-05: borders only). The stroke takes land only from the neighbour it
+        """Border brush (borders only). The stroke takes land only from the neighbour it
         starts on (or, starting inside the painted province, the first one it enters); the neighbour always keeps
         at least a tenth of its pixels, so no province is made or removed; land that changes state or owner is
         noted; a province left in more pieces than before is listed by the checker (piece_problems)."""
@@ -248,7 +368,7 @@ class ProvinceOps:
         cf = cint(frm)
         m = mask & (region == cf)
         n = int(m.sum())
-        size = int((pm == cf).sum())
+        size = self._count_pixels(cf)
         keep = max(4, size // 10)
         kept = 0
         if size - n < keep:
@@ -271,6 +391,7 @@ class ProvinceOps:
                 f"{frm} is already as small as the border brush allows ({size} px). Use Merge provinces to remove it."
             )
         region[m] = ct
+        self._expand_bbox(ct, y0, y0 + mask.shape[0], x0, x0 + mask.shape[1])
         self.note(
             f"{tgt} took {n} px from {frm}"
             + (
@@ -301,7 +422,7 @@ class ProvinceOps:
         sub[ys - y0 + 1, xs - x0 + 1] = True
         lab = np.zeros(sub.shape, np.int32)
         out = []
-        for sy, sx in zip(ys - y0 + 1, xs - x0 + 1):
+        for sy, sx in zip(ys - y0 + 1, xs - x0 + 1, strict=False):
             if lab[sy, sx]:
                 continue
             k = len(out) + 1
@@ -360,7 +481,15 @@ class ProvinceOps:
                 raise EditError(f"{f} is {self._kind(f)} and {into} is {kind}: they can't be merged.")
             ys, xs = self._where(f)
             pm[ys, xs] = cint(into)
+            self._expand_bbox(cint(into), int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1)
+            old_sea_state = self.pstate.get(f) if kind == "sea" else None
             self._province_removed(f, into)
+            if old_sea_state and not any(s == old_sea_state for s in self.pstate.values()):
+                # Full sea-state cleanup: drop empty sea state block, strategic regions, loc, and naval spline hub
+                if hasattr(self, "_drop_sea_state"):
+                    self._drop_sea_state(old_sea_state)
+                elif hasattr(self, "_drop_state_region_and_lists"):
+                    self._drop_state_region_and_lists(old_sea_state)
             done.append(f)
         if not done:
             raise EditError("Pick provinces to merge into another one.")
@@ -469,11 +598,82 @@ class ProvinceOps:
             path, te.replace(t, pv["open"] + 1, pv["close"], " " + " ".join(f"{q}{x}{q}" for x in new) + " ")
         )
 
+    def _region_named_list_get(self, key, name):
+        """Return province ids currently in a state's named list (impassable, prime_land)."""
+        path = self.region_path.get(key)
+        if not path:
+            return []
+        t = self.text(path)
+        b = self.region_block(t, key)
+        pv = te.child(t, *te.inner(b), name)
+        if not pv:
+            return []
+        return [prov_id(x) for x in re.findall(r"x?[0-9A-Fa-f]{6}", t[pv["open"] + 1 : pv["close"]])]
+
+    def _region_named_list_add(self, key, name, to_add):
+        """Add province ids to a state's named list (impassable, prime_land), creating it if absent."""
+        if not to_add:
+            return
+        path = self.region_path[key]
+        t = self.text(path)
+        b = self.region_block(t, key)
+        pv = te.child(t, *te.inner(b), name)
+        if pv:
+            self._region_named_list(
+                key, name, lambda ids: list(dict.fromkeys(ids + [x for x in to_add if x not in ids]))
+            )
+            return
+        pr = te.child(t, *te.inner(b), "provinces")
+        if not pr:
+            return
+        ind = te.indent_at(t, pr["start"])
+        q = '"' if '"' in t[pr["open"] : pr["close"]] else ""
+        line = f"{ind}{name} = {{ " + " ".join(f"{q}{x}{q}" for x in dict.fromkeys(to_add)) + " }\n"
+        _, after = te.whole_lines(t, pr)
+        self.put(path, te.replace(t, after, after, line))
+
     def _repoint_by_place(self, src, new):
-        """After a split: straits and sea nodes of src whose point now lies on new belong to new."""
+        """After a split or paint-new: straits, sea nodes, and hub locators of src whose picture/point
+        now lies on new belong to new."""
         pm = self.pm()
         H, W = pm.shape
         on_new = lambda x, y: 0 <= y < H and pm[int(y), int(x) % W] == cint(new)
+        # Repoint hub locators (city, port, farm, mine, wood) when their map picture now sits on `new`
+        key = self.pstate.get(new)
+        locs_of_key = self.locators.get(key, {}) if key else {}
+        matching_kinds = [k for k in ("city", "port", "farm", "mine", "wood") if locs_of_key.get(k) == src]
+        if key and matching_kinds and hasattr(self, "_pic_path"):
+            sid = None
+            st_obj = self.p.states.get(key)
+            if st_obj and str(st_obj.get("id") or "").isdigit():
+                sid = int(st_obj["id"])
+            elif hasattr(self, "_state_ids"):
+                sid = {v: i for i, v in self._state_ids().items()}.get(key)
+            if sid is not None:
+                for kind in matching_kinds:
+                    rel, mp, src_pic = self._pic_path(kind)
+                    if not src_pic:
+                        continue
+                    pt = self.files.get(norm(mp)) or (
+                        self.orig[norm(mp)][1] if norm(mp) in self.orig else self.p.read_text(src_pic)
+                    )
+                    inst, _ = self._pic_instances(pt)
+                    if sid not in inst:
+                        continue
+                    m = self.POS_RE.search(pt, *inst[sid])
+                    if not m:
+                        continue
+                    px, pz = float(m.group(1)), float(m.group(3))
+                    py = picture_row(pz, H)
+                    if 0 <= int(px) < W and int(pm[py, int(px)]) == cint(new):
+                        self._op_locator({"state": key, "kind": kind, "province": new})
+                        if kind == "port":
+                            if hasattr(self, "_prov_touches_sea") and not self._prov_touches_sea(new):
+                                self.note(
+                                    f"Warning: {key}'s port picture now sits on inland province {new}."
+                                )
+                            elif hasattr(self, "_port_hub_follow"):
+                                self._port_hub_follow(key, (px, game_z(pz, H)))
         path = self._file(ADJ_REL)
         if path:
             t = self.text(path)
@@ -486,10 +686,10 @@ class ProvinceOps:
                     except ValueError:
                         sx = -1
                     if sx >= 0:
-                        if prov_id(c[0]) == src and on_new(sx, H - sy):
+                        if prov_id(c[0]) == src and on_new(sx, picture_row(sy, H)):
                             c[0] = new
                             changed += 1
-                        if prov_id(c[1]) == src and ex >= 0 and on_new(ex, H - ey):
+                        if prov_id(c[1]) == src and ex >= 0 and on_new(ex, picture_row(ey, H)):
                             c[1] = new
                             changed += 1
                         line = ";".join(c)
@@ -503,7 +703,7 @@ class ProvinceOps:
             n = [0]
 
             def fix(m):
-                if on_new(float(m.group(2)), H - float(m.group(3))):
+                if on_new(float(m.group(2)), node_row(float(m.group(3)), H)):
                     n[0] += 1
                     return m.group(0).replace(m.group(1), new, 1)
                 return m.group(0)
@@ -516,7 +716,7 @@ class ProvinceOps:
     def _naval_ports(self):
         if getattr(self, "_ports_cache", None) is None:
             path = self._file(NAVAL_REL)
-            t = pdx.read_text(path) if path else ""
+            t = self.p.read_text(path) if path else ""
             self._ports_cache = {prov_id(m) for m in re.findall(r"province=(\w+)", t)}
         return self._ports_cache
 
@@ -531,7 +731,7 @@ class ProvinceOps:
             "common/strait_definitions"
         )
         for path in [x for x in targets if x]:
-            t = self.text(path) if self._known(path) or old.lower() in pdx.read_text(path).lower() else None
+            t = self.text(path) if self._known(path) or old.lower() in self.p.read_text(path).lower() else None
             if t is None:
                 continue
             t2, n = rx.subn(lambda m: f"{m.group(1)}{into}{m.group(1)}", t)
@@ -567,7 +767,7 @@ class ProvinceOps:
                                 continue
                             path = os.path.join(d, f)
                             try:
-                                t = pdx.read_text(path)
+                                t = self.p.read_text(path)
                             except OSError:
                                 continue
                             if "p:x" not in t and "p:X" not in t:
@@ -617,10 +817,9 @@ def card_paint(c, op):
             c._nodes_step = True
             c.add(
                 "The border brush changes only map_data/provinces.png; map_data/nodes.dat (the game's terrain "
-                "data) is not changed, because the game accepts changed provinces without it (tested with new "
-                "provinces on 2026-12-05). If the game crashes while loading, or the map shows odd blocky shapes "
-                "near the painted border, close it and tell Claude: Claude will check error.log for map_data and "
-                "province lines."
+                "data) is not changed, because Victoria 3 accepts changed provinces without it. If the game crashes "
+                "while loading, or the map shows odd blocky shapes near the painted border, close it and check "
+                "error.log for map_data and province lines."
             )
         return
     c.add(

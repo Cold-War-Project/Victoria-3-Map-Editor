@@ -1,9 +1,9 @@
 """Canal routes and canal models (part of the Workspace in edits.py).
 
-The route planner (viewer: Canal route box) asks suggest_route() for a first route, using the same logic
-as Tools/Blender/scripts/trace_river_path.py: the cheapest path between two map pixels that stays near
-rivers (river pull), goes round high ground (hill weight) and keeps clear of town pictures. The modder
-then adds, drags or removes points, and the route is kept with the canal.
+The route planner (viewer: Canal route box) asks suggest_route() for a first route, finding the cheapest
+path between two map pixels that stays near rivers (river pull), goes round high ground (hill weight)
+and keeps clear of town pictures. The modder then adds, drags or removes points, and the route is kept
+with the canal.
 
 Ops:
   {"op": "canal_model", "key": "st_lawrence", "points": [[x, y], ...] (map pixels, y from the TOP),
@@ -19,24 +19,27 @@ Ops:
   {"op": "canal_model_remove", "key": "st_lawrence"}
 """
 
+import glob
 import hashlib
 import heapq
 import json
 import math
 import os
 import re
+import shutil
 import subprocess
+import sys
 
-from . import textedit as te
-from .errors import EditError
-
-ROUTES_FILE = "map_editor_canals.json"
 import numpy as np
 
 from . import settings, terrain
-from .coords import MAP_H  # noqa: E402
+from . import textedit as te
+from .coords import game_z
+from .errors import EditError
 from .paths import norm
 from .registry import Edit, Route
+
+ROUTES_FILE = "map_editor_canals.json"
 
 # the game's canal models: entity, locator, and the adjacencies.csv type that tells their direction
 MODELS = {
@@ -58,8 +61,9 @@ def suggest_route(p, x1, y1, x2, y2, hill=1.0, pull=3.0, clear=4.0, spacing=4.0)
     """A first route from (x1, y1) to (x2, y2) (map pixels, y from the top).
     Returns {points: [[x, y], ...] every `spacing` units, length, high, low, towns}."""
     pad = 40
+    map_h = p.map_h
     x0, xe = int(min(x1, x2)) - pad, int(max(x1, x2)) + pad
-    y0, ye = max(0, int(min(y1, y2)) - pad), min(MAP_H, int(max(y1, y2)) + pad)
+    y0, ye = max(0, int(min(y1, y2)) - pad), min(map_h, int(max(y1, y2)) + pad)
     if (xe - x0) * (ye - y0) > 420 * 420:
         raise EditError(
             "The two ends are too far apart for one route (more than about 340 map pixels). "
@@ -85,7 +89,7 @@ def suggest_route(p, x1, y1, x2, y2, hill=1.0, pull=3.0, clear=4.0, spacing=4.0)
         low = float(np.percentile(hsub, 5))
     cost = 1 + hill * (np.maximum(0, hsub - low) / 1500.0) ** 2 + pull * np.maximum(0, far - 1)
     towns = []
-    for t in terrain.towns(p, MAP_H):
+    for t in terrain.towns(p, map_h):
         tx, ty = t["x"] - x0, t["y"] - y0
         if 0 <= tx < W and 0 <= ty < H:
             towns.append(t["name"])
@@ -173,7 +177,7 @@ def route_heights(hm, pts):
 
 
 def route_length(pts):
-    return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+    return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:], strict=False))
 
 
 def _quat_angle(q):
@@ -302,33 +306,36 @@ class CanalOps:
             "locator": loc_name,
             "length": round(length, 1),
         }
+        map_h = self.p.map_h
         if model == "blender":
             width, gates = float(op.get("width") or 1.0), int(op.get("gates") or 6)
-            mesh = self._blender_mesh(name, curve, (cx, MAP_H - cy), width, gates)
+            cz = game_z(cy, map_h)
+            mesh = self._blender_mesh(name, curve, (cx, cz), width, gates)
             rel_mesh = os.path.join("gfx", "models", "buildings", "canals", name + ".mesh")
             self.bin_put(os.path.join(self.p.mod, rel_mesh), mesh)
             asset = os.path.join(self.p.mod, "gfx", "models", "buildings", "canals", name + ".asset")
             self.mod_file(os.path.relpath(asset, self.p.mod))
             self.put(asset, self._asset_text(name))
-            self._locator_set(loc_name, cx, MAP_H - cy)
+            self._locator_set(loc_name, cx, cz)
             entry.update(entity=name + "_entity", width=width, gates=gates)
             self.note(
                 f"Canal model for {key}: built by Blender along the route ({length:.0f} map units, {gates} lock gates, "
                 f"channel {width:g} wide): {rel_mesh.replace(os.sep, '/')} + .asset (entity {name}_entity), "
-                f"locator {loc_name} at ({cx}, {MAP_H - cy}). Both parts stick to the ground."
+                f"locator {loc_name} at ({cx}, {cz}). Both parts stick to the ground."
             )
         else:
             ent = MODELS[model][0]
             mdir, mlen = self._model_shape(model)
             (ax, ay), (bx, by) = curve[0], curve[-1]
-            rdir = math.atan2((MAP_H - by) - (MAP_H - ay), bx - ax)
+            rdir = math.atan2(game_z(by, map_h) - game_z(ay, map_h), bx - ax)
             chord = math.hypot(bx - ax, by - ay)
             scale = max(0.3, min(1.5, chord / mlen if mlen else 1.0))
             angle = rdir - mdir
-            self._locator_set(loc_name, cx, MAP_H - cy, angle, scale)
+            cz = game_z(cy, map_h)
+            self._locator_set(loc_name, cx, cz, angle, scale)
             entry.update(entity=ent, scale=round(scale, 3), turn_degrees=round(math.degrees(angle), 1))
             self.note(
-                f"Canal model for {key}: the game's {model.title()} model ({ent}) at the route's middle ({cx}, {MAP_H - cy}), "
+                f"Canal model for {key}: the game's {model.title()} model ({ent}) at the route's middle ({cx}, {cz}), "
                 f"turned {math.degrees(angle):.0f} degrees, scale {scale:.2f}; locator {loc_name}."
                 + (
                     " The route is longer than the model even at 1.5 x: a model built along the route (Blender) fits better."
@@ -396,7 +403,7 @@ class CanalOps:
         out = []
         for k, (path, t, b) in sorted(self.canal_buildings().items()):
             body = t[b["open"] : b["close"]]
-            g = lambda rx: (re.search(rx, body) or [None, None])[1]
+            g = lambda rx, _b=body: (re.search(rx, _b) or [None, None])[1]
             out.append(
                 {
                     "key": k,
@@ -407,9 +414,7 @@ class CanalOps:
                     "buildable": not re.search(r"\bbuildable\s*=\s*no\b", body)
                     and not re.search(r"possible\s*=\s*\{\s*always\s*=\s*no\s*\}", body),
                     "pmg": g(r"production_method_groups\s*=\s*\{\s*(\w+)"),
-                    "file": os.path.relpath(
-                        path, self.p.mod if self.p.source(path) == "mod" else self.p.game
-                    ).replace(os.sep, "/"),
+                    "file": self.p.rel_path(path).replace(os.sep, "/"),
                 }
             )
         return out
@@ -650,9 +655,18 @@ class CanalOps:
 
     # ---------- Blender ----------
 
+    @staticmethod
+    def canal_mesh_name(name):
+        """Deterministic Paradox mesh-settings base name matching engine/blender/make_path_canal.py."""
+        stem = (name or "custom_canal").strip()
+        if stem.startswith("m_"):
+            stem = stem[2:]
+        return f"m_{stem}"
+
     def _asset_text(self, name):
-        stone = name.replace("cwp_", "m_") + "_stone"  # the material names make_path_canal.py gives the mesh
-        water = stone[: -len("_stone")] + "_water"
+        base = self.canal_mesh_name(name)
+        stone = f"{base}_stone"
+        water = f"{base}_water"
         return (
             f"# Canal model built along a planned route by the map editor (Blender, make_path_canal.py).\n"
             f"# Built around its locator (no turn); uses the game's Kiel canal textures; both parts stick to the ground.\n"
@@ -669,17 +683,24 @@ class CanalOps:
 
     def _blender_mesh(self, name, curve, centre, width, gates):
         """The .mesh bytes, from Blender (cached by route and settings, so replaying edits is quick)."""
-        exe = (settings.get("blender") or "").strip()
-        if not exe or not os.path.isfile(exe):
+        exe = detect_blender()
+        if not exe:
             raise EditError(
                 "No Blender set up: put the path of blender.exe in Mod settings (Blender, optional), "
                 "or use one of the game's models (Kiel, Suez or Panama)."
             )
+        if not os.path.isfile(settings.CANAL_SCRIPT):
+            raise EditError(f"Bundled Blender canal script is missing: {settings.CANAL_SCRIPT}")
         kiel = self.p.file(MODELS["kiel"][3])
+        if not kiel or not os.path.isfile(kiel):
+            raise EditError(
+                "Could not find Victoria 3's reference Kiel canal mesh needed for Blender materials."
+            )
         cx, cz = centre
+        map_h = self.p.map_h
         data = {
             "centre": [cx, cz],
-            "points": [[round(x - cx, 3), round((MAP_H - y) - cz, 3)] for x, y in curve],
+            "points": [[round(x - cx, 3), round(game_z(y, map_h) - cz, 3)] for x, y in curve],
             "length": route_length(curve),
         }
         sig = hashlib.sha1(json.dumps([data, width, gates, name]).encode()).hexdigest()[:16]
@@ -687,14 +708,14 @@ class CanalOps:
         out = os.path.join(settings.CACHE, f"canal_{sig}.mesh")
         if not os.path.isfile(out):
             pj = os.path.join(settings.CACHE, f"canal_{sig}.json")
-            with open(pj, "w") as f:
+            with open(pj, "w", encoding="utf-8") as f:
                 json.dump(data, f)
             r = subprocess.run(
                 [
                     exe,
                     "-b",
                     "--python",
-                    os.path.join(settings.BLENDER_SCRIPTS, "make_path_canal.py"),
+                    settings.CANAL_SCRIPT,
                     "--",
                     kiel,
                     pj,
@@ -707,10 +728,62 @@ class CanalOps:
                 text=True,
                 timeout=600,
             )
+            combined = (r.stderr or "") + "\n" + (r.stdout or "")
+            if "VIC3MAP_ERROR: MISSING_IO_PDX_MESH" in combined:
+                raise EditError(
+                    "Blender is installed, but the free Paradox Mesh add-on (io_pdx_mesh) is missing. "
+                    "Install 'IO PDX Mesh' in Blender (Edit -> Preferences -> Get Extensions) and try again."
+                )
+            if "VIC3MAP_ERROR: MISSING_KIEL_MATERIALS" in combined:
+                raise EditError(
+                    "The Kiel canal reference mesh did not contain the expected stone/water materials."
+                )
             if r.returncode or not os.path.isfile(out):
-                raise EditError("Blender couldn't build the model: " + (r.stderr or r.stdout)[-600:])
+                raise EditError("Blender couldn't build the model: " + combined.strip()[-600:])
         with open(out, "rb") as f:
             return f.read()
+
+
+def detect_blender():
+    """Find configured or auto-detected Blender executable across Windows, macOS, and Linux."""
+    configured = (settings.get("blender") or "").strip()
+    if configured and os.path.isfile(configured):
+        return configured
+    found = shutil.which("blender")
+    if found and os.path.isfile(found):
+        return found
+    candidates = []
+    if sys.platform == "win32":
+        for base in (r"C:\Program Files\Blender Foundation", r"C:\Program Files (x86)\Blender Foundation"):
+            candidates += sorted(glob.glob(os.path.join(base, "Blender *", "blender.exe")), reverse=True)
+    elif sys.platform == "darwin":
+        candidates.append("/Applications/Blender.app/Contents/MacOS/Blender")
+    else:
+        candidates += ["/usr/bin/blender", "/usr/local/bin/blender", "/snap/bin/blender"]
+    for c in candidates:
+        if os.path.isfile(c):
+            return c
+    return None
+
+
+def blender_status():
+    """Read-only preflight status for Blender and the bundled canal script."""
+    configured = (settings.get("blender") or "").strip()
+    exe = detect_blender()
+    script_ok = os.path.isfile(settings.CANAL_SCRIPT)
+    if exe:
+        source = "configured" if (configured and os.path.normcase(exe) == os.path.normcase(configured)) else "auto"
+    else:
+        source = None
+    return {
+        "configured": configured or None,
+        "executable": exe,
+        "blender": exe or "",
+        "source": source,
+        "ready": bool(exe and script_ok),
+        "script": settings.CANAL_SCRIPT,
+        "script_exists": script_ok,
+    }
 
 
 # ---------- what each edit is called, and its test card steps ----------
@@ -787,11 +860,23 @@ def _canal_suggest_route(r):
     q = r.q
 
     def f(k, d=None):
-        return float(q[k]) if q.get(k) not in (None, "") else d
+        val = q.get(k)
+        if val in (None, ""):
+            if d is None:
+                raise EditError(f"Missing required coordinate parameter: {k}")
+            return d
+        try:
+            return float(val)
+        except ValueError as e:
+            raise EditError(f"Invalid numeric parameter {k}={val!r}") from e
 
     return suggest_route(
         r.p, f("x1"), f("y1"), f("x2"), f("y2"), f("hill", 1.0), f("pull", 3.0), f("clear", 4.0)
     )
+
+
+def _blender_status_route(r):
+    return blender_status()
 
 
 ROUTES = [
@@ -799,4 +884,5 @@ ROUTES = [
     # read by the map on any mod: a mod that can't be edited just has no planned routes
     Route("/api/canal/routes", _canal_routes_route, workspace=True, not_editable={"routes": {}}),
     Route("/api/canal/suggest", _canal_suggest_route),
+    Route("/api/blender/status", _blender_status_route, project=False),
 ]

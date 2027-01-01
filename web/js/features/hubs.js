@@ -33,8 +33,8 @@ export function hubHtml() {
   h += S.HUB.kinds.map((k) => `<div class="rt-row"><span style="width:42px">${k}</span><input aria-label="${k} name" type="text" data-hubkind="${k}" value="${esc(cur[k] || "")}" placeholder="${esc(S.HUB.default[k] || S.HUB.name)}" style="flex:1"></div>`).join("");
   h += `<div class="sub">${S.hubFor === "default"
     ? "Shown for any owner that has no names of its own culture here."
-    : "Shown when the owner of the state, or of its part of a split state, has this primary culture (CWP's rule: by culture, never by country). Empty boxes get the default name."}${S.hubFor !== "default" && v && v.team ? " The game's own naming script already switches to these names." : ""}</div>`;
-  h += `<div class="row" style="margin-top:8px"><button id="edHubApply" class="main">Save the names</button>${v && v.removable ? `<button id="edHubRemove" class="danger">Remove…</button>` : ""}</div>`;
+    : "Shown when the owner of the state, or of its part of a split state, has this primary culture (by culture, never by country). Empty boxes get the default name."}${S.hubFor !== "default" && v && v.team ? " The game's own naming script already switches to these names." : ""}</div>`;
+  h += `<div class="row" style="margin-top:8px"><button id="edHubApply" class="main">Add names to change list</button>${v && v.removable ? `<button id="edHubRemove" class="danger">Remove…</button>` : ""}</div>`;
   return h;
 }
 // the Names part of the Towns section: the names of the selected state's city, port, farm, mine and wood

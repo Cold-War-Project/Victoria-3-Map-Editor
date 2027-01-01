@@ -14,8 +14,10 @@ module and its line here. Two edits with the same name are an error.
 """
 
 import importlib
+import threading
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Optional
+from typing import Any
 
 Op = dict  # an edit as JSON, e.g. {"op": "move", "provinces": [...], "to": "STATE_X"}
 
@@ -38,6 +40,7 @@ FEATURES = [
     "people_ops",
     "fix_ops",
     "road_ops",
+    "city_layout_ops",
 ]
 
 
@@ -52,8 +55,8 @@ class Edit:
 
     name: str
     apply: Callable[[Any, Op], None]
-    describe: Optional[Callable[[Any, Op], str]] = None
-    card: Optional[Callable[[Any, Op], None]] = None
+    describe: Callable[[Any, Op], str] | None = None
+    card: Callable[[Any, Op], None] | None = None
 
 
 @dataclass
@@ -97,30 +100,34 @@ _EDITS: dict = {}
 _FIXES: dict = {}
 _MODULES: list = []
 _ROUTES: list = []
+_LOAD_LOCK = threading.Lock()
 
 
 def load():
-    """Import every feature module once and collect what it declares."""
+    """Import every feature module once and collect what it declares (thread-safe)."""
     if _MODULES:
         return
-    mods = [importlib.import_module(f"{__package__}.{name}") for name in FEATURES]
-    edits, fixes = {}, {}
-    for m in mods:
-        for e in getattr(m, "EDITS", []):
-            if e.name in edits:
-                raise RuntimeError(f"Two edits are called {e.name!r} ({m.__name__}).")
-            edits[e.name] = e
-        for k, fn in getattr(m, "FIXES", {}).items():
-            if k in fixes:
-                raise RuntimeError(f"Two fixes are called {k!r} ({m.__name__}).")
-            fixes[k] = fn
-    _EDITS.update(edits)
-    _FIXES.update(fixes)
-    _ROUTES.extend(r for m in mods for r in getattr(m, "ROUTES", []))
-    _MODULES.extend(mods)
+    with _LOAD_LOCK:
+        if _MODULES:
+            return
+        mods = [importlib.import_module(f"{__package__}.{name}") for name in FEATURES]
+        edits, fixes = {}, {}
+        for m in mods:
+            for e in getattr(m, "EDITS", []):
+                if e.name in edits:
+                    raise RuntimeError(f"Two edits are called {e.name!r} ({m.__name__}).")
+                edits[e.name] = e
+            for k, fn in getattr(m, "FIXES", {}).items():
+                if k in fixes:
+                    raise RuntimeError(f"Two fixes are called {k!r} ({m.__name__}).")
+                fixes[k] = fn
+        _EDITS.update(edits)
+        _FIXES.update(fixes)
+        _ROUTES.extend(r for m in mods for r in getattr(m, "ROUTES", []))
+        _MODULES.extend(mods)
 
 
-def get(name) -> Optional[Edit]:
+def get(name) -> Edit | None:
     load()
     return _EDITS.get(name)
 

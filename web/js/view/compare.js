@@ -4,6 +4,7 @@ import { $, esc, fmt } from "../core/dom.js";
 import { status } from "../map/load.js";
 import { CHANGE } from "../map/colours.js";
 import { render } from "../map/draw.js";
+import { rebuildSelection } from "../map/selection.js";
 import { showState } from "../panel/info.js";
 import { tip } from "../app/guide.js";
 import { openModal } from "../app/modal.js";
@@ -14,8 +15,14 @@ export async function loadDiff() {
   status('<span class="busy">Comparing… (loading the other copy takes a few seconds)</span>');
   const q = "?against=" + encodeURIComponent(S.against);
   const pr = await fetch("/api/diff/provinces" + q);
-  const pj = await pr.json();
-  if (!pr.ok) { status(`<span class="problem">${esc(pj.error)}</span>`); S.against = ""; return loadDiff(); }
+  const pj = await pr.json().catch(() => ({ error: "Comparison failed." }));
+  if (!pr.ok) {
+    status(`<span class="problem">${esc(pj.error || "Comparison failed.")}</span>`);
+    if (S.against) { S.against = ""; return loadDiff(); }
+    // Never recurse infinitely if comparing against vanilla itself fails
+    S.diff = null;
+    return;
+  }
   const summary = await getJSON("/api/diff/summary" + q);
   // pixels whose province colour differs = province shapes redrawn
   let shape = null, shapeCount = 0;
@@ -24,7 +31,7 @@ export async function loadDiff() {
     const bmp = await createImageBitmap(blob, { colorSpaceConversion: "none", premultiplyAlpha: "none" });
     if (bmp.width === S.W && bmp.height === S.H) {
       const a = new OffscreenCanvas(S.W, S.H).getContext("2d", { willReadFrequently: true });
-      a.drawImage(S.rawBitmap, 0, 0); const pa = a.getImageData(0, 0, S.W, S.H).data;
+      a.drawImage(S.rawCanvas || S.rawBitmap, 0, 0); const pa = a.getImageData(0, 0, S.W, S.H).data;
       const b = new OffscreenCanvas(S.W, S.H).getContext("2d", { willReadFrequently: true });
       b.drawImage(bmp, 0, 0); const pb = b.getImageData(0, 0, S.W, S.H).data;
       shape = new Uint8Array(S.W * S.H);
@@ -34,8 +41,8 @@ export async function loadDiff() {
     }
   } catch (e) { console.warn(e); }
   S.diff = { against: S.against, codes: pj.codes, shape, shapeCount, name: pj.compared_with, summary };
-  if (S.selState < 0) showDiffSummary();
-  else {
+  if (S.selState < 0) { if (!S.editOn) showDiffSummary(); }
+  else if (!S.editOn) {
     const s = await getJSON(`/api/info?kind=state&key=${S.D.states[S.selState].key}`);
     showState(s, null);
   }
@@ -95,6 +102,6 @@ export function setup() {
 function setAgainst(v) {
   S.against = v;
   try { localStorage.setItem("against:" + S.D.mod, S.against); } catch (e) {}
-  S.selState = -1; S.selMask = null;
+  S.selState = -1; S.selMask = null; rebuildSelection();
   render();
 }

@@ -7,7 +7,7 @@ from engine import registry
 
 def test_every_edit_complete():
     eds = registry.edits()
-    assert len(eds) == 40
+    assert len(eds) == 45
     for name, e in eds.items():
         assert e.name == name
         assert callable(e.apply) and callable(e.describe) and callable(e.card), name

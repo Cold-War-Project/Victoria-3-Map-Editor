@@ -7,17 +7,32 @@ Read only: nothing here writes to disk (engine/edits.py does the editing).
 """
 
 import colorsys
+import hashlib
 import json
 import os
 import re
+import struct
 import time
 
 from . import locations, pdx
-from .pdx import Block, Tagged, prov_id, strip_scope
+from .pdx import _MISSING, VFS, Block, Tagged, prov_id, strip_scope
 
-# found through Steam, or set in settings.json (engine/locations.py); the fallback is Steam's usual place
-DEFAULT_GAME = locations.find_game() or os.path.join(r"C:\Program Files (x86)\Steam", locations.GAME_FOLDER)
-DEFAULT_MOD_FOLDER = locations.mod_folder()
+
+# Resolved dynamically on demand (never frozen at import time so Settings changes apply live)
+def default_game():
+    return locations.find_game() or os.path.join(r"C:\Program Files (x86)\Steam", locations.GAME_FOLDER)
+
+
+def default_mod_folder():
+    return locations.mod_folder()
+
+
+def __getattr__(name):
+    if name == "DEFAULT_GAME":
+        return default_game()
+    if name == "DEFAULT_MOD_FOLDER":
+        return default_mod_folder()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def read_metadata(mod_path):
@@ -25,24 +40,28 @@ def read_metadata(mod_path):
     if not os.path.isfile(p):
         return None
     try:
-        with open(p, "r", encoding="utf-8-sig") as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        # metadata.json sometimes has trailing commas; fall back to a rough read
-        text = open(p, "r", encoding="utf-8-sig", errors="replace").read()
-        name = re.search(r'"name"\s*:\s*"([^"]*)"', text)
-        paths = (
-            re.findall(r'"([a-z_]+(?:/[a-z_]+)*)"', text.split("replace_paths", 1)[-1])
-            if "replace_paths" in text
-            else []
-        )
-        return {
-            "name": name.group(1) if name else os.path.basename(mod_path),
-            "game_custom_data": {"replace_paths": paths},
-        }
+        with open(p, encoding="utf-8-sig") as f:
+            text = f.read()
+    except OSError:
+        return None
+    try:
+        return json.loads(text)
+    except ValueError:
+        # metadata.json often has trailing commas before } or ]; strip them cleanly before json.loads
+        cleaned = re.sub(r",\s*([}\]])", r"\1", text)
+        try:
+            return json.loads(cleaned)
+        except ValueError:
+            name = re.search(r'"name"\s*:\s*"([^"]*)"', text)
+            return {
+                "name": name.group(1) if name else os.path.basename(mod_path),
+                "game_custom_data": {"replace_paths": []},
+            }
 
 
-def list_mods(folder=DEFAULT_MOD_FOLDER):
+def list_mods(folder=None):
+    if folder is None:
+        folder = locations.mod_folder()
     mods = []
     if not os.path.isdir(folder):
         return mods
@@ -50,7 +69,15 @@ def list_mods(folder=DEFAULT_MOD_FOLDER):
         path = os.path.join(folder, name)
         meta = read_metadata(path) if os.path.isdir(path) else None
         if meta is not None:
-            mods.append({"folder": name, "path": path, "name": meta.get("name") or name})
+            mods.append(
+                {
+                    "folder": name,
+                    "path": path,
+                    "name": meta.get("name") or name,
+                    "id": meta.get("id") or "",
+                    "relationships": meta.get("relationships") or [],
+                }
+            )
     return mods
 
 
@@ -78,53 +105,154 @@ def _color(value):
     return [int(v) for v in nums]
 
 
+def _norm_replace_paths(meta):
+    rp = ((meta or {}).get("game_custom_data") or {}).get("replace_paths") or []
+    return {p.strip().strip("/").replace("\\", "/").lower() for p in rp if isinstance(p, str) and p.strip()}
+
+
+def _is_replaced(rel, replace_paths):
+    """True if `rel` or any ancestor directory of `rel` is listed in `replace_paths`."""
+    if not replace_paths:
+        return False
+    cur = rel.replace("\\", "/").strip("/").lower()
+    while cur:
+        if cur in replace_paths:
+            return True
+        if "/" not in cur:
+            break
+        cur = cur.rsplit("/", 1)[0]
+    return False
+
+
 class Project:
-    def __init__(self, mod_path, game_path=DEFAULT_GAME):
-        self.mod = os.path.normpath(mod_path) if mod_path else None
-        self.game = os.path.normpath(game_path)
+    def __init__(self, mod_path, game_path=None, base_mods=None):
+        if game_path is None:
+            game_path = default_game()
+        self.mod = os.path.abspath(mod_path) if mod_path else None
+        self.game = os.path.abspath(game_path)
+        self.base_mods = [os.path.abspath(b) for b in (base_mods or []) if b]
+        self._base_replace = {b: _norm_replace_paths(read_metadata(b)) for b in self.base_mods}
         meta = read_metadata(self.mod) if self.mod else None
-        self.name = (meta or {}).get("name") or (os.path.basename(self.mod) if self.mod else "Vanilla")
-        rp = ((meta or {}).get("game_custom_data") or {}).get("replace_paths") or []
-        self.replace_paths = {p.strip().strip("/").replace("\\", "/").lower() for p in rp}
-        self.problems = []  # things the loader noticed, shown by "check" later
+        self.metadata = meta or {}
+        self.name = self.metadata.get("name") or (os.path.basename(self.mod) if self.mod else "Vanilla")
+        self.replace_paths = _norm_replace_paths(meta)
+        self.vfs = VFS()
+        self._parse_cache = {}  # norm path -> (sha1, parsed Block)
+        self._map_problems = []
+        self._region_problems = []
         t = time.time()
         self._load()
         self.load_seconds = round(time.time() - t, 1)
 
+    @property
+    def problems(self):
+        return self._map_problems + self._region_problems
+
+    def read_text(self, path):
+        t = self.vfs.get_text(path)
+        if t is not None:
+            return t
+        return pdx.read_text(path)
+
+    def read_bytes(self, path):
+        b = self.vfs.get_bytes(path)
+        if b is not _MISSING:
+            if b is None:
+                raise FileNotFoundError(path)
+            return b
+        with open(path, "rb") as f:
+            return f.read()
+
+    def parse_file(self, path):
+        text = self.read_text(path)
+        k = os.path.normcase(os.path.abspath(path))
+        digest = hashlib.sha1(text.encode("utf-8", errors="surrogatepass")).digest()
+        hit = self._parse_cache.get(k)
+        if hit is not None and hit[0] == digest:
+            return hit[1]
+        parsed = pdx.parse(text)
+        self._parse_cache[k] = (digest, parsed)
+        return parsed
+
     # ---------- finding files ----------
 
-    def folder_files(self, rel, ext=".txt"):
-        """Files the game would load from a folder, in load order (by file name)."""
-        rel = rel.replace("\\", "/").strip("/")
-        found = {}
-        if rel.lower() not in self.replace_paths or not self.mod:
-            d = os.path.join(self.game, rel)
-            if os.path.isdir(d):
-                for f in os.listdir(d):
-                    if f.lower().endswith(ext):
-                        found[f.lower()] = os.path.join(d, f)
+    def _layers(self):
+        """Ordered [(root_path, replace_paths, is_active_mod)] from lowest (game) to highest (mod)."""
+        layers = [(self.game, set(), False)]
+        for b in self.base_mods:
+            layers.append((b, self._base_replace.get(b, set()), False))
         if self.mod:
-            d = os.path.join(self.mod, rel)
+            layers.append((self.mod, self.replace_paths, True))
+        return layers
+
+    def folder_files(self, rel, ext=".txt", recursive=False):
+        """Files the game would load from a folder, in load order (respecting base_mods & ancestor replace_paths)."""
+        rel = rel.replace("\\", "/").strip("/")
+        ext_l = ext.lower()
+        found = {}
+        for root, rpaths, is_active in self._layers():
+            if _is_replaced(rel, rpaths):
+                found.clear()
+            d = os.path.join(root, rel)
             if os.path.isdir(d):
-                for f in os.listdir(d):
-                    if f.lower().endswith(ext):
-                        found[f.lower()] = os.path.join(d, f)
+                if recursive:
+                    for dirpath, _dirs, files in os.walk(d):
+                        for f in files:
+                            if not f.lower().endswith(ext_l):
+                                continue
+                            full = os.path.join(dirpath, f)
+                            if is_active and self.vfs.is_deleted(full):
+                                continue
+                            key = os.path.relpath(full, d).replace("\\", "/").lower()
+                            found[key] = full
+                else:
+                    for f in os.listdir(d):
+                        if f.lower().endswith(ext_l):
+                            full = os.path.join(d, f)
+                            if is_active and self.vfs.is_deleted(full):
+                                continue
+                            found[f.lower()] = full
+            if is_active:
+                for p in self.vfs.folder_paths(d, ext, recursive=recursive):
+                    key = os.path.relpath(p, d).replace("\\", "/").lower() if recursive else os.path.basename(p).lower()
+                    found[key] = p
         return [found[k] for k in sorted(found)]
 
     def file(self, rel):
-        """A single file: the mod's copy if it has one, else the game's."""
-        if self.mod:
-            p = os.path.join(self.mod, rel)
-            if os.path.isfile(p):
-                return p
-        p = os.path.join(self.game, rel)
-        return p if os.path.isfile(p) else None
+        """A single file: active mod (including VFS) -> base_mods (top-down) -> game, respecting replace_paths."""
+        rel_n = rel.replace("\\", "/").strip("/")
+        parent = rel_n.rsplit("/", 1)[0] if "/" in rel_n else ""
+        layers = self._layers()
+        for root, rpaths, is_active in reversed(layers):
+            p = os.path.join(root, rel)
+            if is_active:
+                if self.vfs.has_any(p) or (os.path.isfile(p) and not self.vfs.is_deleted(p)):
+                    return p
+            else:
+                if os.path.isfile(p):
+                    return p
+            if parent and _is_replaced(parent, rpaths):
+                return None
+        return None
 
     def source(self, path):
-        """'mod' or 'game', for showing where something comes from."""
-        if self.mod and os.path.normcase(path).startswith(os.path.normcase(self.mod)):
+        """'mod', 'base_mod', or 'game', for showing where something comes from (cross-drive safe)."""
+        if self.mod and locations.is_under(path, self.mod):
             return "mod"
+        for b in self.base_mods:
+            if locations.is_under(path, b):
+                return "base_mod"
         return "game"
+
+    def rel_path(self, path):
+        """Path relative to whichever layer (mod, base_mods, game) owns `path`."""
+        roots = ([self.mod] if self.mod else []) + list(reversed(self.base_mods)) + [self.game]
+        for root in roots:
+            if locations.is_under(path, root):
+                rel = locations.safe_relpath(path, root)
+                if rel is not None and not rel.startswith(".."):
+                    return rel
+        return locations.safe_relpath(path, self.game) or os.path.basename(path)
 
     # ---------- loading ----------
 
@@ -136,12 +264,22 @@ class Project:
         self.reload_localisation()
 
     def reload_map(self):
+        self._map_problems = []
         self.seas, self.lakes = set(), set()
+        self.map_w, self.map_h = 0, 0
+        png = self.file("map_data/provinces.png")
+        if png:
+            try:
+                head = self.read_bytes(png)[:24]
+                if len(head) >= 24:
+                    self.map_w, self.map_h = struct.unpack(">II", head[16:24])
+            except OSError:
+                pass
         p = self.file("map_data/default.map")
         if not p:
-            self.problems.append("map_data/default.map not found")
+            self._map_problems.append("map_data/default.map not found")
             return
-        b = pdx.parse_file(p)
+        b = self.parse_file(p)
         for v in (b.get("sea_starts") or Block()).values():
             self.seas.add(prov_id(v))
         for v in (b.get("lakes") or Block()).values():
@@ -154,12 +292,13 @@ class Project:
         self._load_pops()
 
     def _load_state_regions(self):
+        self._region_problems = []
         self.states = {}  # STATE_X -> dict
         self.province_state = {}  # x123456 -> STATE_X
         for path in self.folder_files("map_data/state_regions"):
             src = self.source(path)
             fname = os.path.basename(path)
-            for key, body in pdx.parse_file(path).items():
+            for key, body in self.parse_file(path).items():
                 if not isinstance(body, Block):
                     continue
                 provs = [prov_id(v) for v in (body.get("provinces") or Block()).values()]
@@ -188,6 +327,8 @@ class Project:
                     "path": path,
                     "from": src,
                     "provinces": provs,
+                    "impassable": [prov_id(v) for v in (body.get("impassable") or Block()).values()],
+                    "prime_land": [prov_id(v) for v in (body.get("prime_land") or Block()).values()],
                     "subsistence_building": body.get("subsistence_building"),
                     "traits": list((body.get("traits") or Block()).values()),
                     "arable_land": body.get("arable_land"),
@@ -203,11 +344,13 @@ class Project:
                     "is_sea": all(p in self.seas for p in provs) and bool(provs),
                 }
                 if key in self.states:
-                    self.problems.append(f"{key} is defined twice (second time in {fname})")
+                    self._region_problems.append(f"{key} is defined twice (second time in {fname})")
                 self.states[key] = st
                 for p in provs:
                     if p in self.province_state and self.province_state[p] != key:
-                        self.problems.append(f"Province {p} is in both {self.province_state[p]} and {key}")
+                        self._region_problems.append(
+                            f"Province {p} is in both {self.province_state[p]} and {key}"
+                        )
                     self.province_state[p] = key
 
     def _load_history_states(self):
@@ -219,8 +362,8 @@ class Project:
         self.history_file = {}  # STATE_X -> the history file that sets it up
         self.province_history_state = {}  # x123456 -> the s:STATE_X block that lists it as owned
         for path in self.folder_files("common/history/states"):
-            root = pdx.parse_file(path)
-            for top_key, top in root.items():
+            root = self.parse_file(path)
+            for _top_key, top in root.items():
                 if not isinstance(top, Block):
                     continue
                 for skey, sbody in top.items():
@@ -259,8 +402,8 @@ class Project:
         self.state_pops = {}  # STATE_X -> {"total": n, "by_country": {}, "by_culture": {}, "by_type": {}}
         self.pops_file = {}  # STATE_X -> the pops file that has its pops
         for path in self.folder_files("common/history/pops"):
-            root = pdx.parse_file(path)
-            for top_key, top in root.items():
+            root = self.parse_file(path)
+            for _top_key, top in root.items():
                 if not isinstance(top, Block):
                     continue
                 for skey, sbody in top.items():
@@ -292,7 +435,7 @@ class Project:
     def _load_countries(self):
         self.countries = {}  # TAG -> {"color": [r,g,b], ...}
         for path in self.folder_files("common/country_definitions"):
-            for tag, body in pdx.parse_file(path).items():
+            for tag, body in self.parse_file(path).items():
                 if not isinstance(body, Block):
                     continue
                 self.countries[tag] = {
@@ -310,49 +453,64 @@ class Project:
         p = self.file("map_data/province_terrains.txt")
         if not p:
             return
-        for line in pdx.read_text(p).splitlines():
+        for line in self.read_text(p).splitlines():
             m = re.match(r'\s*(x?[0-9A-Fa-f]{6})\s*=\s*"?([\w]+)"?', line)
             if m:
                 self.terrain[prov_id(m.group(1))] = m.group(2)
 
-    def reload_localisation(self):
-        """Only the names the map needs: states, countries, city/port/etc. names (HUB_NAME_*) and ship types."""
+    def reload_localisation(self, lang="english"):
+        """Only the names the map needs: states (any key), countries (any tag), hubs (HUB_NAME_*) and ship types."""
         self.loc = {}
-        want = re.compile(
-            r'^\s*((?:STATE_|HUB_NAME_|ship_type_)[\w]+|[A-Z][A-Z0-9]{2}(?:_ADJ)?):\d*\s+"(.*)"\s*(?:#.*)?$'
-        )
-        folders = []
-        for base in (self.game, self.mod):
-            if not base:
-                continue
-            folders.append(os.path.join(base, "localization", "english"))
-            folders.append(os.path.join(base, "localization", "replace", "english"))
-            folders.append(os.path.join(base, "localization", "replace"))
-        for folder in folders:
-            if not os.path.isdir(folder):
-                continue
-            for dirpath, _, files in os.walk(folder):
-                for f in sorted(files):
-                    if not f.lower().endswith(".yml"):
+        state_keys = set(self.states)
+        country_keys = set(self.countries) | {f"{t}_ADJ" for t in self.countries}
+        want = re.compile(r'^\s*([A-Za-z][A-Za-z0-9_]+):\d*\s+"(.*)"\s*(?:#.*)?$')
+        lang_l = (lang or "english").lower()
+        rel_folders = [
+            f"localization/{lang_l}",
+            f"localization/replace/{lang_l}",
+            "localization/replace",
+        ]
+        # Collect files across layers respecting ancestor replace_paths on localization
+        layers = self._layers()
+        for rel in rel_folders:
+            layer_files = {}
+            for root, rpaths, is_active in layers:
+                if _is_replaced(rel, rpaths):
+                    layer_files.clear()
+                folder = os.path.join(root, rel)
+                if os.path.isdir(folder):
+                    for dirpath, _, files in os.walk(folder):
+                        for f in sorted(files):
+                            if not f.lower().endswith(".yml"):
+                                continue
+                            if lang_l not in f.lower() and f"l_{lang_l}" not in f.lower():
+                                continue
+                            full = os.path.join(dirpath, f)
+                            if is_active and self.vfs.is_deleted(full):
+                                continue
+                            key = os.path.relpath(full, folder).replace("\\", "/").lower()
+                            layer_files[key] = full
+                if is_active:
+                    for full in self.vfs.folder_paths(folder, ".yml", recursive=True):
+                        if lang_l in os.path.basename(full).lower():
+                            key = os.path.relpath(full, folder).replace("\\", "/").lower()
+                            layer_files[key] = full
+            for _, path in sorted(layer_files.items()):
+                try:
+                    text = self.read_text(path)
+                except OSError:
+                    continue
+                for line in text.splitlines():
+                    m = want.match(line)
+                    if not m:
                         continue
-                    if "english" not in f.lower() and "l_english" not in f.lower():
-                        continue
-                    try:
-                        text = pdx.read_text(os.path.join(dirpath, f))
-                    except OSError:
-                        continue
+                    k = m.group(1)
                     if (
-                        "STATE_" not in text
-                        and "HUB_NAME_" not in text
-                        and "_ADJ" not in text
-                        and "ship_type_" not in text
-                        and len(text) > 200000
+                        k in state_keys
+                        or k in country_keys
+                        or k.startswith(("STATE_", "HUB_NAME_", "ship_type_"))
                     ):
-                        continue
-                    for line in text.splitlines():
-                        m = want.match(line)
-                        if m:
-                            self.loc[m.group(1)] = m.group(2)
+                        self.loc[k] = m.group(2)
 
     # ---------- simple lookups ----------
 

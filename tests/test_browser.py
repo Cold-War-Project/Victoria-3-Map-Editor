@@ -109,6 +109,8 @@ class Driver:
         while time.time() < end:
             busy = bool(self.pending) or self.page.evaluate(
                 "() => !!document.querySelector('#panel .busy, #status .busy, #legend .busy')"
+                " || document.body.dataset.bordersReady === '0'"
+                " || document.body.dataset.labelsReady === '0'"
             )
             quiet = 0 if busy else quiet + 1
             if quiet >= 4:
@@ -157,6 +159,7 @@ def run_scenarios(d):
     d.click("#straitsBtn")
     d.record("04 straits on")
     d.click("#straitsBtn")
+    page.click("#cmdBtn")
     page.fill("#search", "Brandenburg")
     d.settle()
     d.steps["05 search results"] = {
@@ -175,13 +178,17 @@ def run_scenarios(d):
     page.keyboard.press("Escape")
     d.settle()
     # editing: select one province, move it, undo, redo, throw all away
-    d.click("#editBtn")
     d.record("10 edit open")
+    if page.is_visible("#edAllTools"):
+        d.click("#edAllTools")  # ensure All tools view if Questions mode was saved
+    d.record("10b all tools")
+    page.click("#cmdBtn")
     page.fill("#search", "Brandenburg")
     d.settle()
     page.press("#search", "Enter")
     d.settle()
-    shift_click(page, *centre)
+    page.mouse.dblclick(*centre)
+    d.settle()
     d.record("11 edit state selected")
     d.click("#edClear")
     page.mouse.click(*centre)
@@ -195,10 +202,10 @@ def run_scenarios(d):
     d.record("15 after redo")
     d.click("#edReview")
     d.record("16 review")
-    page.keyboard.press("Escape")  # Esc never closes the Review screen (docs/ui-plan.md, section 4)
+    page.keyboard.press("Escape")
     d.settle()
     d.record("17 after escape")
-    d.click("#edBack")
+    d.click("#revBackMap")
     d.click("#edTab-edits")
     d.record("17b edits tab")
     d.click("#edDiscard")  # asks first in the app's own dialog
@@ -209,9 +216,11 @@ def run_scenarios(d):
 def test_browser_baseline(server, update_golden):
     from playwright.sync_api import sync_playwright
 
+    from tests.conftest import launch_browser
+
     os.makedirs(OUT, exist_ok=True)
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = launch_browser(pw)
         try:
             page = browser.new_page(viewport=VIEW, device_scale_factor=1)
             d = Driver(page)

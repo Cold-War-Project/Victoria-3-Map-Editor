@@ -1,5 +1,7 @@
 {
- "bins": {},
+ "bins": {
+  "<MOD>/gfx/map/spline_network/spline_network.splnet": "6e99822a22330edc5c722d89dc30adbb9cbb8204"
+ },
  "card": {
   "fleet": false,
   "run": false,
@@ -60,7 +62,8 @@
  "png": null,
  "problems": {
   "files": [
-   "gfx/map/map_object_data/generated_map_object_locators_city.txt"
+   "gfx/map/map_object_data/generated_map_object_locators_city.txt",
+   "gfx/map/spline_network/spline_network.splnet"
   ],
   "fixed": [],
   "new": []

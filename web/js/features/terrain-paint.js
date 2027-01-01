@@ -5,7 +5,8 @@ import { editPanel, refreshBox } from "../edit/panel.js";
 import { editSend } from "../edit/send.js";
 import { registerBox } from "../edit/boxes.js";
 import { registerBanner } from "../edit/picks.js";
-import { NONE } from "../core/mapdata.js";
+import { isNone } from "../core/mapdata.js";
+import { unwrapPolyline, wrapX } from "../map/wrap.js";
 import { errorAnswer, postJSON } from "../core/api.js";
 export async function loadTerrains(ids) {
   const key = ids.join(",");
@@ -38,20 +39,21 @@ export function terrainHtml() {
 }
 export function terrainBrushStroke(pts) {
   if (!S.terrPick) { S.editMsg = "Pick a terrain for the brush first."; return editPanel(); }
+  const u = unwrapPolyline(pts, S.W);
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-  x0 = Math.max(0, Math.floor(x0 - S.tBrush)); y0 = Math.max(0, Math.floor(y0 - S.tBrush)); x1 = Math.min(S.W - 1, Math.ceil(x1 + S.tBrush)); y1 = Math.min(S.H - 1, Math.ceil(y1 + S.tBrush));
-  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  for (const [x, y] of u) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  x0 = Math.floor(x0 - S.tBrush); y0 = Math.max(0, Math.floor(y0 - S.tBrush)); x1 = Math.ceil(x1 + S.tBrush); y1 = Math.min(S.H - 1, Math.ceil(y1 + S.tBrush));
+  const w = Math.min(S.W, x1 - x0 + 1), h = y1 - y0 + 1;
   const oc = document.createElement("canvas"); oc.width = w; oc.height = h;
   const c2 = oc.getContext("2d"); c2.strokeStyle = c2.fillStyle = "#fff"; c2.lineWidth = S.tBrush * 2; c2.lineCap = c2.lineJoin = "round";
-  c2.beginPath(); c2.moveTo(pts[0][0] - x0 + 0.5, pts[0][1] - y0 + 0.5);
-  for (const [x, y] of pts) c2.lineTo(x - x0 + 0.5, y - y0 + 0.5);
-  if (pts.length === 1) { c2.arc(pts[0][0] - x0 + 0.5, pts[0][1] - y0 + 0.5, S.tBrush, 0, 2 * Math.PI); c2.fill(); } else c2.stroke();
+  c2.beginPath(); c2.moveTo(u[0][0] - x0 + 0.5, u[0][1] - y0 + 0.5);
+  for (const [x, y] of u) c2.lineTo(x - x0 + 0.5, y - y0 + 0.5);
+  if (u.length === 1) { c2.arc(u[0][0] - x0 + 0.5, u[0][1] - y0 + 0.5, S.tBrush, 0, 2 * Math.PI); c2.fill(); } else c2.stroke();
   const img = c2.getImageData(0, 0, w, h).data, hit = new Set();
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (img[(y * w + x) * 4 + 3] < 128) continue;
-    const i = S.pidx[(y + y0) * S.W + x + x0];
-    if (i !== NONE && S.D.ptype[i] === 0) hit.add(S.D.provinces[i]);
+    const i = S.pidx[(y + y0) * S.W + wrapX(x + x0, S.W)];
+    if (!isNone(i) && S.D.ptype[i] === 0) hit.add(S.D.provinces[i]);
   }
   if (!hit.size) return;
   editSend("op", { op: { op: "terrain", provinces: [...hit], terrain: S.terrPick } }).then((j) => { if (j) { S.TPAINT = null; editPanel(); } });
@@ -78,7 +80,7 @@ export function setup() {
   onEvent("edit:refresh", () => { S.TPAINT = null; });
   // ---------- terrain painter: set the terrain of the selected land provinces ----------
   S.TPAINT = null; S.terrPick = ""; S.terrFor = ""; S.terrLoading = null;
-  // terrain brush (owner's pick 2026-12-05): each stroke sets the picked terrain on every land province it touches
+  // terrain brush (): each stroke sets the picked terrain on every land province it touches
   S.tBrush = 6;
   registerBanner({
     order: 20, active: () => S.selTool === "tbrush", stop: "Stop the brush",

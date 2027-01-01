@@ -76,7 +76,12 @@ export function updateBanner() {
   const b = currentBanner();
   el.classList.toggle("on", !!b);
   $("mapwrap").classList.toggle("picking", !!(S.editOn && S.editPick));
-  el.innerHTML = b ? `<span class="dot"></span><span>${b.text()}</span><button type="button" id="bannerStop">${esc(b.stop)}</button><span class="esc">or Esc</span>` : "";
+  el.innerHTML = b
+    ? `<span class="dot"></span><span>${b.text()}</span>` +
+      (b.action ? `<button type="button" id="bannerAct" class="primary small">${esc(b.action)}</button>` : "") +
+      `<button type="button" id="bannerStop">${esc(b.stop)}</button><span class="esc">or Esc</span>`
+    : "";
+  if (b && b.action && $("bannerAct")) $("bannerAct").onclick = () => { b.onAction(); updateBanner(); };
   if (b) $("bannerStop").onclick = () => { b.onStop(); updateBanner(); };
   // the button that started the pick says "Picking…" while it waits
   document.querySelectorAll("button.picking").forEach((x) => {

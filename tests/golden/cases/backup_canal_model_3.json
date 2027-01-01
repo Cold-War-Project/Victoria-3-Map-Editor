@@ -2,7 +2,7 @@
  "bins": {},
  "card": null,
  "describe": [],
- "error": "EditError: No Blender set up: put the path of blender.exe in Mod settings (Blender, optional), or use one of the game's models (Kiel, Suez or Panama).",
+ "error": "EditError: Blender is installed, but the free Paradox Mesh add-on (io_pdx_mesh) is missing. Install 'IO PDX Mesh' in Blender (Edit -> Preferences -> Get Extensions) and try again.",
  "failed_at": 0,
  "files": {},
  "notes": [],

@@ -1,26 +1,32 @@
 """Map coordinates shared by the editor.
 
 provinces.png counts rows from the TOP of the map (y). The game's map files count height from the BOTTOM
-(z, also called y in some files). Two conversions are in use, on purpose:
+(z, also called y in some files). Three conversions are in use, parameterized by the map's height `map_h`:
 
-- game_z(y) = MAP_H - y: map pictures, locators, adjacencies.csv, spline anchors, canal models.
-- node_row(z) = MAP_H - 1 - z: the pixel row of a node in common/travel_network/naval_network.txt and of
-  a sea zone's spline hub. Checked on the game's file: 10,781 of 11,010 naval nodes land on sea this way,
-  9,897 with MAP_H - z; the points on the water's edge fell on land with the other formula and the game
-  threw them out (see lane_ops.py).
+- game_z(y, map_h) = map_h - y: map pictures, locators, adjacencies.csv, spline anchors, canal models.
+- picture_row(z, map_h) = clamp(floor(map_h - z), 0, map_h - 1): pixel row under a map picture/locator.
+- node_row(z, map_h) = map_h - 1 - int(z): the pixel row of a node in common/travel_network/naval_network.txt
+  and of a sea zone's spline hub.
 
-Both are their own inverse (y = MAP_H - z, z = MAP_H - 1 - row), so the same helper converts both ways.
-Keep each place on the formula it uses now: they are not interchangeable.
+Keep each place on the formula it uses: picture/spline coordinates and naval_network.txt nodes are not
+interchangeable.
 """
 
-MAP_H = 3616  # height of provinces.png in pixels (1.15.3)
+import math
 
 
-def game_z(y):
+def game_z(y, map_h):
     """provinces.png row (from the top) <-> game height (from the bottom), for pictures and splines."""
-    return MAP_H - y
+    return map_h - y
 
 
-def node_row(z):
+def picture_row(z, map_h):
+    """provinces.png pixel row (from the top) under a map picture or locator at game z."""
+    if map_h <= 0:
+        return 0
+    return max(0, min(map_h - 1, math.floor(map_h - z)))
+
+
+def node_row(z, map_h):
     """naval_network.txt node height (from the bottom) <-> provinces.png pixel row (from the top)."""
-    return MAP_H - 1 - z
+    return map_h - 1 - int(z)

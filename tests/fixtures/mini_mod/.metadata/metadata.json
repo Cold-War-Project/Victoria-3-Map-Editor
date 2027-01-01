@@ -1,0 +1,9 @@
+{
+  "name": "Mini Mod",
+  "id": "mini.mod.fixture",
+  "version": "1.0",
+  "supported_game_version": "1.15.*",
+  "game_custom_data": {
+    "replace_paths": []
+  }
+}

@@ -1,6 +1,6 @@
 """ "Fix it for me" buttons on problems (part of the Workspace in edits.py).
 
-Owner's picks (2026-12-05): buttons for clear-cut problems and for ones that need a choice (a small form
+buttons for clear-cut problems and for ones that need a choice (a small form
 asks); a missing or misplaced farm/mine/wood/city locator goes to the province under that kind's map
 picture (else the city province, else the state's biggest province); pops for a country that owns none of
 the state are moved to one of its owners or deleted; one button per problem, plus "Fix all like this" in
@@ -22,8 +22,9 @@ import re
 
 import numpy as np
 
-from . import pdx, registry
+from . import registry
 from . import textedit as te
+from .coords import game_z, picture_row
 from .errors import EditError
 from .paths import norm
 from .pdx import cid, cint, prov_id
@@ -61,7 +62,7 @@ class FixOps:
         if not src:
             return None
         k = norm(mp)
-        t = self.files.get(k) or (self.orig[k][1] if k in self.orig else pdx.read_text(src))
+        t = self.files.get(k) or (self.orig[k][1] if k in self.orig else self.p.read_text(src))
         sid = {v: i for i, v in self._state_ids().items()}.get(key)
         inst, _ = self._pic_instances(t)
         if sid not in inst:
@@ -72,14 +73,17 @@ class FixOps:
             return None
         pm = self.pm()
         H, W = pm.shape
-        px, py = int(float(m.group(1))), H - 1 - int(float(m.group(3)))
+        px, py = int(float(m.group(1))), picture_row(float(m.group(3)), H)
         if not (0 <= px < W and 0 <= py < H):
             return None
         prov = prov_id(cid(int(pm[py, px])))
         return prov if self.pstate.get(prov) == key else None
 
-    def _biggest_province(self, key):
-        provs = sorted(x for x, s in self.pstate.items() if s == key and self._kind(x) == "land")
+    def _biggest_province(self, key, exclude=()):
+        excl = set(exclude)
+        provs = sorted(
+            x for x, s in self.pstate.items() if s == key and self._kind(x) == "land" and x not in excl
+        )
         if not provs:
             return None
         cols = np.array([cint(x) for x in provs], dtype=np.int32)
@@ -89,11 +93,47 @@ class FixOps:
             return provs[0]
         return prov_id(cid(int(vals[int(np.argmax(counts))])))
 
+    def _province_picture_point(self, prov):
+        """Return an interior (x, z) point inside prov for placing a 3D map picture."""
+        pm = self.pm()
+        H, _W = pm.shape
+        ys, xs = np.where(pm == cint(prov))
+        if not len(xs):
+            return None
+        mx, my = float(xs.mean()), float(ys.mean())
+        idx = int(np.argmin((xs - mx) ** 2 + (ys - my) ** 2))
+        px = float(xs[idx]) + 0.5
+        py = float(ys[idx]) + 0.5
+        return px, game_z(py, H)
+
+    def _has_picture(self, key, kind):
+        """Return state numeric id if key has a map picture entry of kind, else None."""
+        if kind not in ("city", "farm", "mine", "wood", "port"):
+            return None
+        _rel, mp, src = self._pic_path(kind)
+        if not src:
+            return None
+        k = norm(mp)
+        t = self.files.get(k) or (self.orig[k][1] if k in self.orig else self.p.read_text(src))
+        sid = {v: i for i, v in self._state_ids().items()}.get(key)
+        if sid is None:
+            return None
+        inst, _ = self._pic_instances(t)
+        return sid if sid in inst else None
+
     def locator_pick(self, key, kind):
         """(province, why) for a state's missing or misplaced locator."""
         prov = self._picture_province(key, kind)
         if prov:
             return prov, f"the province its {kind} picture stands on"
+        used = {
+            p
+            for k, p in self.locators.get(key, {}).items()
+            if k != kind and p and self.pstate.get(p) == key
+        }
+        prov = self._biggest_province(key, exclude=used)
+        if prov:
+            return prov, "its biggest unused land province (no picture on its land)"
         city = self.locators.get(key, {}).get("city")
         if kind != "city" and city and self.pstate.get(city) == key:
             return city, "its city province (no picture on its land)"
@@ -106,9 +146,16 @@ class FixOps:
         key, kind = (it.get("state") or "").upper(), it.get("kind")
         if key not in self.region_path:
             raise EditError(f"There's no state called {key}.")
+        pic_on_land = self._picture_province(key, kind)
         prov, why = self.locator_pick(key, kind)
         self._op_locator({"state": key, "kind": kind, "province": prov})
         self.note(f"Picked {prov}, {why}.")
+        if not pic_on_land and kind in ("city", "farm", "mine", "wood"):
+            sid = self._has_picture(key, kind)
+            if sid is not None:
+                pt = self._province_picture_point(prov)
+                if pt:
+                    self._op_pictures_move({"moves": [{"id": sid, "kind": kind, "x": pt[0], "z": pt[1]}]})
 
     # ---------- port and naval exit ----------
 
@@ -179,24 +226,49 @@ class FixOps:
         if len(pieces) < 2:
             raise EditError(f"{pid} is in one piece now.")
         kind = self._kind(pid)
+        my_state = self.pstate.get(pid)
+        my_owner = self.powner.get(pid)
         done = []
+        skipped_archipelago = 0
         for px in pieces[1:]:
             ys = np.array([y for y, _ in px])
             xs = np.array([x for _, x in px])
             near = {}
+            touches_water = False
             for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 ny, nx = np.clip(ys + dy, 0, H - 1), np.clip(xs + dx, 0, W - 1)
                 for v in pm[ny, nx].tolist():
-                    if v != c and self._kind(cid(v)) == kind:
-                        near[v] = near.get(v, 0) + 1
+                    if v == c:
+                        continue
+                    nb = cid(v)
+                    nb_kind = self._kind(nb)
+                    if kind == "land" and nb_kind in ("sea", "lake"):
+                        touches_water = True
+                        continue
+                    if nb_kind != kind:
+                        continue
+                    # Restrict landlocked stray-piece repair strictly to same-state AND same-owner neighbours
+                    if kind == "land" and (self.pstate.get(nb) != my_state or self.powner.get(nb) != my_owner):
+                        continue
+                    near[v] = near.get(v, 0) + 1
+            if touches_water:
+                skipped_archipelago += 1
+                continue
             if not near:
                 continue
             to = max(near, key=near.get)
             pm[ys, xs] = to
+            self._expand_bbox(int(to), int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1)
             done.append(f"{len(px)} px to {cid(to)}")
             self._painted = getattr(self, "_painted", set()) | {cid(to)}
         if not done:
-            raise EditError(f"The stray pieces of {pid} touch no province of the same kind.")
+            if skipped_archipelago:
+                raise EditError(
+                    f"The extra piece(s) of {pid} touch water (coastal/offshore archipelago) and are never auto-repaired."
+                )
+            raise EditError(
+                f"The stray pieces of {pid} touch no neighbour of the same state ({my_state}) and owner ({my_owner})."
+            )
         self.note(f"{pid}'s stray pieces given to the province around each: " + ", ".join(done) + ".")
 
 

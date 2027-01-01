@@ -22,8 +22,10 @@ CHECK = """async () => {
 def test_api_checks_answers(server):  # noqa: F811
     from playwright.sync_api import sync_playwright
 
+    from tests.conftest import launch_browser
+
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = launch_browser(pw)
         try:
             page = browser.new_page(viewport=VIEW, device_scale_factor=1)
             d = Driver(page)

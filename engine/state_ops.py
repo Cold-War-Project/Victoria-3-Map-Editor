@@ -1,6 +1,6 @@
 """Making, merging and removing states (part of the Workspace in edits.py).
 
-Where a state is named, and what these edits do there (found from how CWP split STATE_PALESTINE):
+Where a state is named, and what these edits do there (standard Victoria 3 state-split files):
 - map_data/state_regions: the state itself (id, provinces, locators, land and resources).
 - common/history/states, pops, buildings: owners, pops, buildings (moved like any province move).
 - common/strategic_regions (every state must be in one) and common/geographic_regions (lists used
@@ -18,8 +18,10 @@ import datetime
 import os
 import re
 
+from . import locations, naming
 from . import textedit as te
 from .card_words import KIND_WORD
+from .coords import game_z, picture_row
 from .errors import EditError
 from .paths import norm
 from .pdx import cid, prov_id
@@ -51,6 +53,39 @@ def _num(s):
 LOCATOR_KINDS = ("city", "port", "farm", "mine", "wood")
 
 
+def read_pictures_info(p):
+    """Strictly read-only version of pictures_info(p) using Project + VFS (safe under RWLock read lock)."""
+    ids = {int(s["id"]): k for k, s in p.states.items() if str(s.get("id") or "").isdigit()}
+    out = []
+    for kind in PIC_KINDS:
+        rel = PIC_REL.format(kind)
+        src = p.file(rel)
+        if not src:
+            continue
+        try:
+            t = p.read_text(src)
+        except OSError:
+            continue
+        inst, _ = StateOps._pic_instances(t)
+        for i, (s, e) in inst.items():
+            key = ids.get(i)
+            loc = (p.states.get(key, {}).get("locators") or {}).get(kind) if key else None
+            m = StateOps.POS_RE.search(t, s, e)
+            if not loc or not m or float(m.group(1)) < 0:
+                continue
+            out.append(
+                {
+                    "id": i,
+                    "state": key,
+                    "kind": kind,
+                    "locator": loc,
+                    "x": float(m.group(1)),
+                    "z": float(m.group(3)),
+                }
+            )
+    return out
+
+
 class StateOps:
     # ---------- move, give, locator (were in edits.py) ----------
 
@@ -75,6 +110,15 @@ class StateOps:
             part = [x for x, s in self.pstate.items() if s == fs and self.powner.get(x) == tag] if fs else ps
             if fs:
                 self.region_remove(fs, ps)
+                # Migrate impassable / prime_land entries along with moved provinces
+                for list_name in ("impassable", "prime_land"):
+                    cur_list = self._region_named_list_get(fs, list_name)
+                    moving_special = [x for x in ps if x in cur_list]
+                    if moving_special:
+                        self._region_named_list(
+                            fs, list_name, lambda ids, ms=set(moving_special): [x for x in ids if x not in ms]
+                        )
+                        self._region_named_list_add(to, list_name, moving_special)
             self.region_add(to, ps)
             for x in ps:
                 self.pstate[x] = to
@@ -109,6 +153,8 @@ class StateOps:
                 self.note(f"{tag}'s pops and buildings in {fs} stayed where they were.")
         for fs in sorted({fs for fs, _ in groups if fs}):
             self.damage_sync(fs)  # only takes out lines of owners who left
+            if not op.get("merging"):
+                self._clean_dangling_port_if_landlocked(fs)
 
     def _op_give(self, op):
         new = (op.get("country") or "").upper()
@@ -171,7 +217,7 @@ class StateOps:
                     self.buildings_move(st, st, old, bf, new)
             else:
                 self.note(f"{old}'s pops and buildings in {st} stayed with {old}.")
-        # war damage: the new owner's part copies the old owner's number (owner's pick, 2026-12-05)
+        # war damage: the new owner's part copies the old owner's number
         for st, old in groups:
             v = dmg_before.get(st, {}).get(old) if old else None
             self.damage_sync(st, v, f" from {old}" if v is not None else "")
@@ -205,24 +251,32 @@ class StateOps:
     # ---------- files the mod doesn't have yet ----------
 
     def mod_file(self, rel, why=None):
-        """The mod's copy of rel, for editing. If the mod has none, start from the game's file
-        (or an empty one) and add a note at the top."""
-        mp = os.path.join(self.p.mod, rel)
+        """The mod's copy of rel, for editing. If the mod has none, inherit from the highest base_mod
+        that defines it, else the game's file (or an empty one), and add a note at the top."""
+        if not rel or os.path.isabs(rel):
+            raise EditError(f"Invalid relative mod file path: {rel!r}")
+        mp = self._assert_in_mod(os.path.join(self.p.mod, rel))
         k = norm(mp)
         if k not in self.orig:
             if os.path.isfile(mp):
                 self.text(mp)
                 return mp
-            gp = os.path.join(self.p.game, rel)
+            src = None
+            for base in list(reversed(getattr(self.p, "base_mods", []))) + [self.p.game]:
+                cand = os.path.join(base, rel)
+                if os.path.isfile(cand):
+                    src = cand
+                    break
             head = ""
-            if os.path.isfile(gp):
-                t, fmt = te.load(gp)
+            if src:
+                t, fmt = te.load(src)
                 day = datetime.date.today().isoformat()
                 head = self.naming.note(
                     "game_copy", file=rel.replace(os.sep, "/"), date=day, changes="@@CHANGES@@"
                 )
             else:
                 t, fmt = "", {"bom": True, "crlf": True}
+            self._record_disk_sha1(mp)
             self.orig[k] = (mp, t, fmt, "created", head)
         o = self.orig[k]
         if len(o) > 3 and k not in self.files and o[4]:
@@ -413,7 +467,7 @@ class StateOps:
         out = []
         for folder, lk in LISTS:
             for path in self.p.folder_files(folder):
-                rel = os.path.relpath(path, self.p.mod if self.p.source(path) == "mod" else self.p.game)
+                rel = self.p.rel_path(path)
                 mp = os.path.join(self.p.mod, rel)
                 if norm(mp) in self.orig:
                     path = mp  # the copy made earlier in these edits
@@ -439,8 +493,8 @@ class StateOps:
     def lists_edit(self, key, new=None):
         """new given: add new after key in every list that has key. Else: take key out of every list."""
         done = []
-        for folder, lk, path, region in self._lists_with(key):
-            rel = os.path.relpath(path, self.p.mod if self.p.source(path) == "mod" else self.p.game)
+        for _folder, lk, path, region in self._lists_with(key):
+            rel = self.p.rel_path(path)
             mp = self.mod_file(rel)
             t = self.text(mp)
             top = next(x for x in te.children(t) if x["key"] == region)
@@ -565,9 +619,12 @@ class StateOps:
         sid = re.search(r"\bid\s*=\s*(\d+)", t[b["open"] : b["close"]])
         self._drop_block(path, t, b)
         if sid:
-            kinds = self.pictures_drop(int(sid.group(1)))
+            state_id_num = int(sid.group(1))
+            kinds = self.pictures_drop(state_id_num)
             if kinds:
                 self.note(f"{key}'s map pictures ({', '.join(kinds)}) taken out of gfx/map/map_object_data.")
+            if hasattr(self, "_splines_drop_state"):
+                self._splines_drop_state(state_id_num, key)
         self.hub_names_drop(key)
         kept = []
         hp = self.history_path.get(key)
@@ -622,8 +679,10 @@ class StateOps:
     def _op_new_state(self, op):
         key = (op.get("key") or "").strip().upper()
         name = (op.get("name") or "").strip()
-        if not re.fullmatch(r"STATE_[A-Z0-9_]+", key):
-            raise EditError("A state key looks like STATE_SOMETHING (capital letters, numbers and _ only).")
+        if not re.fullmatch(r"[A-Z][A-Z0-9_]+", key):
+            raise EditError(
+                "A state key must start with a letter and use capital letters, numbers and _ only (e.g. STATE_SOMETHING)."
+            )
         if key in self.region_path or key in self.base_region_path:
             raise EditError(f"There's already a state called {key}.")
         if not name:
@@ -683,7 +742,7 @@ class StateOps:
             total = len([x for x, st in self.pstate.items() if st == s])
             f = len(sps) / total if total else 0
             v = sv if s == src else self.region_values(s)
-            share = lambda n: int(n * f + 0.5)
+            share = lambda n, _f=f: int(n * _f + 0.5)
             ar = share(v["arable"])
             cap = {k: share(n) for k, n in v["capped"].items() if share(n)}
             res = {k: (share(d), share(u)) for k, (d, u) in v["res"].items() if share(d) or share(u)}
@@ -746,22 +805,21 @@ class StateOps:
         )
 
     def loc_add(self, key, name):
-        mp = self.mod_file(self.naming.file("state_names"))
-        t = self.text(mp)
-        if not t.strip():
-            t = "l_english:\n" + self.naming.note("state_names")
-        safe = name.replace('"', "'")
-        t = re.sub(r"^ " + re.escape(key) + r":.*\n", "", t, flags=re.M)
-        t = t.rstrip("\n") + f'\n {key}: "{safe}"\n'
+        rel = self.naming.file("state_names")
+        mp = self.mod_file(rel)
+        t = naming.write_loc_file(
+            self.text(mp),
+            naming.lang_of_loc_path(rel),
+            [(key, name)],
+            note=self.naming.note("state_names"),
+        )
         self.put(mp, t)
 
     def loc_remove(self, key):
         """Take a removed state's name out of the map editor's own names file (other files: listed)."""
-        here = [os.path.join(self.p.mod, self.naming.file("state_names"))]
-        # where earlier versions of the editor put it
-        here += [
-            os.path.join(self.p.mod, "localization", "english", *sub, "map_editor_states_l_english.yml")
-            for sub in (("cwp", "map"), ())
+        here = [
+            os.path.join(self.p.mod, self.naming.file("state_names")),
+            os.path.join(self.p.mod, "localization", "english", "map_editor_states_l_english.yml"),
         ]
         for mp in dict.fromkeys(here):
             if norm(mp) not in self.orig and not os.path.isfile(mp):
@@ -769,7 +827,7 @@ class StateOps:
             t = self.text(mp)
             t2 = re.sub(r"^ " + re.escape(key) + r":.*\n", "", t, flags=re.M)
             if t2 != t:
-                if not re.search(r"^ STATE_", t2, re.M) and self.orig[norm(mp)][1] == "":
+                if not re.search(r"^ [A-Za-z]", t2, re.M) and self.orig[norm(mp)][1] == "":
                     t2 = ""
                 self.put(mp, t2)
 
@@ -807,6 +865,25 @@ class StateOps:
             self.note(f"{n} capital or start-up history line(s) that named {a} now name {b}.")
         self._ref_note(a)
 
+    def _op_merge_many(self, op):
+        sources = list(dict.fromkeys((str(x) or "").upper() for x in (op.get("from") or []) if x))
+        into = (op.get("into") or "").upper()
+        if not sources:
+            raise EditError("Pick at least one state to merge.")
+        if not into or into not in self.region_path:
+            raise EditError(f"There's no target state called {into}.")
+        if self.p.states.get(into, {}).get("is_sea"):
+            raise EditError(f"{into} is a sea zone.")
+        for src in sources:
+            if src == into:
+                raise EditError(f"Cannot merge {src} into itself.")
+            if src not in self.region_path:
+                raise EditError(f"There's no state called {src}.")
+            if self.p.states.get(src, {}).get("is_sea"):
+                raise EditError(f"{src} is a sea zone.")
+        for src in sources:
+            self._op_merge({"op": "merge", "from": src, "into": into})
+
     def _op_remove_state(self, op):
         a = (op.get("state") or "").upper()
         if a not in self.region_path:
@@ -831,16 +908,19 @@ class StateOps:
     # ---------- map pictures (gfx/map/map_object_data) ----------
     # One file per kind; each instance's id is a state id. A state with no instance makes the game
     # log "incomplete" and work out a position itself, which it writes to Documents\...\Victoria 3\
-    # generated\ (tested 2026-12-05). "pictures" copies those positions into the mod.
+    # generated\. "pictures" copies those positions into the mod.
 
     def _pic_path(self, kind):
-        """(the mod's path, the file to read now) for one kind of picture file."""
+        """(rel, active mod path, file to read now) for one kind of picture file (mod -> base_mods -> game)."""
         rel = PIC_REL.format(kind)
         mp = os.path.join(self.p.mod, rel)
         if norm(mp) in self.orig or os.path.isfile(mp):
             return rel, mp, mp
-        gp = os.path.join(self.p.game, rel)
-        return rel, mp, (gp if os.path.isfile(gp) else None)
+        for base in list(reversed(getattr(self.p, "base_mods", []))) + [self.p.game]:
+            cand = os.path.join(base, rel)
+            if os.path.isfile(cand):
+                return rel, mp, cand
+        return rel, mp, None
 
     @staticmethod
     def _pic_instances(t):
@@ -866,7 +946,7 @@ class StateOps:
         done = []
         for kind in PIC_KINDS:
             rel, mp, src = self._pic_path(kind)
-            if not src or not re.search(r"\bid\s*=\s*%d\b" % sid, self._read(src)):
+            if not src or not re.search(rf"\bid\s*=\s*{sid}\b", self._read(src)):
                 continue
             self.mod_file(rel)
             t = self.text(mp)
@@ -878,16 +958,111 @@ class StateOps:
                 done.append(kind)
         return done
 
+    def _prov_seas(self, pid):
+        """Set of sea province ids sharing a 4-neighbour pixel border with land province `pid`."""
+        import numpy as np
+
+        from .pdx import cint
+
+        pm = self.pm()
+        H, W = pm.shape
+        seas = {cint(x) for x in self._sea_set()} if hasattr(self, "_sea_set") else {cint(x) for x in self.p.seas}
+        if not seas:
+            return set()
+        ys, xs = self._where(pid)
+        touched = set()
+        sea_arr = list(seas)
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            ny = np.clip(ys + dy, 0, H - 1)
+            nx = (xs + dx) % W
+            vals = pm[ny, nx]
+            hits = vals[np.isin(vals, sea_arr)]
+            if len(hits):
+                for c in np.unique(hits).tolist():
+                    touched.add(cid(int(c)))
+        return touched
+
+    def _prov_touches_sea(self, pid):
+        """True if land province `pid` shares a 4-neighbour pixel border with any sea province."""
+        return bool(self._prov_seas(pid))
+
+    def _clean_dangling_port_if_landlocked(self, key):
+        """If `key` lost its port province and has no coastal provinces left, remove dangling port/naval_exit_id/coastal spline."""
+        port = self.locators.get(key, {}).get("port")
+        if not port:
+            return
+        if self.pstate.get(port) == key:
+            return  # port province is still in this state
+        left = [x for x, s in self.pstate.items() if s == key and self._kind(x) == "land"]
+        if any(self._prov_touches_sea(x) for x in left):
+            return  # state still has coastline; leave for user/port fixer to pick new coastal port
+        path = self.region_path.get(key)
+        if not path:
+            return
+        t = self.text(path)
+        b = self.region_block(t, key)
+        body = t[b["open"] : b["close"]]
+        changed = False
+        for field in ("port", "naval_exit_id"):
+            m = re.search(r"^[ \t]*" + field + r"\s*=[^\n]*\n?", body, re.M)
+            if m:
+                body = body[: m.start()] + body[m.end() :]
+                changed = True
+        if changed:
+            self.put(path, t[: b["open"]] + body + t[b["close"] :])
+        self.locators.get(key, {}).pop("port", None)
+        # Drop dangling coastal spline strip if splnet exists
+        if hasattr(self, "_splnet"):
+            try:
+                from .splnet import T_COASTAL, Splnet
+
+                net, mp = self._splnet()
+                if getattr(net, "spline_write_supported", True):
+                    sid = {v: i for i, v in self._state_ids().items()}.get(key)
+                    if sid is not None:
+                        pa = Splnet.naval_id(sid)
+                        old_strips = [s for s in net.strips_at(pa) if s & 255 == T_COASTAL]
+                        if old_strips:
+                            for s in old_strips:
+                                net.drop_strip(s)
+                            if not net.strips_at(pa):
+                                net.anchors.pop(pa, None)
+                            self.bin_put(mp, net.dump())
+            except Exception:
+                pass
+        self.note(f"{key} is now landlocked: removed its dangling port locator and naval_exit_id.")
+
+    def _drop_state_region_and_lists(self, key):
+        """Remove an empty state block from map_data/state_regions and strategic/geographic region lists."""
+        path = self.region_path.pop(key, None)
+        if path:
+            t = self.text(path)
+            b = te.find_block(t, key)
+            if b:
+                self._drop_block(path, t, b)
+        self.locators.pop(key, None)
+        for folder, _field in LISTS:
+            for p in self.p.folder_files(folder):
+                txt = self.text(p)
+                if re.search(r"\b" + re.escape(key) + r"\b", txt):
+                    new_t = re.sub(r'[ \t]*"?' + re.escape(key) + r'"?', "", txt)
+                    if new_t != txt:
+                        self.put(p, new_t)
+
     def _state_ids(self):
-        """{state id: key} for every state (land and sea) as the files stand now."""
+        """{state id: key} for every state (land and sea, any key prefix) as the files stand now."""
         ids = {}
         for path in set(self.region_path.values()):
-            for m in re.finditer(r"^\s*(STATE_\w+)\s*=\s*\{\s*id\s*=\s*(\d+)", self.text(path), re.M):
-                ids[int(m.group(2))] = m.group(1)
+            t = self.text(path)
+            for b in te.children(t):
+                m = re.search(r"\bid\s*=\s*(\d+)", t[b["open"] : b["close"]])
+                if m:
+                    ids[int(m.group(1))] = b["key"]
         return ids
 
     def _op_pictures(self, op):
-        gen = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(self.p.mod))), "generated")
+        sibling_gen = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(self.p.mod))), "generated")
+        gen = sibling_gen if os.path.isdir(sibling_gen) else locations.generated_dir()
         ids = self._state_ids()
         added, dropped, other = {}, {}, 0
         when = None
@@ -1031,15 +1206,32 @@ class StateOps:
                 m = self.POS_RE.search(t, s, e)
                 if not m:
                     raise EditError(f"Can't find the {kind} position of state id {sid}.")
-                new = "position={ %.6f %s %.6f }" % (float(mv["x"]), m.group(2), float(mv["z"]))
+                new = "position={{ {:.6f} {} {:.6f} }}".format(float(mv["x"]), m.group(2), float(mv["z"]))
                 t = t[: m.start()] + new + t[m.end() :]
                 self.created_note(mp, f"moved id {sid}'s picture onto its locator province")
                 done.append(f"{self.p.state_name(ids.get(sid, str(sid)))} {kind}")
             self.put(mp, t)
         self.note("Moved onto their locator provinces: " + ", ".join(done) + ".")
+        # Sync spline anchors for moved pictures
+        for kind, lst in by_kind.items():
+            for mv in lst:
+                sid = int(mv["id"])
+                key = ids.get(sid)
+                if not key:
+                    continue
+                x, z = float(mv["x"]), float(mv["z"])
+                if kind == "port":
+                    if hasattr(self, "_port_hub_follow"):
+                        self._port_hub_follow(key, (x, game_z(z, self.p.map_h)))
+                    if hasattr(self, "_naval_exits") and hasattr(self, "_splines_after_port"):
+                        ex = self._naval_exits().get(key)
+                        if ex is not None:
+                            self._splines_after_port(key, ex, (x, game_z(z, self.p.map_h)))
+                elif hasattr(self, "_land_hub_follow"):
+                    self._land_hub_follow(key, kind, x, z)
 
     def _op_picture_place(self, op):
-        """Locator editor (owner's pick 2026-12-05: drag the pictures). Put one map picture where it was dropped:
+        """Locator editor (drag the pictures). Put one map picture where it was dropped:
         {"id": state id, "kind": "city", "x": map x, "z": map z (from the bottom)}. The height is kept. If it lands
         on another province of the same state, that province becomes the state's locator of that kind, so the
         picture and its locator stay together. Dropping it on another state's land is refused."""
@@ -1052,7 +1244,7 @@ class StateOps:
         pm = self.pm()
         H, W = pm.shape
         x, z = float(op["x"]), float(op["z"])
-        px, py = int(x), H - 1 - int(z)
+        px, py = int(x), picture_row(z, H)
         if not (0 <= px < W and 0 <= py < H):
             raise EditError("That's off the map.")
         prov = prov_id(cid(int(pm[py, px])))
@@ -1068,8 +1260,22 @@ class StateOps:
             raise EditError(
                 f"That spot is {where}. Drop the {kind} picture on {self.p.state_name(key)}'s own land."
             )
-        if kind == "port" and self._kind(prov) != "land":
-            raise EditError("Drop the port picture on the state's coastal land.")
+        if kind == "port":
+            touched_seas = self._prov_seas(prov) if self._kind(prov) == "land" else set()
+            if not touched_seas:
+                raise EditError(
+                    f"{prov} is inland (doesn't touch a sea zone). Drop the port picture on {self.p.state_name(key)}'s coastal shore."
+                )
+            if hasattr(self, "_naval_exits") and hasattr(self, "_sea_state_ids"):
+                ex = self._naval_exits().get(key)
+                if ex is not None:
+                    sea_ids = self._sea_state_ids()
+                    exit_provs = {sp for sp, (_sk, sid_) in sea_ids.items() if sid_ == ex}
+                    if exit_provs and not (touched_seas & exit_provs):
+                        raise EditError(
+                            f"{prov} does not touch {self.p.state_name(key)}'s naval exit sea zone (id {ex}). "
+                            "Drop the port on the shore of its naval exit, or change the state's port/naval exit first."
+                        )
         rel, mp, src = self._pic_path(kind)
         if not src:
             raise EditError(f"The mod and the game have no {kind} picture file.")
@@ -1084,7 +1290,7 @@ class StateOps:
         m = self.POS_RE.search(t, s, e)
         if not m:
             raise EditError(f"Can't find the {kind} position of {self.p.state_name(key)}.")
-        t = t[: m.start()] + "position={ %.6f %s %.6f }" % (x, m.group(2), z) + t[m.end() :]
+        t = t[: m.start()] + f"position={{ {x:.6f} {m.group(2)} {z:.6f} }}" + t[m.end() :]
         self.put(mp, t)
         self.created_note(mp, f"moved id {sid}'s {kind} picture (map editor)")
         locs = getattr(self, "locators", {}).get(key, {})
@@ -1094,6 +1300,16 @@ class StateOps:
             self._op_locator({"state": key, "kind": kind, "province": prov})
         else:
             self.note(msg)
+        # Keep spline_network.splnet anchor in step with the moved picture
+        if kind == "port":
+            if hasattr(self, "_port_hub_follow"):
+                self._port_hub_follow(key, (x, game_z(z, H)))
+            if hasattr(self, "_naval_exits") and hasattr(self, "_splines_after_port"):
+                ex = self._naval_exits().get(key)
+                if ex is not None:
+                    self._splines_after_port(key, ex, (x, game_z(z, H)))
+        elif hasattr(self, "_land_hub_follow"):
+            self._land_hub_follow(key, kind, x, z)
 
     def _ref_note(self, key):
         refs = self.references(key)
@@ -1234,6 +1450,23 @@ def card_pictures_move(c, op):
         c.add(f"…and {len(keys) - 5} more state(s) had pictures moved; check a few of them the same way.")
 
 
+def describe_merge_many(p, op):
+    srcs = [str(x).upper() for x in (op.get("from") or [])]
+    into = (op.get("into") or "").upper()
+    return f"Merge {len(srcs)} state(s) into {p.state_name(into)}"
+
+
+def card_merge_many(c, op):
+    into = (op.get("into") or "").upper()
+    srcs = [str(x).upper() for x in (op.get("from") or [])]
+    c.where(into)
+    c.add(
+        f"Click {c.sname(into)}: it should now cover all provinces from {', '.join(srcs[:5])}"
+        + (f" and {len(srcs) - 5} more" if len(srcs) > 5 else "")
+        + ", and none of the merged states should exist separately."
+    )
+
+
 def describe_remove_state(p, op):
     return f"Remove the empty state {op['state'].upper()}"
 
@@ -1248,6 +1481,7 @@ EDITS = [
     Edit("give", apply=StateOps._op_give, describe=describe_give, card=card_give),
     Edit("locator", apply=StateOps._op_locator, describe=describe_locator, card=card_locator),
     Edit("merge", apply=StateOps._op_merge, describe=describe_merge, card=card_merge),
+    Edit("merge_many", apply=StateOps._op_merge_many, describe=describe_merge_many, card=card_merge_many),
     Edit("move", apply=StateOps._op_move, describe=describe_move, card=card_move),
     Edit("new_state", apply=StateOps._op_new_state, describe=describe_new_state, card=card_new_state),
     Edit(

@@ -1,0 +1,6 @@
+ship_type_frigate = {
+	ship_group = naval
+	modifier = {
+		ship_movement_speed_add = 10
+	}
+}

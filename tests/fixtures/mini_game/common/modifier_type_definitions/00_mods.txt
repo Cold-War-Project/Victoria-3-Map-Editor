@@ -1,0 +1,7 @@
+building_group_bg_agriculture_throughput_add = {
+	decimals = 1
+	percent = yes
+}
+state_infrastructure_add = {
+	decimals = 0
+}

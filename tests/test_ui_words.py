@@ -1,7 +1,9 @@
-"""Button words (docs/ui-plan.md, section 5): one word per meaning, checked in one place. Every button label in
-the page's code (web/js, web/viewer.html) and the Fix buttons the engine sends is listed, and the test fails
-on a word the plan replaced. The page also uses the app's own dialog, never the browser's confirm, prompt or
-alert (section 7)."""
+"""Button words & accessibility hygiene (Gate 4):
+- No non-writing button may say 'Save' (only actual disk-writing buttons: Save to mod, Save anyway,
+  Settings/Blender/Folder/Timing disk-save buttons, or Undo save).
+- No browser pop-ups (confirm/prompt/alert).
+- Every input, select and textarea has an accessible label.
+"""
 
 import os
 import re
@@ -9,18 +11,17 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
 
-# the words the plan replaced (the "Replaces" column), and what they became
 OLD = {
-    "Apply": "verb + what, e.g. Move them, Save the names",
+    "Apply": "verb + what, e.g. Move them, Add to change list",
     "Make it": "verb + what, e.g. Make the canal",
     "Do it": "verb + what, e.g. Fix it",
-    "Use this route": "Save the route",
+    "Use this route": "Add route to change list",
     "Merge them": "Merge",
     "Pick": "Pick on map",
     "Pick a country": "Pick on map",
     "Clear the line": "Cancel",
-    "Stop box": "Cancel (in the banner on the map)",
-    "Stop lasso": "Cancel (in the banner on the map)",
+    "Stop box": "Cancel",
+    "Stop lasso": "Cancel",
     "Start again": "Clear, or say what it does (Try again, Plan again)",
     "Put back": "Clear changes",
     "Throw all away": "Throw away all…",
@@ -31,6 +32,23 @@ OLD = {
     "Clear selection": "Clear",
 }
 OLD_START = ("Apply ", "Delete ", "Fix it for me")
+
+# Only buttons that actually write to disk (or jump to the Save workspace / undo a disk save) may contain "Save"
+ALLOWED_SAVE_LABELS = {
+    "3. Review & Save",
+    "Save to mod",
+    "Save anyway",
+    "Save game path",
+    "Save folder settings",
+    "Save Blender path",
+    "Save just for me",
+    "Save for this mod",
+    "Save timing",
+    "Undo the last save",
+    "Undo this save",
+    "Open Review & Save",
+    "Go to 3. Review & Save workspace",
+}
 
 BUTTON = re.compile(r"<button\b[^>]*>(.*?)</button>", re.S)
 LITERAL = re.compile(r'"([^"$`<>{}]*)"')
@@ -50,8 +68,6 @@ def read(path):
 
 
 def labels_in(text):
-    """Every label a <button> can show: its plain text, and the quoted words inside its ${...} parts (the two
-    sides of a ternary)."""
     out = []
     for m in BUTTON.finditer(text):
         inner = m.group(1)
@@ -72,7 +88,6 @@ def all_labels():
         rel = os.path.relpath(path, ROOT)
         text = read(path)
         found += [(rel, x) for x in labels_in(text)]
-        # labels given as data (Fix buttons on problems)
         found += [(rel, x) for x in re.findall(r'\blabel: "([^"]+)"', text)]
     for f in os.listdir(os.path.join(ROOT, "engine")):
         if f.endswith(".py"):
@@ -85,14 +100,19 @@ def test_button_words():
     found = all_labels()
     assert len(found) > 150, "the label finder found too few buttons"
     words = {x for _, x in found}
-    for new in ("Pick on map", "Throw away all…", "Review and save…", "Cancel", "Fix it"):
+    for new in ("Pick on map", "Throw away all…", "Cancel", "Fix it"):
         assert new in words, f"no button says {new!r}"
     bad = []
     for rel, x in found:
-        w = x.rstrip("…").strip()
+        w = x.rstrip("…").strip().replace("&amp;", "&")
         if w in OLD or x.startswith(OLD_START):
             bad.append(f"{rel}: {x!r} (use {OLD.get(w, 'a verb and what it does')})")
-    assert not bad, "old button words:\n" + "\n".join(sorted(set(bad)))
+        # Ban "Save" on all non-writing buttons (Design §3.1.D)
+        if re.search(r"\bsave\b", w, re.I):
+            cleaned = re.sub(r"\s+\d+$", "", w).strip()
+            if cleaned not in ALLOWED_SAVE_LABELS:
+                bad.append(f"{rel}: non-writing button says {x!r} (use 'Add to change list' or verb+object)")
+    assert not bad, "button word violations:\n" + "\n".join(sorted(set(bad)))
 
 
 def test_no_browser_popups():
@@ -105,8 +125,6 @@ def test_no_browser_popups():
 
 
 def test_inputs_have_labels():
-    """Every text box, number box, list and slider has a name a screen reader can read out (docs/ui-plan.md,
-    section 8): a <label for=...>, a <label> around it, or aria-label. A placeholder alone isn't one."""
     tag = re.compile(r"<(input|select|textarea)\b([^>]*)>", re.S)
     bad = []
     for path in sources():
@@ -114,15 +132,15 @@ def test_inputs_have_labels():
         fors = set(re.findall(r'<label[^>]*\bfor="([^"]+)"', text))
         for m in tag.finditer(text):
             attrs = m.group(2)
-            if re.search(r'type="(hidden|radio|checkbox|button|submit)"', attrs) and "<label" in text[max(0, m.start() - 200):m.start()]:
+            if re.search(r'type="(hidden|radio|checkbox|button|submit)"', attrs) and "<label" in text[max(0, m.start() - 200) : m.start()]:
                 continue
             if "aria-label" in attrs or "aria-labelledby" in attrs:
                 continue
             idm = re.search(r'\bid="([^"]+)"', attrs)
             if idm and idm.group(1) in fors:
                 continue
-            before = text[max(0, m.start() - 300):m.start()]
-            if before.rfind("<label") > before.rfind("</label>"):  # inside a <label>
+            before = text[max(0, m.start() - 300) : m.start()]
+            if before.rfind("<label") > before.rfind("</label>"):
                 continue
             line = text.count("\n", 0, m.start()) + 1
             bad.append(f"{os.path.relpath(path, WEB)}:{line}: <{m.group(1)}{attrs[:60]}")

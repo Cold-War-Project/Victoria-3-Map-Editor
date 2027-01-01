@@ -31,7 +31,7 @@ export function canalBuildingHtml() {
     <div class="rt-row"><label><input type="checkbox" id="edCbBuilt"> Stands at the start</label></div>
     ${pickerHtml({ id: "edCbCountry", kind: "country", label: "Owned at the start by", what: "that owns it at the start" })}
     <div class="sub">A building that stands at the start is written into the state's start-up building history.</div>
-    <div class="row" style="margin-top:6px"><button id="edCbApply" class="main">Save the building</button></div>`;
+    <div class="row" style="margin-top:6px"><button id="edCbApply" class="main">Add building to change list</button></div>`;
   return h;
 }
 export function canalBuildingWire(on) {

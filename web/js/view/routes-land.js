@@ -6,10 +6,11 @@ import { draw, provAt } from "../map/view.js";
 import { routePanel } from "./routes-sea.js";
 import { tip } from "../app/guide.js";
 import { ctx, view } from "../core/canvas.js";
-import { NONE } from "../core/mapdata.js";
+import { isNone } from "../core/mapdata.js";
+import { unwrapPolyline } from "../map/wrap.js";
 import { getJSON, postJSON } from "../core/api.js";
 // ---------- land routes (an estimate: armies really use the game's road and railway splines) ----------
-// Owner's picks 2026-12-05: road type picked per route; days from one in-game timing; inside Routes.
+// road type picked per route; days from one in-game timing; inside Routes.
 export const ROAD_NAMES = { railway: "Railway (×1)", paved: "Paved road (×1.25)", dirt: "Dirt road (×1.5)", none: "No roads (×2, ×4 in hills, mountains, jungle, wetland, desert, tundra, snow)" };
 export async function setRouteMode(m) {
   S.routeMode = m;
@@ -34,14 +35,20 @@ export function buildLandGraph() {
     const row = y * S.W;
     for (let x = 0; x < S.W; x++) {
       const i = S.pidx[row + x];
-      if (i === NONE) continue;
+      if (isNone(i)) continue;
       sx[i] += x; sy[i] += y; cnt[i]++;
       if (blocked[i]) continue;
       const r = S.pidx[row + (x + 1) % S.W];
-      if (r !== i && r !== NONE && !blocked[r]) pairs.add(i < r ? i * 65536 + r : r * 65536 + i);
+      if (r !== i && !isNone(r) && !blocked[r]) {
+        const lo = i < r ? i : r, hi = i < r ? r : i;
+        pairs.add((BigInt(lo) << 32n) | BigInt(hi));
+      }
       if (y + 1 < S.H) {
         const d = S.pidx[row + S.W + x];
-        if (d !== i && d !== NONE && !blocked[d]) pairs.add(i < d ? i * 65536 + d : d * 65536 + i);
+        if (d !== i && !isNone(d) && !blocked[d]) {
+          const lo = i < d ? i : d, hi = i < d ? d : i;
+          pairs.add((BigInt(lo) << 32n) | BigInt(hi));
+        }
       }
     }
   }
@@ -50,7 +57,7 @@ export function buildLandGraph() {
   const dist = (a, b) => { let dx = Math.abs(cx[a] - cx[b]); dx = Math.min(dx, S.W - dx); return Math.hypot(dx, cy[a] - cy[b]); };
   const adj = Array.from({ length: N }, () => []);
   for (const k of pairs) {
-    const a = Math.floor(k / 65536), b = k % 65536, d = dist(a, b);
+    const a = Number(k >> 32n), b = Number(k & 0xFFFFFFFFn), d = dist(a, b);
     adj[a].push([b, d, 0]); adj[b].push([a, d, 0]);
   }
   for (const [f, t, name] of S.LAND.crossings) {
@@ -184,19 +191,13 @@ export function landPanel(msg) {
   };
 }
 
-export function drawRoutes() {
+export function drawRoutes(shifts) {
   const s = view.scale;
+  const worldShifts = shifts || [-S.W, 0, S.W];
   const line = (pts, col, width, dash) => {
     if (!pts || pts.length < 2) return;
-    // unwrap across the east-west edge so the line stays continuous
-    const u = [pts[0].slice()];
-    for (let i = 1; i < pts.length; i++) {
-      let x = pts[i][0];
-      while (x - u[i - 1][0] > S.W / 2) x -= S.W;
-      while (u[i - 1][0] - x > S.W / 2) x += S.W;
-      u.push([x, pts[i][1]]);
-    }
-    for (const shift of [-S.W, 0, S.W]) {
+    const u = unwrapPolyline(pts, S.W);
+    for (const shift of worldShifts) {
       ctx.setLineDash([]); ctx.lineJoin = "round"; ctx.lineCap = "round";
       ctx.strokeStyle = "#000b"; ctx.lineWidth = (width + 2.5) / s;
       ctx.beginPath(); u.forEach((p, i) => (i ? ctx.lineTo(p[0] + shift, p[1]) : ctx.moveTo(p[0] + shift, p[1]))); ctx.stroke();
@@ -210,7 +211,7 @@ export function drawRoutes() {
     if (S.LROUTE && S.LROUTE.main) line(S.LROUTE.main.points, "#3df5a0", 3.5, false);
     S.landPick.forEach((e, i) => {
       ctx.fillStyle = i ? "#ff5b5b" : "#3df5a0"; ctx.strokeStyle = "#000"; ctx.lineWidth = 2 / s;
-      for (const shift of [-S.W, 0, S.W]) { ctx.beginPath(); ctx.arc(e.at[0] + shift, e.at[1], 6 / s, 0, 7); ctx.fill(); ctx.stroke(); }
+      for (const shift of worldShifts) { ctx.beginPath(); ctx.arc(e.at[0] + shift, e.at[1], 6 / s, 0, 7); ctx.fill(); ctx.stroke(); }
     });
     return;
   }
@@ -221,7 +222,7 @@ export function drawRoutes() {
   }
   S.routePick.forEach((e, i) => {
     ctx.fillStyle = i ? "#ff5b5b" : "#3df5a0"; ctx.strokeStyle = "#000"; ctx.lineWidth = 2 / s;
-    for (const shift of [-S.W, 0, S.W]) { ctx.beginPath(); ctx.arc(e.at[0] + shift, e.at[1], 6 / s, 0, 7); ctx.fill(); ctx.stroke(); }
+    for (const shift of worldShifts) { ctx.beginPath(); ctx.arc(e.at[0] + shift, e.at[1], 6 / s, 0, 7); ctx.fill(); ctx.stroke(); }
   });
 }
 

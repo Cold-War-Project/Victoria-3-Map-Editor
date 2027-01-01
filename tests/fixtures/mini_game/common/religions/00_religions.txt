@@ -1,0 +1,6 @@
+alpha_faith = {
+	color = { 200 200 40 }
+}
+beta_faith = {
+	color = { 40 200 200 }
+}

@@ -9,7 +9,7 @@
    "STATE_YEMEN"
   ],
   "steps": [
-   "Roads and railways live in gfx/map/spline_network/spline_network.splnet. If the game crashes while loading the map, or roads and railways are missing everywhere, close it and tell Claude: Claude will check error.log for spline lines.",
+   "Roads and railways live in gfx/map/spline_network/spline_network.splnet. If the game crashes while loading the map, or roads and railways are missing everywhere, close it and check error.log for spline lines.",
    "Zoom in on Yemen (split between Aden (ADE), Yemen (YEM); its town is Aden) and follow each of its roads and railways: they should keep to valleys, passes and coasts rather than running straight over hills and mountains, and each should still end at the same towns and buildings as before.",
    "Some links kept their old path because the new one was a long detour (see the edit's notes in the editor); those should look exactly as before."
   ]

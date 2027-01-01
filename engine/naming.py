@@ -32,6 +32,7 @@ DEFAULTS = {
         "strait_names": "localization/english/{prefix}map_editor_straits_l_english.yml",
         "canal_buildings": "common/buildings/{prefix}map_editor_canals.txt",
         "canal_locators": "gfx/map/map_object_data/{prefix}map_editor_canal_locators.txt",
+        "graphics_defines": "common/defines/{prefix}map_editor_graphics.txt",
     },
     "keys": {
         "hub_effect": "{prefix}map_editor_assign_hub_names",
@@ -60,6 +61,7 @@ DEFAULTS = {
         "strait_names": "# Names of straits, canals and canal buildings made with the map editor",
         "canal_buildings": "# Canal buildings made with the map editor. Building one opens its strait (strait = ...).",
         "canal_locators": "# Where canal models stand on the map, set with the map editor's canal route planner.",
+        "graphics_defines": "# City scale, grid tightness and road-avoidance overrides set with the map editor.",
         "trait_names": (
             "# Names of state traits made or renamed with the map editor.\n"
             '# A replace file, so it also overrides names the game already has ("# was:" gives the old name).'
@@ -71,7 +73,7 @@ DEFAULTS = {
 LABELS = {
     "prefix": (
         "Prefix",
-        "Put in front of new file names and script keys where {prefix} appears, e.g. cwp_ or tgm_. Can be empty.",
+        "Put in front of new file names and script keys where {prefix} appears, e.g. mymod_. Can be empty.",
     ),
     "files.state_names": (
         "State names file",
@@ -117,6 +119,10 @@ LABELS = {
         "Canal model places file",
         "Where canal models stand. Under gfx/map/map_object_data/, ending in .txt.",
     ),
+    "files.graphics_defines": (
+        "City scale defines file",
+        "City building scale, grid tightness and road avoidance overrides. Under common/defines/, ending in .txt.",
+    ),
     "keys.hub_effect": (
         "Hub names script key",
         "The name of the scripted effect. Letters, numbers and _ only.",
@@ -151,6 +157,10 @@ LABELS = {
         "Note at the top of the canal model places file",
         "Written when the file is made.",
     ),
+    "notes.graphics_defines": (
+        "Note at the top of the city scale defines file",
+        "Written when the file is made.",
+    ),
 }
 
 
@@ -177,7 +187,7 @@ def _nest(flat):
 
 def _read_json(path):
     try:
-        with open(path, "r", encoding="utf-8-sig") as f:
+        with open(path, encoding="utf-8-sig") as f:
             return json.load(f)
     except (OSError, ValueError):
         return {}
@@ -196,14 +206,85 @@ def local_values(mod):
 
 
 def load(mod):
-    """(effective nested settings, {setting: "default" | "mod" | "you"})."""
-    flat = flatten(DEFAULTS)
+    """(effective nested settings, {setting: "default" | "mod" | "you"}).
+    Untrusted entries in map_editor_settings.json (or local settings) that fail check() fall back
+    safely to DEFAULTS so a mod config can never escape the mod folder."""
+    defaults = flatten(DEFAULTS)
+    flat = dict(defaults)
     src = {k: "default" for k in flat}
     for layer, name in ((mod_values(mod), "mod"), (local_values(mod), "you")):
+        cand = dict(flat)
         for k, v in layer.items():
+            cand[k] = v
+        bad = check(cand)
+        for k, v in layer.items():
+            if k in bad:
+                continue
             flat[k] = v
             src[k] = name
+    # Final defense-in-depth pass across combined flat values
+    for bad_k in check(flat):
+        flat[bad_k] = defaults[bad_k]
+        src[bad_k] = "default"
     return _nest(flat), src
+
+
+LOC_LANGUAGES = (
+    "english",
+    "braz_por",
+    "french",
+    "german",
+    "japanese",
+    "korean",
+    "polish",
+    "russian",
+    "simp_chinese",
+    "spanish",
+    "turkish",
+)
+_LOC_SUFFIX_RE = re.compile(r"_l_(" + "|".join(LOC_LANGUAGES) + r")\.yml$", re.I)
+
+
+def lang_of_loc_path(path):
+    """Extract the Victoria 3 localization language from a .yml path (defaults to 'english')."""
+    m = _LOC_SUFFIX_RE.search((path or "").replace("\\", "/"))
+    return m.group(1).lower() if m else "english"
+
+
+def write_loc_file(existing_text, lang, entries, note="", blank_after_header=False):
+    """Centralized multi-language Victoria 3 localization YAML updater.
+
+    Ensures a matching `l_<lang>:` header (never hardcoding `l_english:`), preserves existing lines
+    and comments, and inserts/updates each `(key, value, comment)` entry cleanly.
+    `entries` is a dict `{key: value}` or iterable of `(key, value)` or `(key, value, comment)`.
+    """
+    lang = (lang or "english").lower()
+    t = existing_text or ""
+    if not t.strip():
+        sep = "\n\n" if blank_after_header else "\n"
+        t = f"l_{lang}:{sep}" + (note or "")
+    items = entries.items() if isinstance(entries, dict) else entries
+    for item in items:
+        if len(item) == 2:
+            key, value = item
+            comment = ""
+        else:
+            key, value, comment = item
+        safe = (value or "").replace('"', "'").strip()
+        pat = re.compile(r"^([ \t]*" + re.escape(key) + r':\d*\s*)"([^"\n]*)"[^\n]*\n?', re.M)
+        m = pat.search(t)
+        if m:
+            old = t[m.start() : m.end()]
+            if comment:
+                tail = f"  {comment}"
+            else:
+                keep = re.search(r'"\s*(#.*)$', old.rstrip("\n"))
+                tail = "  " + keep.group(1).replace('"', "") if keep else ""
+            t = t[: m.start()] + f' {key}: "{safe}"{tail}\n' + t[m.end() :]
+        else:
+            tail = f"  {comment}" if comment else ""
+            t = t.rstrip("\n") + f'\n {key}: "{safe}"{tail}\n'
+    return t
 
 
 def check(values):
@@ -212,18 +293,26 @@ def check(values):
     pre = values.get("prefix", "")
     if pre and not re.fullmatch(r"[A-Za-z0-9_]+", pre):
         bad["prefix"] = "Use letters, numbers and _ only."
+    loc_fields = ("files.state_names", "files.hub_names", "files.trait_names", "files.strait_names")
+    for k in loc_fields:
+        v = render(values.get(k, ""), prefix=pre).replace("\\", "/")
+        if (
+            not v.startswith("localization/")
+            or not _LOC_SUFFIX_RE.search(v)
+            or ".." in v
+            or v.startswith("/")
+            or ":" in v
+        ):
+            bad[k] = "Must start with localization/ and end with _l_<language>.yml (e.g. _l_english.yml)."
     want = {
-        "files.state_names": ("localization/", "_l_english.yml"),
-        "files.hub_names": ("localization/", "_l_english.yml"),
         "files.hub_script": ("common/scripted_effects/", ".txt"),
         "files.hub_on_actions": ("common/on_actions/", ".txt"),
         "files.trait_defs": ("common/state_traits/", ".txt"),
         "files.water_regions": ("common/strategic_regions/", ".txt"),
-        "files.trait_names": ("localization/", "_l_english.yml"),
         "files.strait_defs": ("common/strait_definitions/", ".txt"),
-        "files.strait_names": ("localization/", "_l_english.yml"),
         "files.canal_buildings": ("common/buildings/", ".txt"),
         "files.canal_locators": ("gfx/map/map_object_data/", ".txt"),
+        "files.graphics_defines": ("common/defines/", ".txt"),
     }
     for k, (start, end) in want.items():
         v = render(values.get(k, ""), prefix=pre).replace("\\", "/")
@@ -264,23 +353,34 @@ def save_mod(mod, flat):
         },
         **data,
     )
-    with open(os.path.join(mod, MOD_FILE), "w", encoding="utf-8", newline="\n") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-        f.write("\n")
+    target = os.path.join(mod, MOD_FILE)
+    tmp = f"{target}.{os.getpid()}.vic3map.tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        os.replace(tmp, target)
+    finally:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
 
 
 def save_local(mod, flat):
     """Keep exactly these settings as the user's own for this mod (empty: forget them)."""
-    s = _read_json(settings.FILE)
     key = os.path.normcase(os.path.abspath(mod))
-    allm = s.setdefault("mod_naming", {})
     data = _nest({k: v for k, v in flat.items() if k in LABELS})
-    if data:
-        allm[key] = data
-    else:
-        allm.pop(key, None)
-    with open(settings.FILE, "w", encoding="utf-8") as f:
-        json.dump(s, f, indent=2, ensure_ascii=False)
+
+    def _apply(s):
+        allm = s.setdefault("mod_naming", {})
+        if data:
+            allm[key] = data
+        else:
+            allm.pop(key, None)
+
+    settings.update(_apply)
 
 
 class Naming:

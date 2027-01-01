@@ -1,11 +1,13 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=63", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "vic3map"
-version = "0.1.0"
-description = "Offline map and starting-setup editor for Victoria 3 mods, in the web browser."
+version = "2.0.0"
+description = "Offline studio map and starting-setup editor for Victoria 3 mods, in the web browser."
+readme = "README.md"
+license = {text = "GPL-3.0-or-later"}
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24",
@@ -24,21 +26,27 @@ vic3map = "map:main"
 
 [tool.setuptools]
 py-modules = ["map"]
-packages = ["engine"]
+packages = ["engine", "engine.blender", "web", "manual"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+"engine.blender" = ["*.py"]
+"web" = ["*.html", "css/*.css", "js/*.js", "js/*/*.js"]
+"manual" = ["*.html", "*.pdf", "*.json", "img/*.webp", "img/dark/*.webp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra"
 markers = [
-    "sandbox: needs the game and the CWP Map Sandbox mod (read only); skipped when missing",
+    "sandbox: needs the game and a local test mod (read only); skipped when missing",
     "browser: drives the editor in Chromium with Playwright",
 ]
 
 [tool.ruff]
 line-length = 110
 target-version = "py310"
-extend-exclude = ["cache", "backups", "Unsaved edits", "Renders", "Test cards"]
+extend-exclude = ["cache", "backups", "Unsaved edits", "Renders", "Test cards", "dist", "build"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

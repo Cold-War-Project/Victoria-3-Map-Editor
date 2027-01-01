@@ -1,6 +1,6 @@
-"""Saving a picture of part of the map, so Claude can look at an area (PLAN.md Next list item 7).
+"""Saving a picture of part of the map, for offline inspection and sharing.
 
-Owner's picks (2026-12-05): pictures go in the Map editor's Renders folder; state names, state and country
+pictures go in the Map editor's Renders folder; state names, state and country
 borders, straits and canals and the naval route lines are drawn on top; command only (no browser button).
 
     python map.py --mod "My Mod copy" render --states STATE_EGYPT STATE_SINAI --mode seazones
@@ -47,7 +47,7 @@ def _hash_col(key, light=False):
 
 
 def _mix(c, w, f):
-    return tuple(int(a * (1 - f) + b * f) for a, b in zip(c, w))
+    return tuple(int(a * (1 - f) + b * f) for a, b in zip(c, w, strict=False))
 
 
 def _font(size):
@@ -124,7 +124,7 @@ def _lens_colours(p, lid, opt, ids, kind):
         nums = np.array([float(v) for v in vals if isinstance(v, (int, float))] or [0.0])
         lo, hi = np.percentile(nums, 5), np.percentile(nums, 95)
         hi = hi if hi > lo else lo + 1
-        for v, k in zip(vals, kind):
+        for v, k in zip(vals, kind, strict=False):
             if not isinstance(v, (int, float)):
                 out.append(SEA if k == "sea" else LAKE if k == "lake" else NOSTATE)
                 continue
@@ -134,7 +134,7 @@ def _lens_colours(p, lid, opt, ids, kind):
         title = f"{r.get('title') or lid} (5%-95% range {lo:,.4g} to {hi:,.4g} {r.get('unit') or ''})"
     else:
         cat = {c["value"]: tuple(c["color"]) for c in r.get("categories") or []}
-        for v, k in zip(vals, kind):
+        for v, k in zip(vals, kind, strict=False):
             out.append(cat.get(v) or (SEA if k == "sea" else LAKE if k == "lake" else NOSTATE))
         title = r.get("title") or lid
     return out, title
@@ -194,11 +194,11 @@ def _colours(p, mode, uniq, kind, st, ow, ids):
     elif mode == "states":
         cols = [
             SEA if k == "sea" else LAKE if k == "lake" else _hash_col(s) if s else NOSTATE
-            for k, s in zip(kind, st)
+            for k, s in zip(kind, st, strict=False)
         ]
     elif mode == "owners":
         cols = []
-        for k, t in zip(kind, ow):
+        for k, t in zip(kind, ow, strict=False):
             c = p.countries.get(t, {}).get("color") if t else None
             cols.append(SEA if k == "sea" else LAKE if k == "lake" else tuple(c[:3]) if c else NOSTATE)
     elif mode == "seazones":
@@ -208,7 +208,7 @@ def _colours(p, mode, uniq, kind, st, ow, ids):
             if not s["is_sea"] and s.get("naval_exit_id"):
                 exit_sea[k] = sea_by_id.get(str(s["naval_exit_id"]))
         cols = []
-        for k, s in zip(kind, st):
+        for k, s in zip(kind, st, strict=False):
             if k == "sea":
                 cols.append(_vivid(s or "sea"))
             elif k == "lake":
@@ -232,8 +232,8 @@ def _draw_borders(img, inv, kind, st, ow, scale):
     """Province edges (when zoomed in), state borders in dark grey and country borders in black."""
     st_idx = {k: n for n, k in enumerate(sorted({s for s in st if s}))}
     ow_idx = {k: n for n, k in enumerate(sorted({t for t in ow if t}))}
-    st_a = np.array([st_idx.get(s, -1 - (k != "land")) for s, k in zip(st, kind)], dtype=np.int32)[inv]
-    ow_a = np.array([ow_idx.get(t, -1 - (k != "land")) for t, k in zip(ow, kind)], dtype=np.int32)[inv]
+    st_a = np.array([st_idx.get(s, -1 - (k != "land")) for s, k in zip(st, kind, strict=False)], dtype=np.int32)[inv]
+    ow_a = np.array([ow_idx.get(t, -1 - (k != "land")) for t, k in zip(ow, kind, strict=False)], dtype=np.int32)[inv]
 
     def edges(a):
         e = np.zeros(a.shape, bool)
@@ -323,7 +323,7 @@ def _draw_names(d, p, at, x0, y0, inv, uniq, st, scale, font, small):
             continue
         rows.append((px, s, ns_))
     rows.sort(reverse=True)
-    for px, s, ns_ in rows[:150]:
+    for _px, s, ns_ in rows[:150]:
         mask = np.isin(inv, ns_)
         ys, xs = np.nonzero(mask[::2, ::2])
         if not len(ys):

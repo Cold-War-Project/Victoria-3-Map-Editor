@@ -4,9 +4,10 @@ import { $, JSON_POST, esc, fmt } from "../core/dom.js";
 import { status } from "../map/load.js";
 import { draw, provAt } from "../map/view.js";
 import { landPanel, routeSwitch, routeSwitchWire } from "./routes-land.js";
-import { toggleEdit } from "../edit/edit.js";
+import { editPanel } from "../edit/panel.js";
 import { tip } from "../app/guide.js";
-import { NONE } from "../core/mapdata.js";
+import { isNone } from "../core/mapdata.js";
+import { wrappedMidX } from "../map/wrap.js";
 import { getJSON, postJSON } from "../core/api.js";
 // ---------- ship routes ----------
 // The game builds its sea routes when it starts (a grid over open water plus coast contours);
@@ -18,7 +19,6 @@ export const TICKS_PER_DAY = 4;  // a fleet moves its speed in map units each ti
 export async function toggleRoutes() {
   S.routeOn = !S.routeOn;
   $("routesBtn").classList.toggle("on", S.routeOn);
-  if (S.routeOn && S.editOn) await toggleEdit();
   if (S.routeOn) {
     if (!S.NAV) {
       status("<span>Loading the sea routes…</span>");
@@ -29,7 +29,7 @@ export async function toggleRoutes() {
     if (!S.NG) buildNavGrid();
     status(S.routeMode === "land" ? "<span>Land routes: click a start state, then an end state.</span>" : "<span>Ship routes: click a start, then an end.</span>");
     routePanel();
-  }
+  } else if (S.editOn) editPanel();  // closing Routes brings the selection back
   draw();
 }
 
@@ -40,7 +40,7 @@ export function buildNavGrid() {
   for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) {
     const x = Math.min(S.W - 1, cx * RG + (RG >> 1)), y = Math.min(S.H - 1, cy * RG + (RG >> 1));
     const i = S.pidx[y * S.W + x];
-    if (i !== NONE && S.D.ptype[i] === 1) { water[cy * GW + cx] = 1; gprov[cy * GW + cx] = i; }
+    if (!isNone(i) && S.D.ptype[i] === 1) { water[cy * GW + cx] = 1; gprov[cy * GW + cx] = i; }
   }
   const nodes = S.NAV.nodes, nN = nodes.length, total = N0 + nN;
   const extra = new Map();  // node -> [[other, cost, canal key or ""]]
@@ -51,7 +51,7 @@ export function buildNavGrid() {
   };
   const xy = (n) => (n < N0 ? [(n % GW) * RG + (RG >> 1), Math.floor(n / GW) * RG + (RG >> 1)] : [nodes[n - N0][1], nodes[n - N0][2]]);
   const dist = (a, b) => { const p = xy(a), q = xy(b); let dx = Math.abs(p[0] - q[0]); dx = Math.min(dx, S.W - dx); return Math.hypot(dx, p[1] - q[1]); };
-  const isWaterPx = (x, y) => { x = ((Math.round(x) % S.W) + S.W) % S.W; y = Math.round(y); if (y < 0 || y >= S.H) return false; const i = S.pidx[y * S.W + x]; return i !== NONE && S.D.ptype[i] === 1; };
+  const isWaterPx = (x, y) => { x = ((Math.round(x) % S.W) + S.W) % S.W; y = Math.round(y); if (y < 0 || y >= S.H) return false; const i = S.pidx[y * S.W + x]; return !isNone(i) && S.D.ptype[i] === 1; };
   // the file's links
   for (const [a, b] of S.NAV.links) link(N0 + a, N0 + b, dist(N0 + a, N0 + b), "");
   // each file node joins the nearest water cell (if it can see it over water)
@@ -65,7 +65,7 @@ export function buildNavGrid() {
       const g = gy * GW + gx;
       if (!water[g]) continue;
       const d = dist(N0 + k, g);
-      if (d < bd && isWaterPx((x + xy(g)[0]) / 2, (y + xy(g)[1]) / 2)) { bd = d; best = g; }
+      if (d < bd && isWaterPx(wrappedMidX(x, xy(g)[0], S.W), (y + xy(g)[1]) / 2)) { bd = d; best = g; }
     }
     if (best >= 0) link(N0 + k, best, bd, "");
   }
@@ -311,7 +311,7 @@ export function routePanel(msg) {
   const cal = S.NAV.calibration;
   h += `<h3>Days</h3><p class="hint">Days = distance ÷ (speed × 4): a fleet moves its speed in map units each tick, and a day has 4 ticks (the game shows speed 9 as "36.0/day"). Rounded up to whole days, like the game's station list.
     Distance = port to its sea zone's node + the sea route × ${S.SEA_STRETCH.toFixed(3)} (the game's sea lanes bend a little more than this route) + the sea zone's node to the port.
-    ${cal && cal.note ? esc(cal.note) : "The 1.045 was fitted to 27 travel times from Liverpool in a CWP game (1 Jan 1946); most come out within a day or two."}</p>`;
+    ${cal && cal.note ? esc(cal.note) : "The 1.045 was fitted to 27 travel times from Liverpool in-game; most come out within a day or two."}</p>`;
   if (cal && cal.stretch) h += `<button id="rtUncal">Go back to the fitted 1.045</button>`;
   if (S.ROUTE && S.ROUTE.main) h += `<div class="rt-row">This route took <input aria-label="Days" type="number" id="rtDays" min="1" step="0.25"> days in game <button id="rtCal">Save timing</button></div>`;
   h += `<p class="hint">Distance is in map pixels (the game's distance unit, as in "1.20K Distance" in its travel time tooltip). Straits and canals count as normal water (the game's canal and charted water multipliers are both 1.0). Ship speeds are the base ship_movement_speed_add from common/ship_types; propulsion upgrades and modifiers aren't counted. A fleet moves at its slowest ship's speed.</p>`;
@@ -349,7 +349,7 @@ export function setup() {
   S.canalOn = false;  // the canal route planner is open (step 3)
   S.routeOn = false; S.NAV = null; S.NG = null; S.ROUTE = null; S.routePick = [];
   // The game's sea lanes bend more than a straight grid route: its distances came out 4.5% longer
-  // (fitted 2026-12-05 to 27 travel times in a CWP game). Changed by "Save timing".
+  // (fitted to 27 in-game ship travel times). Changed by "Save timing".
   S.SEA_STRETCH = 1.045;
   $("routesBtn").onclick = toggleRoutes;
 }

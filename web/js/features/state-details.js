@@ -22,7 +22,7 @@ export const bname = (k) => pretty(String(k || "").replace(/^building_/, ""));
 export function svHtml(key, part) {
   const s = key && S.D.states.find((x) => x.key === key);
   if (!s || s.sea) return "";
-  let h = `<div class="edbox" id="edSVBox">`;
+  let h = `<div class="edbox" id="edSVBox-${esc(part)}">`;
   if (!S.SV || S.SV.state !== key) {
     if (S.svLoading !== key) loadSV(key);
     return h + `<div class="busy">Reading ${esc(s.name)}…</div></div>`;
@@ -47,7 +47,7 @@ export function svHtml(key, part) {
     <div class="rt-row" style="margin-top:6px">Subsistence <select aria-label="Subsistence" id="edSVSub" style="flex:1">${opt([...new Set([d.subsistence_building, ...o.subsistence].filter(Boolean))], d.subsistence_building, bname)}</select></div>
     <div class="rt-row">Naval exit <select aria-label="Naval exit" id="edSVExit" style="flex:1"><option value="">none</option>${o.seas.map((x) => `<option value="${x.id}"${x.id === d.naval_exit_id ? " selected" : ""}>${esc(x.name)} (${x.id})</option>`).join("")}</select></div>
     <div class="sub">${S.SV.port ? "It has a port: the naval exit is the sea its ships sail into (its naval lane follows)." : "It has no port, so a naval exit does nothing until it gets one (Port box)."}</div>
-    <div class="row" style="margin-top:6px"><button id="edSVNums" class="main">Save land and resources</button><button id="edSVReset">Clear changes</button></div>`;
+    <div class="row" style="margin-top:6px"><button id="edSVNums" class="main">Add land &amp; resources to change list</button><button id="edSVReset">Clear changes</button></div>`;
   if (part !== "people") return h + `</div>`;
   if (!S.SV.has_history) h += `<div class="sub">Nobody owns it at the start, so it has no start-up history for homelands or claims.</div>`;
   else {
@@ -60,7 +60,7 @@ export function svHtml(key, part) {
       <div class="chips">${d.claims.map((c, n) => `<span class="chip">${esc(cname(c))}<button data-svclaimoff="${n}" title="Remove" aria-label="Remove ${esc(cname(c))}">×</button></span>`).join("") || `<span class="sub">nobody</span>`}</div>
       <div class="rt-row"><input aria-label="Add a country" type="text" id="edSVClaimAdd" list="edSVTags" placeholder="add a country…" style="flex:1"><button id="edSVClaimBtn">Add</button></div>
       <datalist id="edSVTags">${o.countries.filter((c) => !d.claims.includes(c.tag)).map((c) => `<option value="${esc(c.name)} (${esc(c.tag)})">`).join("")}</datalist>
-      <div class="row" style="margin-top:6px"><button id="edSVPeople" class="main">Save homelands and claims</button></div>`;
+      <div class="row" style="margin-top:6px"><button id="edSVPeople" class="main">Add homelands &amp; claims to change list</button></div>`;
   }
   return h + `</div>`;
 }
@@ -88,7 +88,7 @@ export function svWire(on) {
   sel("edSVResAdd", (v) => d.resources.push({ type: v, discovered: 0, undiscovered: 10, other: [] }));
   on("edSVHomeBtn", () => { const v = $("edSVHomeAdd").value.trim(); if (!S.SV.options.cultures.includes(v)) { S.editMsg = `No culture called "${v}".`; return editPanel(); } keep(); d.homelands.push(v); again(); });
   on("edSVClaimBtn", () => {
-    const v = $("edSVClaimAdd").value.trim(), m = v.match(/\(([A-Z0-9]{3})\)$/), tag = m ? m[1] : v.toUpperCase();
+    const v = $("edSVClaimAdd").value.trim(), m = v.match(/\(([A-Z0-9_]{2,6})\)$/), tag = m ? m[1] : v.toUpperCase();
     if (!S.SV.options.countries.some((c) => c.tag === tag)) { S.editMsg = `No country called "${v}".`; return editPanel(); }
     keep(); d.claims.push(tag); again();
   });
@@ -105,9 +105,9 @@ export function svWire(on) {
 }
 // what this part of the page does when the page starts
 export function setup() {
-  registerBox({ id: "state-land", tab: "state", order: 10, title: "Name, land and resources", help: "The state's name, arable land, resources and naval exit.", guide: "g-statepage", open: true, empty: "Select a land state first: <b>Shift</b>+click one of its provinces on the map.",
+  registerBox({ id: "state-land", tab: "state", order: 10, title: "Name, land and resources", help: "The state's name, arable land, resources and naval exit.", guide: "g-statepage", open: true, empty: "Select a land state first: <b>Double-Click</b> one of its provinces on the map.",
     html: (ctx) => svHtml(ctx.guessKey, "land"), wire: svWire });
-  registerBox({ id: "state-claims", tab: "state", order: 20, title: "Homelands and claims", help: "Whose homeland the state is, and which countries claim it.", guide: "g-statepage", empty: "Select a land state first: <b>Shift</b>+click one of its provinces on the map.",
+  registerBox({ id: "state-claims", tab: "state", order: 20, title: "Homelands and claims", help: "Whose homeland the state is, and which countries claim it.", guide: "g-statepage", empty: "Select a land state first: <b>Double-Click</b> one of its provinces on the map.",
     html: (ctx) => svHtml(ctx.guessKey, "people"), wire: svWire });
   onEvent("edit:refresh", () => { S.SV = null; });
   S.SV = null; S.svLoading = null; S.svDraft = null;

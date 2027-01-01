@@ -5,6 +5,7 @@ import { $, esc } from "../core/dom.js";
 import { draw } from "../map/view.js";
 import { ctx, mapPoint, view } from "../core/canvas.js";
 import { pIndex } from "../core/mapdata.js";
+import { wrapX } from "../map/wrap.js";
 import { getJSON } from "../core/api.js";
 export async function toggleStraits() {
   S.showStraits = !S.showStraits;
@@ -18,16 +19,16 @@ export function straitLegend() {
   if (!S.showStraits || !S.ADJ) { L.style.display = "none"; return; }
   const n = (f) => S.ADJ.filter(f).length;
   const nat = n((a) => a.strait && a.strait.kind === "natural"), art = n((a) => a.strait && a.strait.kind === "artificial");
-  const row = (col, dash, label, desc, count) => count ? `<div><span class="ln${dash ? " dash" : ""}" style="border-color:${col}"></span><b>${label}</b> (${count})<br><span class="desc">${desc}</span></div>` : "";
+  const row = (cls, dash, label, desc, count) => count ? `<div><span class="ln ln-${cls}${dash ? " dash" : ""}"></span><b>${label}</b> (${count})<br><span class="desc">${desc}</span></div>` : "";
   L.classList.toggle("short", S.straitLegendShort);
-  L.innerHTML = `<b>Straits and crossings</b> <a href="#" id="slToggle" style="float:right;margin-left:10px;color:var(--accent)">${S.straitLegendShort ? "show more" : "show less"}</a>
-    ${row(ADJ_COLOURS.canal, false, "Natural strait", "Named strait in common/strait_definitions with type = natural, e.g. Gibraltar, Bosporus. Its file sets blockade rules and grievance.", nat)}
-    ${row(ADJ_COLOURS.canal, true, "Artificial canal", "Named canal with type = artificial: Suez, Panama, Kiel. Man-made, so usually opened by building the canal in game.", art)}
-    ${row(ADJ_COLOURS.canal, false, "Named, no definition", "canal_… type with no matching strait definition.", n((a) => a.type.startsWith("canal") && !a.strait))}
-    ${row(ADJ_COLOURS.sea, false, "Sea crossing", "Armies can cross the water between these two land provinces.", n((a) => a.type === "sea"))}
-    ${row(ADJ_COLOURS.river, false, "River crossing", "", n((a) => a.type === "river"))}
-    ${row(ADJ_COLOURS.impassable, false, "Impassable", "Blocks movement between the two provinces.", n((a) => a.type === "impassable"))}
-    ${row(ADJ_COLOURS.other, false, "Special / other", "Type 'special' (only Jan Mayen): no game file or doc says what it does differently. Probably a link that keeps the island joined to its state.", n((a) => !ADJ_COLOURS[a.type] && !a.type.startsWith("canal")))}
+  L.innerHTML = `<b>Straits and crossings</b> <a href="#" id="slToggle" class="accent-link float-end">${S.straitLegendShort ? "show more" : "show less"}</a>
+    ${row("canal", false, "Natural strait", "Named strait in common/strait_definitions with type = natural, e.g. Gibraltar, Bosporus. Its file sets blockade rules and grievance.", nat)}
+    ${row("canal", true, "Artificial canal", "Named canal with type = artificial: Suez, Panama, Kiel. Man-made, so usually opened by building the canal in game.", art)}
+    ${row("canal", false, "Named, no definition", "canal_… type with no matching strait definition.", n((a) => a.type.startsWith("canal") && !a.strait))}
+    ${row("sea", false, "Sea crossing", "Armies can cross the water between these two land provinces.", n((a) => a.type === "sea"))}
+    ${row("river", false, "River crossing", "", n((a) => a.type === "river"))}
+    ${row("impassable", false, "Impassable", "Blocks movement between the two provinces.", n((a) => a.type === "impassable"))}
+    ${row("other", false, "Special / other", "Type 'special' (only Jan Mayen): no game file or doc says what it does differently. Probably a link that keeps the island joined to its state.", n((a) => !ADJ_COLOURS[a.type] && !a.type.startsWith("canal")))}
     <div class="desc">Hover a line for details; click it to see it in the panel.</div>`;
   L.style.display = "block";
   $("slToggle").onclick = (e) => { e.preventDefault(); S.straitLegendShort = !S.straitLegendShort; straitLegend(); };
@@ -36,11 +37,12 @@ export function straitLegend() {
 export function straitAt(ev) {
   if (!S.showStraits || !S.ADJ) return null;
   const [mx, my] = mapPoint(ev);
+  const wx = wrapX(mx, S.W);
   const lim = 6 / view.scale; let best = null, bd = lim;
   for (const a of S.ADJ) {
     if (!a.p1 || !a.p2) continue;
     for (const shift of [-S.W, 0, S.W]) {
-      const x = mx - shift, [x1, y1] = a.p1, [x2, y2] = a.p2, dx = x2 - x1, dy = y2 - y1;
+      const x = wx - shift, [x1, y1] = a.p1, [x2, y2] = a.p2, dx = x2 - x1, dy = y2 - y1;
       const t = Math.max(0, Math.min(1, ((x - x1) * dx + (my - y1) * dy) / (dx * dx + dy * dy || 1)));
       const d = Math.hypot(x - (x1 + t * dx), my - (y1 + t * dy));
       if (d < bd) { bd = d; best = a; }
@@ -71,6 +73,11 @@ export function straitPanel(a) {
       <div>Land ends: ${sn(s.first_land_endpoint)}, ${sn(s.second_land_endpoint)}</div>
       <div>Sea ends: ${s.first_sea_endpoint}, ${s.second_sea_endpoint}</div></div>`;
   else if (a.type === "special") h += `<p class="hint">What 'special' does in the game isn't documented anywhere in the game files. This one links two provinces of the same state.</p>`;
+  if (S.editOn && $("edInfo")) {
+    $("edInfo").innerHTML = `<div class="sec-card"><div class="row"><b class="grow">${esc(straitName(a) || "Crossing")}</b><button type="button" class="ghost small" id="stInfoClose" aria-label="Dismiss crossing info">✕</button></div>${h}</div>`;
+    if ($("stInfoClose")) $("stInfoClose").onclick = () => { $("edInfo").innerHTML = ""; };
+    return;
+  }
   $("panel").innerHTML = h;
 }
 // strait end points that aren't on (or near) their own province: checked here because it needs the map picture
@@ -120,7 +127,8 @@ export function drawStraits(dpr) {
     for (const p of [a.p1, a.p2]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p[0], p[1], 3.5 / s, 0, 7); ctx.fill(); }
     const named = a.type.startsWith("canal_") ? straitName(a) + (dashed ? " (canal)" : "") : "";
     const label = named || (a.comment && a.comment !== "None" ? a.comment : "");
-    if (label && (s > 1.2 || named)) {
+    const layer5HandlesStrait = !!(S.layers && S.layers.labels && s >= 2.5 && a.strait);
+    if (label && (s > 1.2 || named) && !layer5HandlesStrait) {
       ctx.font = `${(named ? 13 : 12) / s}px Segoe UI`; ctx.fillStyle = named ? "#ffd24a" : "#fff"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3 / s;
       const mx = (a.p1[0] + a.p2[0]) / 2 + 6 / s, my = (a.p1[1] + a.p2[1]) / 2;
       ctx.strokeText(label, mx, my); ctx.fillText(label, mx, my);

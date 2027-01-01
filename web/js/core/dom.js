@@ -5,7 +5,7 @@ export const JSON_POST = { "Content-Type": "application/json" };
 export const fmt = (n) => (n || 0).toLocaleString("en-GB");
 export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Every drop-down and suggestion list is shown in alphabetical order of what it shows (owner's wish,
-// 2026-12-05), except lists marked keep-order (ordered on purpose: by distance, by group, fixed choices).
+// earlier), except lists marked keep-order (ordered on purpose: by distance, by group, fixed choices).
 // Empty-valued options ("add a crop…", "none") stay at the top.
 export const LIST_SEL = "datalist, select:not(.keep-order)";
 export const listCollator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
@@ -27,7 +27,7 @@ export function sortLists(root) {
   [...(root.matches && root.matches(LIST_SEL) ? [root] : []), ...root.querySelectorAll(LIST_SEL)].forEach(sortList);
 }
 // each changed list is sorted once per batch of changes, and the moves the sorting itself makes are ignored
-// (before 2026-12-05 evening every moved option set off another sort of its list: a long freeze on big lists)
+// (avoiding every moved option set off another sort of its list: a long freeze on big lists)
 export const listObserver = new MutationObserver((ms) => {
   const lists = new Set(), roots = new Set();
   for (const m of ms) for (const n of m.addedNodes) {

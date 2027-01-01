@@ -1,0 +1,16 @@
+BUILDINGS = {
+	s:REGION_BETA = {
+		region_state:BBBB = {
+			create_building = {
+				building = "custom_factory"
+				add_ownership = {
+					country = {
+						country = "c:BBBB"
+						levels = 6
+					}
+				}
+				reserves = 1
+			}
+		}
+	}
+}

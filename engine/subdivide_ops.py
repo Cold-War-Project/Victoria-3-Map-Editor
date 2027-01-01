@@ -1,6 +1,6 @@
 """More provinces: cut each selected land province into pieces of about a chosen size (part of the Workspace).
 
-Owner's idea (2026-12-05): more, smaller provinces where fronts matter (the inner German border, Korea,
+more, smaller provinces where fronts matter (the inner German border, Korea,
 Vietnam, Israel/Palestine ...), so a moving front takes smaller bites of a state; any modder picks where.
 
   {"op": "subdivide", "provinces": ["x123456", ...], "size": 150}
@@ -16,12 +16,13 @@ don't change. Deterministic, so replaying the edit gives the same pieces (colour
 
 import numpy as np
 
+from .coords import picture_row
 from .errors import EditError
 from .pdx import prov_id
 from .province_ops import cid, cint
 from .registry import Edit, Route
 
-MAX_PROVINCES = 65000  # the editor's browser side numbers provinces in 16 bits
+MAX_PROVINCES = 250000  # adaptive Uint16/Uint32 browser index supports >65,535 provinces
 
 
 def _components(mask):
@@ -29,7 +30,7 @@ def _components(mask):
     lab = np.zeros(mask.shape, np.int32)
     n = 0
     H, W = mask.shape
-    for y0, x0 in zip(*np.nonzero(mask)):
+    for y0, x0 in zip(*np.nonzero(mask), strict=False):
         if lab[y0, x0]:
             continue
         n += 1
@@ -108,7 +109,7 @@ class SubdivideOps:
                         continue
                     cy, cx = np.nonzero(comp == part)
                     votes = {}
-                    for yy, xx in zip(cy, cx):
+                    for yy, xx in zip(cy, cx, strict=False):
                         for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                             a, b = yy + dy, xx + dx
                             if 0 <= a < grid.shape[0] and 0 <= b < grid.shape[1]:
@@ -123,7 +124,7 @@ class SubdivideOps:
             keep = None
             mine = sorted([p for p in pics if p["locator"] == pid], key=lambda p: p["kind"] != "city")
             for p in mine:
-                px, py = int(p["x"]), H - 1 - int(p["z"])
+                px, py = int(p["x"]), picture_row(p["z"], H)
                 if (
                     y0 <= py < y0 + grid.shape[0]
                     and x0 <= px < x0 + grid.shape[1]
@@ -141,7 +142,9 @@ class SubdivideOps:
                     continue
                 new = cid(self._new_colour(op, f"{pid}:{j}"))
                 m = lab == j
-                pm[ys[m], xs[m]] = cint(new)
+                ny, nx = ys[m], xs[m]
+                pm[ny, nx] = cint(new)
+                self._set_new_bbox(cint(new), int(ny.min()), int(ny.max()) + 1, int(nx.min()), int(nx.max()) + 1)
                 self._province_added(new, pid)
                 made += 1
             detail.append(f"{pid} ({area} px) into {len(used)} ({min(sizes)}-{max(sizes)} px)")
@@ -181,7 +184,7 @@ class SubdivideOps:
 
 
 class SliverOps:
-    """Tidy up tiny provinces (owner's pick 2026-12-05): merge each land province of at most max_px pixels into
+    """Tidy up tiny provinces: merge each land province of at most max_px pixels into
     the neighbour it shares the longest border with, if that neighbour is land in the same state with the same
     owner. Islands (no such neighbour), slivers on a border between countries and locator provinces (city, port,
     farm, mine, wood) are left alone and listed.
@@ -197,7 +200,7 @@ class SliverOps:
         want = {prov_id(x) for x in scope} if scope else None
         found, kept = [], {"island or other owner": 0, "locator": 0}
         H, W = pm.shape
-        for c, n in zip(cols.tolist(), counts.tolist()):
+        for c, n in zip(cols.tolist(), counts.tolist(), strict=False):
             if n > max_px:
                 continue
             pid = cid(c)
@@ -217,7 +220,7 @@ class SliverOps:
                     if v != c:
                         votes[v] = votes.get(v, 0) + 1
             best = None
-            for v, k in sorted(votes.items(), key=lambda kv: -kv[1]):
+            for v, _k in sorted(votes.items(), key=lambda kv: -kv[1]):
                 nb = cid(v)
                 if (
                     self._kind(nb) == "land"
@@ -231,6 +234,134 @@ class SliverOps:
             else:
                 kept["island or other owner"] += 1
         return found, kept
+
+    def hygiene(self, scope=None):
+        """Classify disconnected land provinces in O(W*H) using bbox-cropped scans:
+        - newly_fragmented: became multi-piece compared to base provinces.png (high priority)
+        - landlocked_stray: pre-existing extra land pieces surrounded by same-state + same-owner land
+        - coastal_archipelago: extra pieces touching sea/lake (informational only, never auto-repaired)
+        """
+        self.ensure_replayed()
+        pm = self.pm()
+        base_pm = self._pm_base_arr if getattr(self, "_pm_base_arr", None) is not None else pm
+        H, W = pm.shape
+        want = {prov_id(x) for x in scope} if scope else None
+
+        # Single-pass bbox table (reuses workspace _bboxes when available, else computes in O(W*H))
+        bboxes = getattr(self, "_bboxes", None)
+        if not bboxes:
+            bboxes = {}
+            cols_arr = np.unique(pm)
+            if want is not None:
+                cols_arr = np.array([c for c in cols_arr.tolist() if cid(c) in want], dtype=np.int32)
+            for c in cols_arr.tolist():
+                ys, xs = np.nonzero(pm == c)
+                if len(ys):
+                    bboxes[int(c)] = (int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1)
+
+        def _components_in_bbox(arr, color_int, bb):
+            y0, y1, x0, x1 = bb
+            y0 = max(0, y0)
+            y1 = min(H, y1)
+            x0 = max(0, x0)
+            x1 = min(W, x1)
+            if y1 <= y0 or x1 <= x0:
+                return []
+            sub = arr[y0:y1, x0:x1]
+            lys, lxs = np.nonzero(sub == color_int)
+            if len(lys) < 2:
+                return []
+            wraps_x = x0 == 0 and x1 == W
+            pts = set(zip((lys + y0).tolist(), (lxs + x0).tolist(), strict=False))
+            comps = []
+            while pts:
+                seed = next(iter(pts))
+                stack = [seed]
+                pts.remove(seed)
+                comp = []
+                while stack:
+                    cy, cx = stack.pop()
+                    comp.append((cy, cx))
+                    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                        ny = cy + dy
+                        if not (0 <= ny < H):
+                            continue
+                        nx = (cx + dx) % W if wraps_x else cx + dx
+                        if (ny, nx) in pts:
+                            pts.remove((ny, nx))
+                            stack.append((ny, nx))
+                comps.append(comp)
+            comps.sort(key=len, reverse=True)
+            return comps
+
+        base_bboxes = getattr(self, "_base_bboxes", None) or bboxes
+        newly_fragmented = []
+        landlocked_stray = []
+        coastal_archipelago = []
+
+        for c, bb in list(bboxes.items()):
+            pid = cid(c)
+            if want is not None and pid not in want:
+                continue
+            if self._kind(pid) != "land" or pid not in self.pstate:
+                continue
+            comps = _components_in_bbox(pm, c, bb)
+            if len(comps) <= 1:
+                continue
+            base_bb = base_bboxes.get(c, bb)
+            base_comps = _components_in_bbox(base_pm, c, base_bb) if base_pm is not pm else comps
+            is_new = len(comps) > max(1, len(base_comps))
+            my_state = self.pstate.get(pid)
+            my_owner = self.powner.get(pid)
+            extra = comps[1:]
+            has_landlocked_repair = False
+            all_touch_water = True
+            for comp in extra:
+                touches_water = False
+                same_nb = False
+                for cy, cx in comp:
+                    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                        ny, nx = cy + dy, (cx + dx) % W
+                        if not (0 <= ny < H):
+                            continue
+                        v = int(pm[ny, nx])
+                        if v == c:
+                            continue
+                        nb = cid(v)
+                        nb_kind = self._kind(nb)
+                        if nb_kind in ("sea", "lake"):
+                            touches_water = True
+                        elif nb_kind == "land" and self.pstate.get(nb) == my_state and self.powner.get(nb) == my_owner:
+                            same_nb = True
+                if not touches_water:
+                    all_touch_water = False
+                    if same_nb:
+                        has_landlocked_repair = True
+            rec = {
+                "province": pid,
+                "state": my_state,
+                "state_name": self.p.state_name(my_state),
+                "owner": my_owner or "",
+                "pieces": len(comps),
+                "extra_px": sum(len(x) for x in extra),
+                "can_repair": has_landlocked_repair,
+            }
+            if is_new:
+                newly_fragmented.append(rec)
+            elif all_touch_water:
+                rec["can_repair"] = False
+                coastal_archipelago.append(rec)
+            elif has_landlocked_repair:
+                landlocked_stray.append(rec)
+            else:
+                rec["can_repair"] = False
+                coastal_archipelago.append(rec)
+
+        return {
+            "newly_fragmented": newly_fragmented,
+            "landlocked_stray": landlocked_stray,
+            "coastal_archipelago": coastal_archipelago,
+        }
 
     def _op_tidy_slivers(self, op):
         max_px = int(op.get("max_px") or 0)
@@ -248,6 +379,7 @@ class SliverOps:
                 continue  # its neighbour was merged away just now; the next tidy-up catches it
             ys, xs = self._where(f["province"])
             pm[ys, xs] = cint(f["into"])
+            self._expand_bbox(cint(f["into"]), int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1)
             self._province_removed(f["province"], f["into"])
             done.append(f)
         self.note(
@@ -311,8 +443,17 @@ EDITS = [
 
 
 def _slivers_route(r):
-    found, kept = r.ws.slivers(int(r.body.get("max_px") or 6), r.body.get("provinces") or None)
+    raw = r.body.get("max_px")
+    try:
+        max_px = 6 if raw is None or raw == "" else int(raw)
+    except (TypeError, ValueError) as e:
+        raise EditError("max_px must be a whole number.") from e
+    found, kept = r.ws.slivers(max_px, r.body.get("provinces") or None)
     return {"found": found, "kept": kept}
+
+
+def _hygiene_route(r):
+    return r.ws.hygiene(r.body.get("provinces") or None)
 
 
 ROUTES = [
@@ -322,5 +463,12 @@ ROUTES = [
         method="POST",
         workspace=True,
         no_project=(400, {"error": "No mod open."}),
-    )
+    ),
+    Route(
+        "/api/hygiene",
+        _hygiene_route,
+        method="POST",
+        workspace=True,
+        no_project=(400, {"error": "No mod open."}),
+    ),
 ]

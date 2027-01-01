@@ -5,7 +5,7 @@ A snapshot holds, for one case:
 - a hash of each changed binary file, and of the edited province picture,
 - the plain-words notes and describe() title of each edit,
 - the test card steps the edits would get,
-- the checker's new and fixed problems (what Review and save shows),
+- the checker's new and fixed problems (what Check and save shows),
 - or the error the edit raised.
 Paths are written relative to <MOD> and <GAME>, and today's date as <TODAY>, so goldens don't depend on
 where the folders are or what day it is.

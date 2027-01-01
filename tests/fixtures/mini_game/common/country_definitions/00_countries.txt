@@ -1,0 +1,15 @@
+AAA = {
+	color = { 200 40 40 }
+	country_type = recognized
+	tier = kingdom
+	cultures = { alpha_culture }
+	capital = STATE_ALPHA
+}
+
+BBBB = {
+	color = { 40 80 200 }
+	country_type = recognized
+	tier = kingdom
+	cultures = { beta_culture }
+	capital = REGION_BETA
+}

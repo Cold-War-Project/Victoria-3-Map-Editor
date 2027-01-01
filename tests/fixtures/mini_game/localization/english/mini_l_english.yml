@@ -1,0 +1,11 @@
+﻿l_english:
+ STATE_ALPHA:0 "Alpha"
+ REGION_BETA:0 "Beta Region"
+ STATE_MINI_SEA:0 "Mini Sea"
+ AAA:0 "Alphia"
+ AAA_ADJ:0 "Alphian"
+ BBBB:0 "Betaland"
+ BBBB_ADJ:0 "Betalandic"
+ HUB_NAME_STATE_ALPHA_city:0 "Alpha City"
+ HUB_NAME_REGION_BETA_city:0 "Beta Town"
+ ship_type_frigate:0 "Frigate"

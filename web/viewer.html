@@ -1,115 +1,386 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-theme-pref="system">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Victoria 3 Map Editor</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/viewer.css">
 </head>
 <body>
-<header>
-  <h1>Victoria 3 Map Editor</h1>
-  <span class="proj" id="projname">No mod open</span>
-  <div class="modes" id="modes">
-    <button data-mode="provinces">Provinces</button>
-    <button data-mode="states">States</button>
-    <button data-mode="owners" class="on">Owners</button>
-    <button data-mode="population">Population</button>
-    <button data-mode="terrain" title="The real ground: height (shaded hills), rivers and towns. Used to plan canals.">Terrain</button>
-    <button data-mode="changes">Changes</button>
-    <select aria-label="More map modes" class="keep-order" id="lensSel" title="More map modes"><option value="">More…</option></select>
-    <button id="straitsBtn" title="Draw the straits and other crossings from adjacencies.csv">Straits</button>
-    <button id="routesBtn" title="Find the fastest ship or army route between two places">Routes</button>
-  </div>
-  <div class="search">
-    <input aria-label="Search" type="text" id="search" placeholder="Search a state, city, country, resource, culture…" autocomplete="off">
-    <div id="results"></div>
-  </div>
-  <div class="spacer"></div>
-  <span class="sub" id="editLabel"></span>
-  <button id="editBtn" title="Move provinces between states and more. Nothing is written until you save.">Edit</button>
-  <button id="guidebtn" title="How to use the map editor">Guide</button>
-  <button id="setbtn" title="How the editor names the files, script keys and notes it makes in this mod">Mod settings</button>
-  <button id="openbtn">Open a mod…</button>
-</header>
-<main>
-  <div id="mapwrap"><canvas id="map"></canvas><div id="mapbanner" role="status" aria-live="polite"></div><div id="legend"></div><div id="straitLegend"></div></div>
-  <aside id="panel">
-    <h2>Welcome</h2>
-    <p class="hint">Click anywhere on the map to see that state and province.</p>
-    <p class="hint">Scroll to zoom. Drag to move the map.</p>
-  </aside>
-</main>
-<footer id="status" role="status" aria-live="polite"><span>Loading…</span></footer>
+<div id="app">
+  <!-- ===== TOP BAR (44px fixed, proven 1280x720 zero-overflow budget) ===== -->
+  <header class="topbar" role="banner">
+    <div class="tb-left">
+      <div class="brand-dot" aria-hidden="true">V3</div>
+      <button type="button" class="mod-btn" id="modBtn" title="Switch or copy mod">
+        <span class="mod-name" id="projname">No mod open</span>
+        <span class="mod-path" id="modPath"></span>
+      </button>
+      <span class="pill" id="modBadge" hidden>Editable</span>
+    </div>
 
+    <nav class="tb-center" role="tablist" aria-label="Workspaces">
+      <button type="button" class="ws-tab active" id="wsTab-map" role="tab" aria-selected="true" data-ws="map">1. Map</button>
+      <button type="button" class="ws-tab" id="wsTab-data" role="tab" aria-selected="false" data-ws="data">2. Data</button>
+      <button type="button" class="ws-tab" id="wsTab-review" role="tab" aria-selected="false" data-ws="review">3. Review &amp; Save <span class="badge-count" id="pendingBadge" hidden>0</span><span class="prob-dot" id="problemDot" title="Mod has detected issues" hidden></span></button>
+    </nav>
+
+    <div class="tb-right">
+      <span class="sr-only" id="editLabel"></span>
+      <button type="button" class="cmd-btn" id="cmdBtn" aria-label="Search or run command (Ctrl+K)" title="Search states, provinces, countries, or commands (Ctrl+K)">
+        <span>Search…</span><kbd class="kbd">Ctrl+K</kbd>
+      </button>
+      <div class="hist-group">
+        <button type="button" class="icon-btn" id="tbUndo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>↶</button>
+        <button type="button" class="icon-btn" id="tbRedo" aria-label="Redo" title="Redo (Ctrl+Y)" disabled>↷</button>
+        <button type="button" class="icon-btn hist-chev" id="tbHist" aria-label="History stack" title="History stack" disabled>▾</button>
+        <div id="histPop" class="hud-card hist-pop" hidden></div>
+      </div>
+      <button type="button" class="icon-btn" id="guidebtn" aria-label="Open manual in new tab" title="Open illustrated manual in a new browser tab">?</button>
+      <button type="button" class="icon-btn" id="setbtn" aria-label="Settings" title="Settings, Theme, Naming &amp; Blender">⚙</button>
+    </div>
+  </header>
+
+  <!-- ===== MAIN STAGE (3 Workspaces) ===== -->
+  <main class="stage">
+    <!-- Workspace 1: Map -->
+    <section class="workspace active" id="ws-map" aria-label="Map workspace">
+      <nav class="mode-rail" aria-label="Map domains">
+        <button type="button" class="rail-btn active" data-domain="borders" aria-pressed="true" title="Borders &amp; Ownership: state borders, country ownership, brushes">
+          <span class="ico" aria-hidden="true">⬡</span><span>Borders</span>
+        </button>
+        <button type="button" class="rail-btn" data-domain="provinces" aria-pressed="false" title="Provinces &amp; Terrain: straight knife, pixel brush, subdivide, hygiene, terrain">
+          <span class="ico" aria-hidden="true">✂</span><span>Provs</span>
+        </button>
+        <button type="button" class="rail-btn" data-domain="water" aria-pressed="false" title="Water &amp; Maritime: lakes, seas, ports, straits, sea lanes, canals">
+          <span class="ico" aria-hidden="true">⚓</span><span>Water</span>
+        </button>
+        <button type="button" class="rail-btn" data-domain="towns" aria-pressed="false" title="Towns &amp; Hubs: hub names, tethered locators, city scale &amp; road width">
+          <span class="ico" aria-hidden="true">⌂</span><span>Towns</span>
+        </button>
+        <button type="button" class="rail-btn" data-domain="roads" aria-pressed="false" title="Roads &amp; Logistics: road/railway splines, route testers">
+          <span class="ico" aria-hidden="true">═</span><span>Roads</span>
+        </button>
+        <div class="rail-spacer"></div>
+        <button type="button" class="rail-btn" id="railChecklist" aria-expanded="false" title="Step-by-step modding checklists">
+          <span class="ico" aria-hidden="true">☑</span><span>Steps</span>
+        </button>
+      </nav>
+
+      <div class="tool-strip" role="toolbar" aria-label="Map tools">
+        <button type="button" class="tool-btn active" id="toolSelect" data-tool="select" title="Select provinces (V)">↖</button>
+        <button type="button" class="tool-btn" id="toolBox" data-tool="box" title="Box select (M)">▭</button>
+        <button type="button" class="tool-btn" id="toolLasso" data-tool="lasso" title="Lasso select (L)">◌</button>
+        <div class="tool-sep" aria-hidden="true"></div>
+        <button type="button" class="tool-btn" id="toolStateBrush" data-tool="state_brush" data-for-domain="borders" title="State Brush (B)">🖌</button>
+        <button type="button" class="tool-btn" id="toolOwnerBrush" data-tool="owner_brush" data-for-domain="borders" title="Owner Brush (Shift+B)">⚑</button>
+        <button type="button" class="tool-btn" id="toolEyedropper" data-tool="eyedropper" data-for-domain="borders" title="Eyedropper (I or Alt+Click)">💧</button>
+        <button type="button" class="tool-btn" id="toolKnife" data-tool="knife" data-for-domain="provinces" title="Straight Knife (C)">╱</button>
+        <button type="button" class="tool-btn" id="toolPixelBrush" data-tool="pixel_brush" data-for-domain="provinces" title="Pixel / Border Brush">✎</button>
+        <button type="button" class="tool-btn" id="toolTerrainBrush" data-tool="terrain_brush" data-for-domain="provinces" title="Terrain Brush">⛰</button>
+        <button type="button" class="tool-btn" id="toolHubDrag" data-tool="hub_drag" data-for-domain="towns" title="Drag Hub Pictures &amp; Tethers">📍</button>
+        <div class="tool-sep" aria-hidden="true"></div>
+        <button type="button" class="tool-btn" id="straitsBtn" title="Toggle Straits &amp; Crossings overlay">⇄</button>
+        <button type="button" class="tool-btn" id="routesBtn" title="Test Ship or Army Route">🧭</button>
+      </div>
+
+      <div id="mapwrap" class="canvas-area">
+        <canvas id="map"></canvas>
+        <button type="button" class="insp-edge-toggle" id="inspToggle" aria-expanded="true" title="Collapse Inspector">▶</button>
+        <div id="canvasVeil" class="canvas-veil" hidden><span class="canvas-veil-pill" id="canvasVeilText">Loading terrain…</span></div>
+
+        <!-- Top-center single active-tool / warning banner -->
+        <div id="mapbanner" class="map-banner" role="status" aria-live="polite"></div>
+
+        <!-- Compact map-mode pill bar (top-left) -->
+        <div class="modes-bar" id="modes" role="group" aria-label="Map view modes">
+          <button type="button" data-mode="owners" class="on" aria-pressed="true" title="Country ownership (1)">Owners</button>
+          <button type="button" data-mode="states" aria-pressed="false" title="State regions (2)">States</button>
+          <button type="button" data-mode="provinces" aria-pressed="false" title="Individual provinces">Provinces</button>
+          <button type="button" data-mode="terrain" aria-pressed="false" title="Real ground relief, rivers and towns">Terrain</button>
+          <button type="button" data-mode="population" aria-pressed="false" title="Population density">Pop</button>
+          <button type="button" data-mode="changes" aria-pressed="false" title="Compare with vanilla or another folder">Changes</button>
+          <select aria-label="More map modes" class="keep-order" id="lensSel" title="Lenses and checks"><option value="">Lenses…</option></select>
+        </div>
+
+        <!-- Bottom-left slot: Layers & Opacity + Step-by-step Checklist -->
+        <div class="slot-bl">
+          <div id="checkCard" class="hud-card check-card" role="region" aria-label="Step-by-step checklist" hidden></div>
+          <div id="layersWrap">
+            <div id="layersPop" class="hud-card layers-pop" role="region" aria-label="Map layers">
+              <label class="lay-row">Hillshade <input type="range" id="layHillshade" aria-label="Hillshade opacity" min="0" max="100" step="5" value="0"><span id="layHillshadeVal">0%</span></label>
+              <label class="lay-chk"><input type="checkbox" id="layShoreline"> Shoreline boundary</label>
+              <label class="lay-chk"><input type="checkbox" id="layLabels" checked> Map labels</label>
+              <label class="lay-chk"><input type="checkbox" id="layProvLabels"> Province IDs (at 6x+)</label>
+              <label class="lay-chk"><input type="checkbox" id="layProvBorders"> Province borders (1x–1.5x)</label>
+              <label class="lay-chk"><input type="checkbox" id="layCityFootprints"> City footprints &amp; railways <span id="layerOverlapBadge"></span></label>
+            </div>
+            <button type="button" id="layersBtn" aria-expanded="false" aria-controls="layersPop">Layers</button>
+          </div>
+        </div>
+
+        <!-- Bottom-right slot: Legend, Collapsible Minimap, Zoom Pill -->
+        <div class="slot-br">
+          <div id="legend" class="hud-card"></div>
+          <div id="straitLegend" class="hud-card"></div>
+          <div id="minimapWrap" class="hud-card minimap" hidden>
+            <canvas id="minimapCanvas" width="164" height="78" aria-label="World minimap"></canvas>
+          </div>
+          <div class="zoom-pill" id="zoomPill" role="group" aria-label="Zoom controls">
+            <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+            <span id="zoomPct" class="zoom-pct">100%</span>
+            <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="zoomFit" title="Fit whole world">Fit</button>
+            <button type="button" id="zoomOne" title="1:1 pixel zoom">1:1</button>
+            <button type="button" id="minimapBtn" aria-expanded="false" title="Toggle Minimap">Map</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="splitter" id="inspSplitter" role="separator" aria-orientation="vertical" aria-label="Resize Inspector"></div>
+      <aside id="panel" class="inspector" aria-label="Inspector">
+        <h2>Welcome</h2>
+        <p class="hint">Click anywhere on the map to inspect or edit.</p>
+      </aside>
+    </section>
+
+    <!-- Workspace 2: Data (States & Countries) -->
+    <section class="workspace" id="ws-data" aria-label="Data workspace">
+      <div class="data-left" id="dataLeft">
+        <div class="data-map-head">
+          <strong id="dataMapTitle">State Preview</strong>
+          <button type="button" class="small" id="dataHideMap">Hide Map</button>
+        </div>
+        <div class="data-map-wrap"><canvas id="dataMapCanvas"></canvas></div>
+        <div class="data-map-foot" id="dataMapHint">Click a row on the right to focus a state or country.</div>
+      </div>
+      <div class="splitter" id="dataSplitter" role="separator" aria-orientation="vertical" aria-label="Resize Data split"></div>
+      <div class="data-right" id="dataRight">
+        <div class="data-toolbar" id="dataToolbar"></div>
+        <div class="subtabs" id="dataSubtabs" role="tablist" aria-label="State sheet sections" hidden></div>
+        <div class="data-scroll" id="dataBody"></div>
+        <div class="draft-bar" id="dataDraftBar" hidden></div>
+      </div>
+    </section>
+
+    <!-- Workspace 3: Review & Save -->
+    <section class="workspace" id="ws-review" aria-label="Review and Save workspace">
+      <div class="rev-left" id="revLeft">
+        <div class="rev-map-head">
+          <div class="seg-group" role="group" aria-label="Review map mode">
+            <button type="button" class="small primary" id="revModePending">Pending Changes Map</button>
+            <button type="button" class="small" id="revModeCompare">Compare vs Vanilla / Folder</button>
+          </div>
+          <select aria-label="Compare against" id="revAgainst" class="keep-order" hidden></select>
+        </div>
+        <div class="rev-map-wrap"><canvas id="revMapCanvas"></canvas></div>
+        <div class="rev-map-foot" id="revMapSummary">No pending changes yet.</div>
+      </div>
+      <div class="rev-right" id="revRight">
+        <div class="rev-scroll" id="revBody"></div>
+        <div class="save-footer" id="revFooter"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== BOTTOM STATUS BAR (24px fixed) ===== -->
+  <footer id="status" class="statusbar" role="status" aria-live="polite">
+    <span class="st-tool" id="stTool">Select (V) · Drag to pan · Space+Drag / Middle-Drag pans anywhere</span>
+    <span class="st-coords" id="stCoords" title="Vic3 Z = H - y for locators, adjacencies, splines, and canals. Note: naval_network.txt uses H - 1 - y.">PNG — · Vic3 Z —</span>
+    <span class="st-hover" id="stHover">Ready</span>
+  </footer>
+</div>
+
+<!-- ===== DIALOGS ===== -->
+
+<!-- Merged Landing Screen, First-Run Game Folder Setup & Async Safe Copy -->
 <dialog id="overlay" class="win" aria-labelledby="openTitle">
-  <div class="card">
-    <h2 id="openTitle">Open a mod</h2>
-    <div class="sub">The map is read from the mod's files on top of the game's own files. Nothing is changed unless you use Edit and save.</div>
-    <div class="tip">Pick the mod you want to look at or edit. Tip: edit a copy of your mod first, so your real mod stays safe while you try things. <a data-guide="g-start">More in the guide</a></div>
-    <div class="modlist" id="modlist"><span class="busy">Looking for mods…</span></div>
-    <div class="sub" style="margin-bottom:6px">Or paste the full path of a mod folder:</div>
-    <div class="row"><input aria-label="Mod folder" type="text" id="custompath" placeholder="C:\…\Victoria 3\mod\My mod"><button id="customopen">Open</button></div>
-    <div class="err" id="openerr"></div>
-    <div class="row" style="justify-content:flex-end;margin-top:10px"><button id="closeopen" style="display:none">Cancel</button></div>
+  <div class="card modal-lg">
+    <div class="dlg-head">
+      <h2 id="openTitle">Open a mod</h2>
+      <button type="button" id="closeopen" class="ghost" hidden>Close</button>
+    </div>
+    <div class="dlg-body" id="openBody">
+      <!-- First-Run Game Folder Setup (shown when game install is missing) -->
+      <div id="firstRunBox" class="note-box warn" hidden>
+        <h3>First-Run Setup: Locate Victoria 3</h3>
+        <p>Victoria 3 was not found automatically (common with custom Steam libraries, Xbox/MS Store, or Linux). Paste the path to Victoria 3's <code>game</code> folder (the one containing <code>map_data/provinces.png</code>):</p>
+        <div class="row">
+          <input aria-label="Victoria 3 game folder" type="text" id="firstRunGame" placeholder="C:\Program Files (x86)\Steam\steamapps\common\Victoria 3\game" class="grow">
+          <button type="button" id="firstRunSave" class="primary">Save game path</button>
+        </div>
+        <div class="err" id="firstRunErr"></div>
+      </div>
+
+      <!-- Mod Picker + Recents + Submod Layering -->
+      <div id="modPickerBox">
+        <div class="row">
+          <input aria-label="Filter mods" type="text" id="modSearch" placeholder="Filter mods by name or folder…" class="grow" autocomplete="off">
+          <button type="button" id="safeCopyToggle">Safe Copy…</button>
+        </div>
+        <div id="safeCopyBox" class="sec-card" hidden>
+          <h3>Create an Editable Safe Copy</h3>
+          <div class="sub">Copies a mod into your Victoria 3 mod folder without <code>.git/</code> and assigns a fresh unique <code>metadata.json</code> ID so your original stays untouched.</div>
+          <div class="field-row"><label for="scSource">Source mod</label><select id="scSource" aria-label="Source mod"></select></div>
+          <div class="field-row"><label for="scName">New copy name</label><input type="text" id="scName" aria-label="New copy name" placeholder="My Mod (Editable Copy)"></div>
+          <div id="scProg" class="sub" hidden></div>
+          <div class="err" id="scErr"></div>
+          <div class="row end">
+            <button type="button" id="scCancel" hidden>Cancel copy</button>
+            <button type="button" id="scStart" class="primary">Start Safe Copy</button>
+            <button type="button" id="scOpen" class="primary" hidden>Open new copy</button>
+          </div>
+        </div>
+        <div id="recentsSection" hidden>
+          <h3>Recent mods</h3>
+          <div class="modlist" id="recentlist"></div>
+        </div>
+        <h3>Installed mods</h3>
+        <div class="modlist" id="modlist"><span class="busy">Looking for mods…</span></div>
+        <details id="submodDetails">
+          <summary>Submod layering (optional base mods)</summary>
+          <div class="sub">Select one or more read-only base mods to layer underneath the mod you open.</div>
+          <div id="baseModsList" class="base-mods-list"></div>
+        </details>
+        <div class="sub">Or paste any mod folder path:</div>
+        <div class="row">
+          <input aria-label="Mod folder path" type="text" id="custompath" placeholder="C:\…\Victoria 3\mod\My mod" class="grow">
+          <button type="button" id="customopen" class="primary">Open folder</button>
+        </div>
+      </div>
+      <div class="err" id="openerr"></div>
+    </div>
   </div>
 </dialog>
 
-<dialog id="startscreen" class="win" aria-label="Welcome"><div class="card">
-  <h1 style="margin:0 0 4px">Victoria 3 Map Editor</h1>
-  <div class="sub" style="margin-bottom:14px">See your mod's map and starting setup, and change states, owners and city names, without touching the game's own files.</div>
-  <div class="startchoices">
-    <button id="startgo" class="main"><b>Go straight to the map</b><span>Open a mod and start looking around.</span></button>
-    <button id="startguide"><b>Read the guide first</b><span>How everything works, step by step. Open it any time with Guide in the top bar.</span></button>
+<!-- Search & Command Palette (Ctrl+K) -->
+<dialog id="cmdmodal" class="win" aria-labelledby="cmdTitle">
+  <div class="card modal-md">
+    <div class="dlg-head">
+      <h2 id="cmdTitle">Search &amp; Commands</h2>
+      <button type="button" id="cmdClose" class="ghost">Close</button>
+    </div>
+    <div class="dlg-body">
+      <input aria-label="Search states, provinces, countries, or commands" type="text" id="search" placeholder="Type a state, province ID, country, resource, culture, or command…" autocomplete="off" class="cmd-input">
+      <div id="results" class="cmd-list" role="listbox" aria-label="Search results"></div>
+    </div>
   </div>
-  <label class="startopt"><input type="checkbox" id="startagain"> Show this screen when the app starts</label>
-</div></dialog>
+</dialog>
 
-<dialog id="guidemodal" class="win" aria-label="Guide"><div class="card">
-  <div class="guidetop">
-    <h2 style="margin:0;flex:1">Guide</h2>
-    <label class="sub"><input type="checkbox" id="guidestart"> Start screen</label>
-    <button id="guideclose">Close</button>
+<!-- Keyboard & Mouse Cheat Sheet (?) -->
+<dialog id="keysmodal" class="win" aria-labelledby="keysTitle">
+  <div class="card modal-md">
+    <div class="dlg-head">
+      <h2 id="keysTitle">Keyboard &amp; Mouse Shortcuts</h2>
+      <button type="button" id="keysClose" class="ghost">Close</button>
+    </div>
+    <div class="dlg-body">
+      <table class="grid">
+        <tbody>
+          <tr><td><kbd class="kbd">Space + Drag</kbd> / <kbd class="kbd">Middle Drag</kbd></td><td>Pan the map inside any active tool without cancelling it</td></tr>
+          <tr><td><kbd class="kbd">Click</kbd> / <kbd class="kbd">Shift+Click</kbd></td><td>Select single province / Add or toggle province</td></tr>
+          <tr><td><kbd class="kbd">Double-Click</kbd></td><td>Select whole state (<kbd class="kbd">Ctrl</kbd>: owner slice, <kbd class="kbd">Alt</kbd>: whole country)</td></tr>
+          <tr><td><kbd class="kbd">V</kbd> / <kbd class="kbd">M</kbd> / <kbd class="kbd">L</kbd></td><td>Select / Box Select / Lasso Select</td></tr>
+          <tr><td><kbd class="kbd">B</kbd> / <kbd class="kbd">C</kbd> / <kbd class="kbd">I</kbd></td><td>State/Owner Brush / Straight Knife / Eyedropper (<kbd class="kbd">Alt+Click</kbd> during Brush)</td></tr>
+          <tr><td><kbd class="kbd">[</kbd> / <kbd class="kbd">]</kbd></td><td>Decrease / Increase brush radius</td></tr>
+          <tr><td><kbd class="kbd">1</kbd> / <kbd class="kbd">2</kbd></td><td>Switch map mode to Owners / States</td></tr>
+          <tr><td><kbd class="kbd">Ctrl+Z</kbd> / <kbd class="kbd">Ctrl+Y</kbd></td><td>Undo / Redo (local draft undo when Spline Planner is open)</td></tr>
+          <tr><td><kbd class="kbd">Ctrl+S</kbd></td><td>Open 3. Review &amp; Save workspace</td></tr>
+          <tr><td><kbd class="kbd">Ctrl+K</kbd> or <kbd class="kbd">/</kbd></td><td>Open Search &amp; Command Palette</td></tr>
+          <tr><td><kbd class="kbd">Esc</kbd></td><td>Unwind one step: dialog → active tool/pick → selection</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
-  <div class="guidewrap"><nav id="guidenav"></nav><div id="guidebody"><span class="busy">Loading the guide…</span></div></div>
-  <div class="row" style="justify-content:space-between;margin-top:8px"><button id="guideprev">← Back</button><button id="guidenext">Next →</button></div>
-</div></dialog>
+</dialog>
 
-<dialog id="trmodal" class="win" aria-labelledby="trtitle"><div class="card">
-  <h2 id="trtitle">Make a new state trait</h2>
-  <div class="sub" id="trsub"></div>
-  <div id="trbody"></div>
-  <div class="err" id="trerr"></div>
-  <div class="row" style="justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
-    <button id="trdelete" class="danger" style="margin-right:auto">Remove the trait…</button>
-    <button id="trapply" class="main">Save the trait</button>
-    <button id="trclose">Cancel</button>
+<!-- Trait Editor Dialog -->
+<dialog id="trmodal" class="win" aria-labelledby="trtitle">
+  <div class="card modal-md">
+    <div class="dlg-head">
+      <h2 id="trtitle">Make a new state trait</h2>
+      <button type="button" id="trclose" class="ghost">Cancel</button>
+    </div>
+    <div class="dlg-body">
+      <div class="sub" id="trsub"></div>
+      <div id="trbody"></div>
+      <div class="err" id="trerr"></div>
+      <div class="row end">
+        <button type="button" id="trdelete" class="danger-btn">Remove the trait…</button>
+        <button type="button" id="trapply" class="primary">Add to change list</button>
+      </div>
+    </div>
   </div>
-</div></dialog>
+</dialog>
 
-<dialog id="setmodal" class="win" aria-labelledby="setTitle"><div class="card">
-  <h2 id="setTitle">Mod settings: naming</h2>
-  <div class="sub" id="setsub"></div>
-  <div class="tip">Set these once so every file the editor makes follows your mod's own naming rules. If you're happy with the editor's defaults, you don't need to change anything. <a data-guide="g-settings">More in the guide</a></div>
-  <div id="setbody"></div>
-  <div class="err" id="seterr"></div>
-  <div class="row" style="justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
-    <button id="setforget">Forget my own settings</button>
-    <button id="setlocal" class="main" title="Saved on this computer only, for this mod. Wins over the mod's file.">Save just for me</button>
-    <button id="setmod" title="Saved in the mod folder (map_editor_settings.json), so a team can share it.">Save for this mod</button>
-    <button id="setclose">Close</button>
-  </div>
-</div></dialog>
+<!-- Settings Dialog (Theme, Naming, Folders & Safety, Blender, Diagnostics & Stop) -->
+<dialog id="setmodal" class="win" aria-labelledby="setTitle">
+  <div class="card modal-lg">
+    <div class="dlg-head">
+      <h2 id="setTitle">Settings</h2>
+      <button type="button" id="setclose" class="ghost">Close</button>
+    </div>
+    <div class="dlg-body">
+      <div class="sec-card">
+        <h3>Appearance</h3>
+        <div class="row">
+          <button type="button" data-theme-pick="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-pick="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-theme-pick="system" aria-pressed="true" class="primary">System</button>
+        </div>
+      </div>
 
-<dialog id="modal" class="win" aria-labelledby="modaltitle"><div class="card">
-  <h2 id="modaltitle">Change list</h2>
-  <div class="sub" id="modalsub"></div>
-  <textarea aria-label="Text" id="modaltext" readonly></textarea>
-  <div class="row" style="justify-content:flex-end;margin-top:10px">
-    <span id="copied" class="sub" style="align-self:center"></span>
-    <button id="copybtn">Copy to clipboard</button><button id="modalclose">Close</button>
+      <div class="sec-card">
+        <h3>Folders &amp; Safety</h3>
+        <div class="field-row"><label for="setGameDir">Victoria 3 game folder</label><input type="text" id="setGameDir" aria-label="Victoria 3 game folder" class="grow"></div>
+        <div class="field-row"><label for="setModDir">Mod folder</label><input type="text" id="setModDir" aria-label="Mod folder" class="grow"></div>
+        <div class="sub" id="setProtectedInfo">Steam Workshop, Victoria 3's install folder, and the Map Editor folder are always write-protected.</div>
+        <div class="row end"><button type="button" id="setFoldersSave" class="primary">Save folder settings</button></div>
+        <div class="err" id="setFoldersErr"></div>
+      </div>
+
+      <div class="sec-card">
+        <h3>Mod naming rules</h3>
+        <div class="sub" id="setsub"></div>
+        <div id="setbody"></div>
+        <div class="err" id="seterr"></div>
+        <div class="row end">
+          <button type="button" id="setforget">Forget my own settings</button>
+          <button type="button" id="setlocal" class="primary" title="Saved on this computer only, for this mod. Wins over the mod's file.">Save just for me</button>
+          <button type="button" id="setmod" title="Saved in the mod folder (map_editor_settings.json), so a team can share it.">Save for this mod</button>
+        </div>
+      </div>
+
+      <div class="sec-card">
+        <h3>Support &amp; App Control</h3>
+        <div class="row">
+          <button type="button" id="copyDiagBtn">Copy Diagnostics</button>
+          <button type="button" id="stopAppBtn" class="danger-btn">Stop editor</button>
+        </div>
+        <div class="sub" id="diagOut"></div>
+      </div>
+    </div>
   </div>
-</div></dialog>
+</dialog>
+
+<!-- Generic Text Output Modal (Test Card / Discord Changelog / Report) -->
+<dialog id="modal" class="win" aria-labelledby="modaltitle">
+  <div class="card modal-md">
+    <div class="dlg-head">
+      <h2 id="modaltitle">Change list</h2>
+      <button type="button" id="modalclose" class="ghost">Close</button>
+    </div>
+    <div class="dlg-body">
+      <div class="sub" id="modalsub"></div>
+      <textarea aria-label="Text" id="modaltext" readonly></textarea>
+      <div class="row end">
+        <span id="copied" class="sub"></span>
+        <button type="button" id="copybtn" class="primary">Copy to clipboard</button>
+      </div>
+    </div>
+  </div>
+</dialog>
 
 <dialog id="appdialog" class="ask" aria-labelledby="dlgTitle"></dialog>
 <datalist id="dlStates"></datalist>

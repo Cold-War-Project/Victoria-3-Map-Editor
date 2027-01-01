@@ -8,7 +8,7 @@
   ],
   "steps": [
    "Find province x069CFB in Brandenburg (split between East Germany (DDR), Poland (POL), France (FRA), United Kingdom (GBR), United States of America (USA); its town is Berlin). Its border with x61C0A0 should follow the painted shape, with no stray dots, and both provinces should still be there.",
-   "The border brush changes only map_data/provinces.png; map_data/nodes.dat (the game's terrain data) is not changed, because the game accepts changed provinces without it (tested with new provinces on 2026-12-05). If the game crashes while loading, or the map shows odd blocky shapes near the painted border, close it and tell Claude: Claude will check error.log for map_data and province lines."
+   "The border brush changes only map_data/provinces.png; map_data/nodes.dat (the game's terrain data) is not changed, because Victoria 3 accepts changed provinces without it. If the game crashes while loading, or the map shows odd blocky shapes near the painted border, close it and check error.log for map_data and province lines."
   ]
  },
  "describe": [

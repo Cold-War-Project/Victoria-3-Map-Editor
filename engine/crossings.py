@@ -3,28 +3,21 @@ common/strait_definitions, as the map and the render command show them."""
 
 import os
 
-from . import pdx
-from .pdx import parse_file, prov_id
+from .pdx import prov_id
 
 
 def strait_definitions(p):
     """common/strait_definitions: key -> its settings (natural or artificial, blockade rules ...)."""
     out = {}
     paths = p.folder_files("common/strait_definitions")
-    if p.mod:  # new files that wait to be saved (the editor's own straits file)
-        here = os.path.normcase(os.path.join(p.mod, "common", "strait_definitions"))
-        known = {os.path.normcase(os.path.abspath(x)) for x in paths}
-        paths += [k for k in pdx.OVERLAY if k.startswith(here) and k.endswith(".txt") and k not in known]
     for path in paths:
-        for key, b in parse_file(path).items():
+        for key, b in p.parse_file(path).items():
             if not hasattr(b, "get"):
                 continue
             d = {
                 "key": key,
                 "kind": str(b.get("type", "")),
-                "file": os.path.relpath(path, p.mod if p.source(path) == "mod" else p.game).replace(
-                    "\\", "/"
-                ),
+                "file": p.rel_path(path).replace("\\", "/"),
                 "source": p.source(path),
             }
             for k in (
@@ -67,11 +60,11 @@ def adjacencies(p):
     out = []
     if not path:
         return out
-    lines = pdx.read_text(path).splitlines()  # with edits that wait to be saved
+    lines = p.read_text(path).splitlines()  # with edits that wait to be saved
     game_path = os.path.join(p.game, "map_data", "adjacencies.csv")
     game_lines = set()
     if os.path.isfile(game_path):
-        with open(game_path, "r", encoding="utf-8-sig", errors="replace") as f:
+        with open(game_path, encoding="utf-8-sig", errors="replace") as f:
             game_lines = {line.strip().lower() for line in f.read().splitlines()}
     for line in lines[1:]:
         cols = line.split(";")

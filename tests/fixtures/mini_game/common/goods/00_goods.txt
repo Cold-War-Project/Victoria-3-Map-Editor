@@ -1,0 +1,9 @@
+coal = {
+	cost = 30
+}
+wood = {
+	cost = 20
+}
+grain = {
+	cost = 20
+}

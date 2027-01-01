@@ -1,0 +1,9 @@
+nodes = {
+	0 = { province=x0000AA x=32 y=15 type=sea_from_spline }
+	1 = { province=x220000 x=48 y=33 type=land_to_sea }
+	2 = { province=x660000 x=66 y=7 type=land_to_sea }
+}
+connections = {
+	{ from=0 to=1 }
+	{ from=0 to=2 }
+}

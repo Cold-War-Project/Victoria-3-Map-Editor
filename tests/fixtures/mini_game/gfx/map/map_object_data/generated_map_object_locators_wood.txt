@@ -1,0 +1,21 @@
+game_object_locator={
+	name="wood"
+	clamp_to_water_level=no
+	render_under_water=no
+	generated_content=yes
+	layer="city_layer"
+	instances={
+		{
+			id=1
+			position={ 80.000000 0.000000 48.000000 }
+			rotation={ -0.000000 -0.000000 -0.000000 1.000000 }
+			scale={ 1.000000 1.000000 1.000000 }
+		}
+		{
+			id=2
+			position={ 112.000000 0.000000 24.000000 }
+			rotation={ -0.000000 -0.000000 -0.000000 1.000000 }
+			scale={ 1.000000 1.000000 1.000000 }
+		}
+	}
+}

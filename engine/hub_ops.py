@@ -1,19 +1,19 @@
 """Hub names: the names of a state's city, port, farm, mine and wood pictures (part of the Workspace).
 
-How the game names hubs (checked against 1.15.3 and CWP, 2026-12-05):
+How the game names hubs (Victoria 3 1.15.3):
 - Default names are localisation keys HUB_NAME_<STATE>_<kind>, e.g. HUB_NAME_STATE_LOWER_SILESIA_city: "Breslau".
 - Other versions add a suffix, HUB_NAME_STATE_LOWER_SILESIA_city_polish: "Wrocław". A state-scope effect
   switches a state's hubs to them (set_hub_names = polish) or back (reset_hub_names = yes). A state scope
   is one owner's part of a state region, so each part of a split state can show its own names.
 - The game's dynamic naming (common/scripted_effects/00_dynamic_state_names_*.txt) runs this on owner
-  changes; CWP's rule is to go by the owner's primary culture, never a country tag.
+  changes; The rule is to go by the owner's primary culture, never a country tag.
 
 What the editor writes:
 - Names: in the mod file that already has the key, else in its own replace file (the mod's naming
   settings, naming.py, say where), which also overrides game names.
 - Per-culture versions use the culture as suffix. A script of the editor's own (in common/scripted_effects,
   rebuilt from the names file each time) switches to them, chained after the game's naming in
-  common/on_actions, the way CWP did the
+  common/on_actions, the way Victoria 3 mods handle the
   Palestine state names. Where the game's script already switches a state to that suffix, it's left to it;
   in a state the game's script doesn't name, other owners get the default names back.
 """
@@ -21,6 +21,7 @@ What the editor writes:
 import os
 import re
 
+from . import naming
 from . import textedit as te
 from .card_words import KIND_WORD
 from .errors import EditError
@@ -28,7 +29,7 @@ from .paths import norm
 from .registry import Edit, Route
 
 KINDS = ("city", "port", "farm", "mine", "wood")
-HUB_KEY = re.compile(r"^HUB_NAME_(STATE_\w+?)_(city|port|farm|mine|wood)(?:_(\w+))?$")
+HUB_KEY = re.compile(r"^HUB_NAME_([A-Z][A-Z0-9_]+?)_(city|port|farm|mine|wood)(?:_(\w+))?$")
 
 
 class HubOps:
@@ -99,21 +100,19 @@ class HubOps:
             mp, rel = self._hub_loc_path()
             self.mod_file(rel)
             t = self.text(mp)
-            if not t.strip():
-                t = "l_english:\n\n" + self.naming.note("hub_names")
+            lang = naming.lang_of_loc_path(rel)
             pat = self._loc_line(key)
             m = pat.search(t)
             was = self.base_loc.get(key)
-            # no quote marks in the note: the game reads a value up to the line's LAST quote mark, so
-            # 'X: "New"  # was: "Old"' showed in game as: New" was: "Old (found 2026-12-05, Illinois test)
-            note = f"  # was: {was.replace(chr(34), '')}" if was is not None and was != safe and not m else ""
-            if m:
-                old = t[m.start() : m.end()]
-                keep = re.search(r'"\s*(#.*)$', old.rstrip("\n"))
-                note = "  " + keep.group(1).replace('"', "") if keep else ""
-                t = t[: m.start()] + f' {key}: "{safe}"{note}\n' + t[m.end() :]
-            else:
-                t = t.rstrip("\n") + f'\n {key}: "{safe}"{note}\n'
+            # no quote marks in the note: the game reads a value up to the line's LAST quote mark
+            comment = f"# was: {was.replace(chr(34), '')}" if was is not None and was != safe and not m else ""
+            t = naming.write_loc_file(
+                t,
+                lang,
+                [(key, safe, comment)],
+                note=self.naming.note("hub_names"),
+                blank_after_header=True,
+            )
             self.put(mp, t)
         self.p.loc[key] = safe
 
@@ -267,7 +266,7 @@ class HubOps:
         own = self.text(mp) if (norm(mp) in self.orig or os.path.isfile(mp)) else ""
         cults = set(self.cultures())
         rules = {}
-        for m in re.finditer(r"^ HUB_NAME_(STATE_\w+?)_(?:city|port|farm|mine|wood)_(\w+):", own, re.M):
+        for m in re.finditer(r"^ HUB_NAME_([A-Z][A-Z0-9_]+?)_(?:city|port|farm|mine|wood)_(\w+):", own, re.M):
             st, sfx = m.group(1), m.group(2)
             if sfx in cults and st in self.region_path and sfx not in rules.setdefault(st, []):
                 rules[st].append(sfx)

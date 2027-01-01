@@ -1,0 +1,6 @@
+provinces = "provinces.png"
+rivers = "rivers.png"
+topology = "heightmap.png"
+adjacencies = "adjacencies.csv"
+sea_starts = { x0000AA }
+lakes = { x00AAFF }

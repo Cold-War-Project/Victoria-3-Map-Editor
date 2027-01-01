@@ -1,4 +1,4 @@
-"""Victoria 3 map editor: command line.
+r"""Victoria 3 map editor: command line.
 
 Examples (run from this folder):
     python map.py --mod "My Mod" info state STATE_SVEALAND
@@ -30,11 +30,44 @@ Without --mod, the last mod opened in the browser is used.
 
 import argparse
 import json
+import logging
 import os
 import sys
 
-from engine import info, settings
-from engine.project import DEFAULT_GAME, DEFAULT_MOD_FOLDER, Project
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+from engine import info, locations, settings  # noqa: E402
+from engine.project import Project, default_game  # noqa: E402
+
+
+def _setup_logging():
+    try:
+        os.makedirs(settings.LOGS, exist_ok=True)
+        logging.basicConfig(
+            filename=os.path.join(settings.LOGS, "editor.log"),
+            level=logging.INFO,
+            format="%(asctime)s [%(levelname)s] %(message)s",
+        )
+    except OSError:
+        pass
+
+
+def _fatal_alert(title, message):
+    """Show a native Windows dialog when launched without a console (pythonw.exe), else print to stderr."""
+    logging.error("%s: %s", title, message)
+    if sys.platform == "win32" and (sys.stderr is None or os.environ.get("VIC3MAP_MINIMIZED") == "1"):
+        try:
+            import ctypes
+
+            ctypes.windll.user32.MessageBoxW(0, str(message), str(title), 0x10)
+            if sys.stderr is None:
+                return
+        except Exception:
+            pass
+    if sys.stderr is not None:
+        print(f"{title}: {message}", file=sys.stderr)
 
 
 def load_settings():
@@ -46,7 +79,7 @@ def resolve_mod(arg):
         return load_settings().get("last_mod")
     if os.path.isdir(arg):
         return arg
-    p = os.path.join(DEFAULT_MOD_FOLDER, arg)
+    p = os.path.join(locations.mod_folder(), arg)
     if os.path.isdir(p):
         return p
     sys.exit(f"Can't find the mod folder: {arg}")
@@ -81,10 +114,20 @@ def show(obj, indent=0):
 
 
 def main():
-    sys.stdout.reconfigure(encoding="utf-8")
+    _setup_logging()
+    if sys.stdout is not None and hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+    if sys.stderr is not None and hasattr(sys.stderr, "reconfigure"):
+        try:
+            sys.stderr.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
     ap = argparse.ArgumentParser(description="Victoria 3 map editor")
     ap.add_argument("--mod", help="mod folder name or path")
-    ap.add_argument("--game", default=load_settings().get("game", DEFAULT_GAME))
+    ap.add_argument("--game", default=load_settings().get("game", default_game()))
     ap.add_argument("--json", action="store_true", help="print JSON")
     sub = ap.add_subparsers(dest="cmd", required=True)
     pi = sub.add_parser("info", help="information on a state, province or country")
@@ -145,7 +188,7 @@ def main():
     )
     po.add_argument("--write", action="store_true", help="write docs/op-reference.md instead of printing it")
     ps = sub.add_parser("serve", help="open the map in the browser")
-    ps.add_argument("--port", type=int, default=8642)
+    ps.add_argument("--port", type=int, default=None)
     ps.add_argument("--no-browser", action="store_true")
     ps.add_argument("--auto-stop", action="store_true", help="stop when the browser tab has been closed")
     a = ap.parse_args()
@@ -153,7 +196,15 @@ def main():
     if a.cmd == "serve":
         from engine.server import serve
 
-        serve(a.port, a.game, resolve_mod(a.mod) if a.mod else None, not a.no_browser, a.auto_stop)
+        port = 8642 if a.port is None else a.port
+        serve(
+            port,
+            a.game,
+            resolve_mod(a.mod) if a.mod else None,
+            not a.no_browser,
+            a.auto_stop,
+            explicit_port=a.port is not None,
+        )
         return
 
     if a.cmd == "ops":
@@ -195,7 +246,9 @@ def main():
             print(d.report())
             return
         if a.state:
-            key = a.state.upper() if a.state.upper().startswith("STATE_") else "STATE_" + a.state.upper()
+            key = a.state.upper()
+            if key not in p.states and not key.startswith("STATE_") and ("STATE_" + key) in p.states:
+                key = "STATE_" + key
             result = {"state": key, "changes": d.state(key) or ["same as vanilla"]}
         else:
             result = d.summary()
@@ -222,6 +275,7 @@ def run_edit(p, a):
     ok, why = edits.editable(p)
     if not ok:
         sys.exit(why)
+    edits.recover_incomplete_saves(p.mod)
     try:
         if a.action == "undo-save":
             r = edits.undo_last_save(p)
@@ -281,7 +335,7 @@ def run_edit(p, a):
         elif a.action == "pictures":
             ops = [{"op": "pictures"}]
         else:
-            with open(a.args[0], "r", encoding="utf-8") as f:
+            with open(a.args[0], encoding="utf-8") as f:
                 ops = json.load(f)
         w = edits.Workspace(p)
         for op in ops:
@@ -311,4 +365,10 @@ def run_edit(p, a):
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except SystemExit:
+        raise
+    except Exception as exc:
+        _fatal_alert("Victoria 3 Map Editor failed to start", str(exc))
+        raise SystemExit(1) from exc

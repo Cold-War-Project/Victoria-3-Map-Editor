@@ -13,7 +13,7 @@ def _top(d, n=8):
 
 def state_info(p, key):
     key = key.upper()
-    if not key.startswith("STATE_"):
+    if key not in p.states and not key.startswith("STATE_") and ("STATE_" + key) in p.states:
         key = "STATE_" + key
     st = p.states.get(key)
     if not st:

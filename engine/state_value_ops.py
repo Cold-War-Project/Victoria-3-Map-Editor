@@ -44,7 +44,12 @@ class StateValueOps:
         if getattr(self, "_bkeys", None) is None:
             found = set()
             for path in self.p.folder_files("common/buildings"):
-                found |= set(re.findall(r"^(building_\w+)\s*=\s*\{", self._read(path), re.M))
+                for b in te.children(self._read(path)):
+                    key = b["key"]
+                    if ":" in key:
+                        key = key.split(":", 1)[1]
+                    if key:
+                        found.add(key)
             self._bkeys = found
         return self._bkeys
 
@@ -57,7 +62,7 @@ class StateValueOps:
                 ar |= set(re.findall(r'"?(\w+)"?', m.group(1)))
             for m in re.finditer(r"capped_resources\s*=\s*\{([^}]*)\}", t):
                 cap |= set(re.findall(r"(\w+)\s*=", m.group(1)))
-            res |= set(re.findall(r'\btype\s*=\s*"?(building_\w+)', t))
+            res |= set(re.findall(r'\btype\s*=\s*"?([A-Za-z_]\w*)', t))
             sub |= set(re.findall(r'subsistence_building\s*=\s*"?(\w+)', t))
         ids = self._state_ids()
         seas = sorted((i, k) for i, k in ids.items() if k in self._sea_states())

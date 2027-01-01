@@ -1,4 +1,4 @@
-"""Land travel data for the army route estimate (owner's picks 2026-12-05: road type picked per route; days
+"""Land travel data for the army route estimate (road type picked per route; days
 from one in-game timing; inside the Routes tool with a Land/Sea switch).
 
 Armies really travel on the binary spline network (roads and railways between state hubs), whose road
@@ -11,7 +11,6 @@ road type (common/defines NTravelNetwork, 1.15.3):
 Wasteland (a state's impassable provinces), lakes and sea are not walked on.
 """
 
-from . import pdx
 from .pdx import Block, prov_id
 
 HARSH_LABEL = "label_travel_harsh_environment"
@@ -29,7 +28,7 @@ COSTS = {
 def harsh_terrains(p):
     out = set()
     for path in p.folder_files("common/terrain"):
-        for key, body in pdx.parse_file(path).items():
+        for key, body in p.parse_file(path).items():
             if isinstance(body, Block) and HARSH_LABEL in [v for v in body.get_all("label")]:
                 out.add(key)
     return out
@@ -38,7 +37,7 @@ def harsh_terrains(p):
 def impassable(p):
     out = set()
     for path in p.folder_files("map_data/state_regions"):
-        for key, body in pdx.parse_file(path).items():
+        for _key, body in p.parse_file(path).items():
             if isinstance(body, Block) and isinstance(body.get("impassable"), Block):
                 out.update(prov_id(v) for v in body.get("impassable").values())
     return out

@@ -1,18 +1,18 @@
 """Roads and railways between states (part of the Workspace in edits.py). PLAN.md Next list item 6.
 
 Where they live: gfx/map/spline_network/spline_network.splnet (format in splnet.py). Measured on the game's
-1.15.3 file (2026-12-05): 1,430 dirt road strips (type 0) and 2,334 railway strips (type 1). Each state has up
+1.15.3 file: 1,430 dirt road strips (type 0) and 2,334 railway strips (type 1). Each state has up
 to five anchors, id = state id * 100 + k, standing exactly on its map pictures: k = 0 city, 1 farm, 2 mine,
 3 port, 4 wood. A strip runs hub to hub, inside a state or to a neighbouring state, through in-between points
 (1 << 28 | n) about 6 px apart. A pair of hubs has one strip, a road or a railway, never both. Armies travel
 along them (railway 1.0, dirt road 1.5 in NTravelNetwork).
 
-Owner's picks (2026-12-05): a "connect to neighbours" button that also changes a link of the other kind to
+a "connect to neighbours" button that also changes a link of the other kind to
 the kind picked; neighbours are states sharing a land border and states joined by a crossing in
 adjacencies.csv; a route planner like the canal one: the ends stay on the states' hubs, the path between them
-is set by the modder (or Claude) with points.
+is set by the modder with points.
 
-Suggested paths follow the ground (owner's picks, 2026-12-05): the slope from the game's height map makes a
+Suggested paths follow the ground (): the slope from the game's height map makes a
 pixel dearer, much more for railways than for roads (railway x(1 + (slope/300)^2), road x(1 + (slope/550)^2),
 capped; slope = height units per map pixel, smoothed: the North German plain is about 70, the Yemeni
 highlands 500, the Alps 900); flat land beside the sea or a river is a little cheaper (x0.8). Links already
@@ -29,7 +29,7 @@ Ops:
   {"op": "road_remove", "from": "STATE_A", "from_kind": "city", "to": "STATE_B", "to_kind": "city"}
   {"op": "roads_redo", "state": "STATE_A", "detours": "keep" | "take"}
       Every link at the state's spots gets a fresh path that follows the ground (same ends, same kind). With
-      "keep" a path more than 1.5 times as long as the old one is not used (owner's pick 2026-12-06: the
+      "keep" a path more than 1.5 times as long as the old one is not used (the
       modder chooses keep or take each time).
 """
 
@@ -39,13 +39,13 @@ import re
 
 import numpy as np
 
-from . import pdx, terrain
-from .coords import MAP_H  # noqa: E402
+from . import city_layout_ops, terrain
+from .coords import game_z  # noqa: E402
 from .errors import EditError
 from .paths import norm
 from .pdx import cid, cint
 from .registry import Edit, Route
-from .splnet import MID, NAVAL
+from .splnet import MID, NAVAL, Splnet, SplnetError
 
 KINDS = {"city": 0, "farm": 1, "mine": 2, "port": 3, "wood": 4}
 TYPES = {"road": 0, "railway": 1}
@@ -56,7 +56,7 @@ def _curve(P, step=1.0):
     """Catmull-Rom curve through the points (the same as the canal planner's)."""
     if len(P) < 3:
         out = []
-        for a, b in zip(P, P[1:]):
+        for a, b in zip(P, P[1:], strict=False):
             n = max(1, int(math.dist(a, b) / step))
             out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
         return out + [tuple(P[-1])]
@@ -86,11 +86,11 @@ def _curve(P, step=1.0):
 
 def _even(line, spacing=SPACING):
     """Points about every spacing px along a line, without its two ends (at least one, like the game's)."""
-    total = sum(math.dist(a, b) for a, b in zip(line, line[1:]))
+    total = sum(math.dist(a, b) for a, b in zip(line, line[1:], strict=False))
     n = max(1, int(round(total / spacing)) - 1)
     step = total / (n + 1)
     out, walked, nxt = [], 0.0, step
-    for a, b in zip(line, line[1:]):
+    for a, b in zip(line, line[1:], strict=False):
         seg = math.dist(a, b)
         while seg > 0 and walked + seg >= nxt and len(out) < n:
             t = (nxt - walked) / seg
@@ -164,7 +164,7 @@ DETOUR = 1.5  # roads_redo with "keep": a new path longer than this many times t
 CAP = 40.0
 
 
-def ground_cost(p, x0, y0, x1, y1, typ="road", water=None):
+def ground_cost(p, x0, y0, x1, y1, typ="road", water=None, x_shift=0):
     """A cost multiplier for each map pixel in the box: steeper = dearer; flat coast or river land a bit cheaper."""
     hr = _heights(p)
     if hr is None:
@@ -172,7 +172,14 @@ def ground_cost(p, x0, y0, x1, y1, typ="road", water=None):
     h, riv = hr
     H, W = h.shape
     gx0, gy0, gx1, gy1 = max(0, x0 - 2), max(0, y0 - 2), min(W, x1 + 2), min(H, y1 + 2)
-    s = h[gy0:gy1, gx0:gx1].astype(np.float32)
+    if x_shift:
+        gcols = (np.arange(gx0, gx1) - x_shift) % W
+        s = h[gy0:gy1][:, gcols].astype(np.float32)
+        rcols = (np.arange(x0, x1) - x_shift) % W
+        riv_sub = riv[y0:y1][:, rcols]
+    else:
+        s = h[gy0:gy1, gx0:gx1].astype(np.float32)
+        riv_sub = riv[y0:y1, x0:x1]
     g = np.zeros_like(s)
     g[:, 1:-1] = np.abs(s[:, 2:] - s[:, :-2]) / 2
     g[1:-1, :] = np.maximum(g[1:-1, :], np.abs(s[2:, :] - s[:-2, :]) / 2)
@@ -181,7 +188,7 @@ def ground_cost(p, x0, y0, x1, y1, typ="road", water=None):
     )  # 3 x 3 smoothing
     sm = sm[y0 - gy0 : y0 - gy0 + (y1 - y0), x0 - gx0 : x0 - gx0 + (x1 - x0)]
     mult = np.minimum(1.0 + (sm / SLOPE.get(typ, 550.0)) ** 2, CAP)
-    near = riv[y0:y1, x0:x1] < 250
+    near = riv_sub < 250
     if water is not None:
         near = near | water
     for _ in range(3):
@@ -215,7 +222,7 @@ class RoadOps:
         if not src:
             return None
         k = norm(mp)
-        t = self.files.get(k) or (self.orig[k][1] if k in self.orig else pdx.read_text(src))
+        t = self.files.get(k) or (self.orig[k][1] if k in self.orig else self.p.read_text(src))
         inst, _ = self._pic_instances(t)
         sid = self._sid_of(key)
         if sid not in inst:
@@ -228,15 +235,16 @@ class RoadOps:
         net = net or self._road_net()[0]
         sid = self._sid_of(key)
         out = {}
+        map_h = self.p.map_h
         for kind, k in KINDS.items():
             a = sid * 100 + k
             if a in net.anchors:
                 x, z = net.anchors[a]
-                out[kind] = (a, (x, MAP_H - z), True)
+                out[kind] = (a, (x, game_z(z, map_h)), True)
             else:
                 xz = self._pic_xz(key, kind)
                 if xz:
-                    out[kind] = (a, (xz[0], MAP_H - xz[1]), False)
+                    out[kind] = (a, (xz[0], game_z(xz[1], map_h)), False)
         return out
 
     @staticmethod
@@ -270,7 +278,7 @@ class RoadOps:
                     "to_kind": kind_of.get(b % 100, str(b % 100)),
                     "to_name": self.p.state_name(other) if other else str(b),
                     "points": [
-                        [round(net.anchors[x][0], 2), round(MAP_H - net.anchors[x][1], 2)]
+                        [round(net.anchors[x][0], 2), round(game_z(net.anchors[x][1], self.p.map_h), 2)]
                         for x in pts
                         if x in net.anchors
                     ],
@@ -294,7 +302,25 @@ class RoadOps:
         near = set()
         for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             sh = np.roll(np.roll(mine, dy, 0), dx, 1)
+            # Mask rolled crop boundaries so opposite edges of the crop are never treated as neighbours
+            if dy == 1:
+                sh[0, :] = False
+            elif dy == -1:
+                sh[-1, :] = False
+            if dx == 1:
+                sh[:, 0] = False
+            elif dx == -1:
+                sh[:, -1] = False
             near |= set(np.unique(sub[sh & ~mine]).tolist())
+        # East-west dateline wraparound across x = 0 / W
+        W = pm.shape[1]
+        left_ys = ys[xs == 0]
+        if len(left_ys):
+            near |= set(np.unique(pm[left_ys, W - 1]).tolist())
+        right_ys = ys[xs == W - 1]
+        if len(right_ys):
+            near |= set(np.unique(pm[right_ys, 0]).tolist())
+        near -= set(cols.tolist())
         out = {}
         for c in near:
             o = cid(c)
@@ -356,35 +382,46 @@ class RoadOps:
             )
         (ax, ay), (bx, by) = ha[1], hb[1]
         pm = self.pm()
-        pad = int(max(40, 0.5 * math.dist((ax, ay), (bx, by))))
-        x0, x1 = max(0, int(min(ax, bx)) - pad), min(pm.shape[1], int(max(ax, bx)) + pad + 1)
-        y0, y1 = max(0, int(min(ay, by)) - pad), min(pm.shape[0], int(max(ay, by)) + pad + 1)
-        sub = pm[y0:y1, x0:x1]
+        H, W = pm.shape
+        x_shift = (W // 2) if abs(ax - bx) > W / 2 else 0
+        ax_u = (ax + x_shift) % W if x_shift else ax
+        bx_u = (bx + x_shift) % W if x_shift else bx
+        pad = int(max(40, 0.5 * math.dist((ax_u, ay), (bx_u, by))))
+        x0, x1 = max(0, int(min(ax_u, bx_u)) - pad), min(W, int(max(ax_u, bx_u)) + pad + 1)
+        y0, y1 = max(0, int(min(ay, by)) - pad), min(H, int(max(ay, by)) + pad + 1)
+        if x_shift:
+            cols = (np.arange(x0, x1) - x_shift) % W
+            sub = pm[y0:y1][:, cols]
+        else:
+            sub = pm[y0:y1, x0:x1]
         two = [x for x, s in self.pstate.items() if s in (a_key, b_key)]
         inside = np.isin(sub, np.array([cint(x) for x in two], dtype=np.int32))
         water = np.isin(
             sub, np.array([cint(x) for x in (set(self.p.seas) | set(self.p.lakes))] or [-1], dtype=np.int32)
         )
-        cost = np.where(inside, 1.0, 3.0) * ground_cost(self.p, x0, y0, x1, y1, typ, water)
+        cost = np.where(inside, 1.0, 3.0) * ground_cost(self.p, x0, y0, x1, y1, typ, water, x_shift=x_shift)
         cost[water] = 40.0
-        path = _cheapest(cost, (int(ax) - x0, int(ay) - y0), (int(bx) - x0, int(by) - y0))
+        path = _cheapest(cost, (int(ax_u) - x0, int(ay) - y0), (int(bx_u) - x0, int(by) - y0))
         if path is None:
             raise EditError("No way over land between those two spots.")
         crossed = sum(1 for x, y in path if water[y, x])
         pts = [path[i] for i in range(0, len(path), every)]
         ctrl = (
             [[round(ax, 2), round(ay, 2)]]
-            + [[x + x0 + 0.5, y + y0 + 0.5] for x, y in pts[1:]]
+            + [[round((x + x0 + 0.5 - x_shift) % W, 2) if x_shift else x + x0 + 0.5, y + y0 + 0.5] for x, y in pts[1:]]
             + [[round(bx, 2), round(by, 2)]]
         )
-        if len(ctrl) > 2 and math.dist(ctrl[-2], ctrl[-1]) < every / 2:
-            ctrl.pop(-2)
-        length = sum(math.dist(p, q) for p, q in zip(path, path[1:]))
+        if len(ctrl) > 2:
+            dx_end = abs(ctrl[-2][0] - ctrl[-1][0])
+            dx_end = min(dx_end, W - dx_end)
+            if math.hypot(dx_end, ctrl[-2][1] - ctrl[-1][1]) < every / 2:
+                ctrl.pop(-2)
+        length = sum(math.dist(p, q) for p, q in zip(path, path[1:], strict=False))
         climb = 0
         hr = _heights(self.p)
         if hr is not None:
-            hs = [float(hr[0][y + y0, x + x0]) for x, y in path]
-            climb = round(sum(max(0.0, b - a) for a, b in zip(hs, hs[1:])))
+            hs = [float(hr[0][y + y0, (x + x0 - x_shift) % W if x_shift else x + x0]) for x, y in path]
+            climb = round(sum(max(0.0, b - a) for a, b in zip(hs, hs[1:], strict=False)))
         return {"points": ctrl, "length": round(length, 1), "water": crossed, "climb": climb, "type": typ}
 
     # ---------- writing ----------
@@ -397,14 +434,32 @@ class RoadOps:
             )
         a, (x, y), there = h
         if not there:
-            net.anchors[a] = (float(x), float(MAP_H - y))
+            net.anchors[a] = (float(x), float(game_z(y, self.p.map_h)))
         return a, (x, y)
 
     def _road_strip(self, net, typ, a, b, ctrl):
         for s in [s for s, pts in net.strips.items() if s & 255 in (0, 1) and {pts[0], pts[-1]} == {a, b}]:
             net.drop_strip(s)
-        mids = _even(_curve([tuple(p) for p in ctrl], 1.0))
-        return net.add_strip(typ, a, b, [(x, MAP_H - y) for x, y in mids]), len(mids)
+        W = self.p.map_w or 0
+        # Unwrap control points continuously across x = 0 / W so dateline roads never slash across the globe
+        pts = [tuple(p) for p in ctrl]
+        if W and len(pts) >= 2:
+            unwrapped = [pts[0]]
+            half = W * 0.5
+            for px, py in pts[1:]:
+                prev_x = unwrapped[-1][0]
+                dx = px - (prev_x % W)
+                if dx > half:
+                    dx -= W
+                elif dx < -half:
+                    dx += W
+                unwrapped.append((prev_x + dx, py))
+            pts = unwrapped
+        mids = _even(_curve(pts, 1.0))
+        map_h = self.p.map_h
+        if W:
+            mids = [(x % W, y) for x, y in mids]
+        return net.add_strip(typ, a, b, [(x, game_z(y, map_h)) for x, y in mids]), len(mids)
 
     def _port_hub_follow(self, key, at):
         """A state's port moved: the game wants the port anchor (state id * 100 + 3) inside the port province
@@ -415,7 +470,7 @@ class RoadOps:
         if a not in net.anchors:
             return
         ox, oz = net.anchors[a]
-        nx, nz = float(at[0]), float(MAP_H - at[1])
+        nx, nz = float(at[0]), float(game_z(at[1], self.p.map_h))
         if math.dist((ox, oz), (nx, nz)) < 0.5:
             return
         net.anchors[a] = (nx, nz)
@@ -447,6 +502,25 @@ class RoadOps:
             + (f"; left on its old path (no way over land found): {', '.join(kept)}" if kept else "")
             + "."
         )
+
+    def _land_hub_follow(self, key, kind, x, z):
+        """Move a land hub's road/railway anchor in spline_network.splnet when its map picture moves."""
+        if kind not in KINDS:
+            return
+        try:
+            net, mp = self._road_net()
+        except Exception:
+            return
+        if not getattr(net, "spline_write_supported", True):
+            return
+        a = self._sid_of(key) * 100 + KINDS[kind]
+        if a not in net.anchors:
+            return
+        ox, oz = net.anchors[a]
+        if math.dist((ox, oz), (float(x), float(z))) < 0.5:
+            return
+        net.anchors[a] = (float(x), float(z))
+        self.bin_put(mp, net.dump())
 
     def _op_road(self, op):
         typ = TYPES.get(op.get("type"))
@@ -569,7 +643,7 @@ class RoadOps:
 
         def length(s):
             pts = [net.anchors[x] for x in net.strips[s] if x in net.anchors]
-            return sum(math.dist(p, q) for p, q in zip(pts, pts[1:]))
+            return sum(math.dist(p, q) for p, q in zip(pts, pts[1:], strict=False))
 
         done, kept, failed = [], [], []
         for s, a, b in strips:
@@ -716,6 +790,86 @@ EDITS = [
 ]
 
 
+def read_land_splines(p):
+    """Read-only snapshot of all land road/railway strips, hub positions, and live city layout metrics
+    for the on-map city-footprint vs railway overlap preview overlay."""
+    from .state_ops import read_pictures_info
+
+    layout = city_layout_ops.read_city_layout(p)
+    grid_scale = float(layout["defines"]["GRID_SCALE"]["value"])
+    mesh_scale = float(layout["defines"]["MESH_SCALE"]["value"])
+    spline_widths = {k: float(v["value"]) for k, v in layout["spline_widths"].items()}
+    city_caps = [
+        int(c["max_residential_buildings"])
+        for c in layout.get("city_types", [])
+        if c.get("city_type") == "city"
+    ]
+    max_res = max(city_caps) if city_caps else 150
+
+    map_h = p.map_h
+    hubs = []
+    if p.mod or p.game:
+        for pc in read_pictures_info(p):
+            hubs.append(
+                {
+                    "state": pc["state"],
+                    "kind": pc["kind"],
+                    "name": p.state_name(pc["state"]) if pc["state"] in p.states else pc["state"],
+                    "x": round(float(pc["x"]), 2),
+                    "y": round(float(game_z(float(pc["z"]), map_h)), 2),
+                }
+            )
+
+    links = []
+    spl_path = p.file("gfx/map/spline_network/spline_network.splnet")
+    if spl_path:
+        try:
+            net = Splnet(p.read_bytes(spl_path))
+        except (OSError, SplnetError):
+            net = None
+        if net is not None:
+            ids = {
+                int(s["id"]): k
+                for k, s in p.states.items()
+                if str(s.get("id") or "").isdigit()
+            }
+            kind_of = {v: k for k, v in KINDS.items()}
+            for sid, pts in net.strips.items():
+                stype = sid & 255
+                if stype not in (0, 1) or len(pts) < 2:
+                    continue
+                a, b = pts[0], pts[-1]
+                st_a = None if (a & MID or a & NAVAL) else ids.get(a // 100)
+                st_b = None if (b & MID or b & NAVAL) else ids.get(b // 100)
+                coords = [
+                    [round(net.anchors[x][0], 2), round(game_z(net.anchors[x][1], map_h), 2)]
+                    for x in pts
+                    if x in net.anchors
+                ]
+                if len(coords) < 2:
+                    continue
+                links.append(
+                    {
+                        "sid": sid,
+                        "type": "railway" if stype == 1 else "road",
+                        "from_state": st_a,
+                        "from_kind": kind_of.get(a % 100) if st_a else None,
+                        "to_state": st_b,
+                        "to_kind": kind_of.get(b % 100) if st_b else None,
+                        "points": coords,
+                    }
+                )
+
+    return {
+        "links": links,
+        "hubs": hubs,
+        "grid_scale": grid_scale,
+        "mesh_scale": mesh_scale,
+        "spline_widths": spline_widths,
+        "max_residential_buildings": max_res,
+    }
+
+
 def _roads_route(r):
     return r.ws.road_info(r.q.get("state", ""))
 
@@ -731,7 +885,12 @@ def _road_suggest_route(r):
     )
 
 
+def _land_splines_route(r):
+    return read_land_splines(r.p)
+
+
 ROUTES = [
     Route("/api/edit/roads", _roads_route, workspace=True, replay=True),
     Route("/api/edit/road_suggest", _road_suggest_route, workspace=True, replay=True),
+    Route("/api/splines/land", _land_splines_route),
 ]

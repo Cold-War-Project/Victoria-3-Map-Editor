@@ -1,10 +1,10 @@
 """War damage follows split states (part of the Workspace in edits.py).
 
-CWP writes each state's start-up war damage per owner inside the state's history block
+Mods write start-up war damage per owner inside the state's history block
 (common/history/states), one line each:
     region_state:DDR = { add_devastation = 60 } # start_history devastation: war damage 0.58, ground
-Found in the West Berlin test (2026-12-05): giving part of Brandenburg to FRA/GBR/USA left the new parts with
-no damage. Owner's picks (2026-12-05): a new owner's part copies the old owner's number; Give and New state
+Note: giving part of Brandenburg to FRA/GBR/USA left the new parts with
+no damage. a new owner's part copies the old owner's number; Give and New state
 carry it along (Move doesn't, both states already have their own); old splits get a Problems note and a
 fix button (op war_damage_fix).
 

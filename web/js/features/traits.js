@@ -50,7 +50,7 @@ export function traitsHtml() {
     h += `<div class="rt-row" style="margin-top:8px">Add <input aria-label="Add a trait" type="text" id="edTrAdd" list="edTraits" placeholder="type a trait's name…" style="flex:1"><button id="edTrAddBtn" class="main">Add</button></div>
       <datalist id="edTraits">${S.TRD.traits.filter((x) => !have.includes(x.key)).map((x) => `<option value="${esc(traitLabel(x))}">`).join("")}</datalist>
       <div class="sub" id="edTrPrev"></div>`;
-  } else h += `<div class="hint">Select a land state first: <b>Shift</b>+click one of its provinces on the map.</div>`;
+  } else h += `<div class="hint">Select a land state first: <b>Double-Click</b> one of its provinces on the map.</div>`;
   h += `<div class="row" style="margin-top:8px"><button id="edTrNew">Make a new trait…</button><button id="edTrFind">Change any trait…</button></div>`;
   if (S.TRD.unknown.length) h += `<div class="issue error" style="margin-top:6px">Traits named by states but never defined: ${S.TRD.unknown.map((u) => esc(u.key)).join(", ")}</div>`;
   return h + `</div>`;
@@ -77,8 +77,24 @@ export function traitsWire(on) {
 // the make / change window
 export function openTrait(x) {
   if (!S.TRD || !S.TRD.modifier_types) return;
-  S.trEdit = x ? JSON.parse(JSON.stringify(x)) : { key: "", name: "", icon: S.TRD.icons[0] || "", modifiers: {}, tech_modifiers: [], disabling_technologies: [], required_techs_for_colonization: [], states: [], isNew: true };
-  if (!Object.keys(S.trEdit.modifiers).length) S.trEdit.modifiers = { "": "" };
+  const toRows = (obj) => {
+    const entries = Object.entries(obj || {}).map(([k, v]) => [k, String(v)]);
+    return entries.length ? entries : [["", ""]];
+  };
+  S.trEdit = x
+    ? {
+        ...JSON.parse(JSON.stringify(x)),
+        modRows: toRows(x.modifiers),
+        tech_modifiers: (x.tech_modifiers || []).map((tm) => ({
+          technologies: [...(tm.technologies || [])],
+          modRows: toRows(tm.modifiers),
+        })),
+      }
+    : {
+        key: "", name: "", icon: S.TRD.icons[0] || "",
+        modRows: [["", ""]], tech_modifiers: [],
+        disabling_technologies: [], required_techs_for_colonization: [], states: [], isNew: true,
+      };
   $("trtitle").textContent = x ? `Change the trait: ${x.name || x.key}` : "Make a new state trait";
   $("trsub").innerHTML = x
     ? `Defined in <span class="key">${esc(x.file)}</span>${x.source === "game" ? " (the game's file: saving makes a copy in the mod)" : ""}. Used by ${x.states.length} state(s)${x.states.length ? ": " + x.states.slice(0, 8).map((k) => esc((S.D.states.find((s) => s.key === k) || {}).name || k)).join(", ") + (x.states.length > 8 ? " …" : "") : ""}.${x.other.length ? ` Other settings it has (${x.other.map(esc).join(", ")}) are kept.` : ""}`
@@ -88,12 +104,15 @@ export function openTrait(x) {
   trForm();
   openWin("trmodal");
 }
-export function trModRows(mods, group) {
-  return Object.entries(mods).map(([k, v], i) => { const m = S.TRD.mt[k];
-    k = k.trim();
+export function trModRows(rows, group) {
+  const list = Array.isArray(rows) ? rows : Object.entries(rows || {});
+  return list.map(([rawK, v], i) => {
+    const k = String(rawK || "").trim();
+    const m = S.TRD.mt[k];
     return `<div class="modrow"><input aria-label="Effect" type="text" class="mk" list="trMods" data-g="${group}" data-i="${i}" data-f="k" value="${esc(k)}" placeholder="effect, e.g. state_infrastructure_add">
-      <input aria-label="Amount" type="text" class="mv" data-g="${group}" data-i="${i}" data-f="v" value="${esc(v)}" placeholder="0.1"><button data-delmod="${group}:${i}" title="Remove this effect">✕</button></div>
-      <div class="mdesc" data-desc="${group}:${i}">${m ? esc(m.name + " — " + m.desc) : k ? `<span class="problem">Not an effect the game knows for states.</span>` : ""}${k && v !== "" ? " → " + esc(modText(k, v)) : ""}</div>`; }).join("");
+      <input aria-label="Amount" type="text" class="mv" data-g="${group}" data-i="${i}" data-f="v" value="${esc(v)}" placeholder="0.1"><button type="button" data-delmod="${group}:${i}" title="Remove this effect">✕</button></div>
+      <div class="mdesc" data-desc="${group}:${i}">${m ? esc(m.name + " — " + m.desc) : k ? `<span class="problem">Not an effect the game knows for states.</span>` : ""}${k && v !== "" ? " → " + esc(modText(k, v)) : ""}</div>`;
+  }).join("");
 }
 export function trForm() {
   const e = S.trEdit;
@@ -101,10 +120,10 @@ export function trForm() {
   let h = `<div class="rt-row">Name <input aria-label="Name" type="text" id="trName" value="${esc(e.name)}" placeholder="e.g. Berlin Lakes" style="flex:1"></div>`;
   h += `<div class="rt-row">Key <input aria-label="Key" type="text" id="trKey" value="${esc(e.key)}" placeholder="state_trait_berlin_lakes" style="flex:1;font-family:Consolas,monospace" ${e.isNew ? "" : "disabled"}></div>`;
   h += `<h3>Icon</h3><div class="icons">${S.TRD.icons.map((p) => `<img src="${iconUrl(p)}" data-icon="${esc(p)}" title="${esc(p.split("/").pop())}" class="${p === e.icon ? "on" : ""}">`).join("")}</div>`;
-  h += `<h3>Effects</h3><div class="sub">Pick an effect from the list as you type. Numbers: effects ending in _mult or _impact are shares (0.1 = +10%); _add adds that amount (15 = +15). Use minus for a penalty.</div>${trModRows(e.modifiers, "m")}<button id="trAddMod">+ Add an effect</button>`;
+  h += `<h3>Effects</h3><div class="sub">Pick an effect from the list as you type. Numbers: effects ending in _mult or _impact are shares (0.1 = +10%); _add adds that amount (15 = +15). Use minus for a penalty.</div>${trModRows(e.modRows, "m")}<button type="button" id="trAddMod">+ Add an effect</button>`;
   h += `<h3>Stronger after a technology <span class="sub">(optional)</span></h3>` + e.tech_modifiers.map((tm, j) => `<div class="techbox">
-      <div class="rt-row">Technologies <input aria-label="Technologies" type="text" list="trTechs" data-tech="${j}" value="${esc(tm.technologies.join(", "))}" placeholder="e.g. dynamite" style="flex:1"><button data-deltech="${j}">Remove</button></div>
-      ${trModRows(tm.modifiers, "t" + j)}<button data-addtm="${j}">+ Add an effect</button></div>`).join("") + `<button id="trAddTech">+ Add "after a technology" effects</button>`;
+      <div class="rt-row">Technologies <input aria-label="Technologies" type="text" list="trTechs" data-tech="${j}" value="${esc(tm.technologies.join(", "))}" placeholder="e.g. dynamite" style="flex:1"><button type="button" data-deltech="${j}">Remove</button></div>
+      ${trModRows(tm.modRows, "t" + j)}<button type="button" data-addtm="${j}">+ Add an effect</button></div>`).join("") + `<button type="button" id="trAddTech">+ Add "after a technology" effects</button>`;
   h += `<h3>Technologies <span class="sub">(optional, separate with commas)</span></h3>
     <div class="rt-row">Trait ends when the owner has <input aria-label="Disabling technologies" type="text" id="trDis" list="trTechs" value="${esc(e.disabling_technologies.join(", "))}" placeholder="e.g. quinine" style="flex:1"></div>
     <div class="rt-row">Colonising needs <input aria-label="Required technologies" type="text" id="trCol" list="trTechs" value="${esc(e.required_techs_for_colonization.join(", "))}" placeholder="e.g. quinine" style="flex:1"></div>`;
@@ -114,21 +133,23 @@ export function trForm() {
   }
   h += `<datalist id="trMods">${S.TRD.modifier_types.map((m) => `<option value="${esc(m.key)}" label="${esc(m.name)}">`).join("")}</datalist>${techList}`;
   if (S.TRD.modifiers_date) h += `<div class="sub" style="margin-top:8px">The list of effects comes from the game's <span class="key">docs\\modifiers.log</span> (${esc(S.TRD.modifiers_date)}). After a game update, run <span class="key">script_docs</span> in the game's console to refresh it.</div>`;
-  else h += `<div class="issue warning">No docs\\modifiers.log found, so effects can't be checked. Run <span class="key">script_docs</span> in the game's console once.</div>`;
+  else h += `<div class="issue warning">No docs\\modifiers.log found, so effects use fallback definitions. Run <span class="key">script_docs</span> in the game's console once for the full list.</div>`;
   $("trbody").innerHTML = h;
   trWire();
 }
 export function trRead() {
   const e = S.trEdit;
   e.name = $("trName").value; if (e.isNew) e.key = $("trKey").value.trim();
-  const groups = { m: e.modifiers };
-  e.tech_modifiers.forEach((tm, j) => (groups["t" + j] = tm.modifiers));
-  for (const g of Object.keys(groups)) {
+  const readGroup = (g) => {
     const rows = [];
-    document.querySelectorAll(`#trbody input[data-g="${g}"][data-f="k"]`).forEach((el) => rows.push([el.value.trim(), document.querySelector(`#trbody input[data-g="${g}"][data-i="${el.dataset.i}"][data-f="v"]`).value.trim()]));
-    const obj = {}; rows.forEach(([k, v], i) => (obj[k || " ".repeat(i + 1)] = v));
-    if (g === "m") e.modifiers = obj; else e.tech_modifiers[+g.slice(1)].modifiers = obj;
-  }
+    document.querySelectorAll(`#trbody input[data-g="${g}"][data-f="k"]`).forEach((el) => {
+      const valEl = document.querySelector(`#trbody input[data-g="${g}"][data-i="${el.dataset.i}"][data-f="v"]`);
+      rows.push([el.value.trim(), valEl ? valEl.value.trim() : ""]);
+    });
+    return rows;
+  };
+  e.modRows = readGroup("m");
+  e.tech_modifiers.forEach((tm, j) => { tm.modRows = readGroup("t" + j); });
   document.querySelectorAll("#trbody input[data-tech]").forEach((el) => (e.tech_modifiers[+el.dataset.tech].technologies = el.value.split(",").map((s) => s.trim()).filter(Boolean)));
   e.disabling_technologies = $("trDis").value.split(",").map((s) => s.trim()).filter(Boolean);
   e.required_techs_for_colonization = $("trCol").value.split(",").map((s) => s.trim()).filter(Boolean);
@@ -141,13 +162,14 @@ export function trWire() {
   }
   document.querySelectorAll("#trbody [data-icon]").forEach((im) => (im.onclick = () => { S.trEdit.icon = im.dataset.icon; document.querySelectorAll("#trbody [data-icon]").forEach((x) => x.classList.toggle("on", x === im)); }));
   const redo = (fn) => () => { trRead(); fn(); trForm(); };
-  $("trAddMod").onclick = redo(() => (S.trEdit.modifiers[" ".repeat(Object.keys(S.trEdit.modifiers).length + 1)] = ""));
-  $("trAddTech").onclick = redo(() => S.trEdit.tech_modifiers.push({ technologies: [], modifiers: { " ": "" } }));
-  document.querySelectorAll("#trbody [data-addtm]").forEach((b) => (b.onclick = redo(() => { const m = S.trEdit.tech_modifiers[+b.dataset.addtm].modifiers; m[" ".repeat(Object.keys(m).length + 1)] = ""; })));
+  $("trAddMod").onclick = redo(() => { S.trEdit.modRows.push(["", ""]); });
+  $("trAddTech").onclick = redo(() => S.trEdit.tech_modifiers.push({ technologies: [], modRows: [["", ""]] }));
+  document.querySelectorAll("#trbody [data-addtm]").forEach((b) => (b.onclick = redo(() => { S.trEdit.tech_modifiers[+b.dataset.addtm].modRows.push(["", ""]); })));
   document.querySelectorAll("#trbody [data-deltech]").forEach((b) => (b.onclick = redo(() => S.trEdit.tech_modifiers.splice(+b.dataset.deltech, 1))));
   document.querySelectorAll("#trbody [data-delmod]").forEach((b) => (b.onclick = redo(() => {
-    const [g, i] = b.dataset.delmod.split(":"); const m = g === "m" ? S.trEdit.modifiers : S.trEdit.tech_modifiers[+g.slice(1)].modifiers;
-    delete m[Object.keys(m)[+i]];
+    const [g, i] = b.dataset.delmod.split(":");
+    const rows = g === "m" ? S.trEdit.modRows : S.trEdit.tech_modifiers[+g.slice(1)].modRows;
+    rows.splice(+i, 1);
   })));
   // live description of an effect as it's typed
   document.querySelectorAll("#trbody input[data-g]").forEach((el) => (el.oninput = () => {
@@ -158,7 +180,19 @@ export function trWire() {
     document.querySelector(`#trbody [data-desc="${g}:${i}"]`).innerHTML = (m ? esc(m.name + " — " + m.desc) : k ? `<span class="problem">Not an effect the game knows for states.</span>` : "") + (k && v !== "" ? " → " + esc(modText(k, v)) : "");
   }));
 }
-export const trClean = (m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k.trim(), v]).filter(([k, v]) => k || v));
+export function trClean(rows) {
+  const list = Array.isArray(rows) ? rows : Object.entries(rows || {});
+  const out = {};
+  const dups = [];
+  for (const [rawK, rawV] of list) {
+    const k = String(rawK || "").trim();
+    const v = String(rawV || "").trim();
+    if (!k && !v) continue;
+    if (k in out) dups.push(k);
+    out[k] = v;
+  }
+  return { map: out, dups };
+}
 
 // the Traits section: the selected state's traits (the traits are read once)
 function traitsBoxHtml(ctx) {
@@ -178,8 +212,16 @@ export function setup() {
   $("trapply").onclick = async () => {
     trRead();
     const e = S.trEdit;
-    const op = { op: "trait", new: !!e.isNew, key: e.key, name: e.name.trim(), icon: e.icon, modifiers: trClean(e.modifiers),
-      tech_modifiers: e.tech_modifiers.map((tm) => ({ technologies: tm.technologies, modifiers: trClean(tm.modifiers) })),
+    const main = trClean(e.modRows);
+    if (main.dups.length) { $("trerr").textContent = `Duplicate effect listed twice: ${main.dups.join(", ")}. Remove or merge the duplicate row.`; return; }
+    const techMods = [];
+    for (const tm of e.tech_modifiers) {
+      const cleaned = trClean(tm.modRows);
+      if (cleaned.dups.length) { $("trerr").textContent = `Duplicate tech effect: ${cleaned.dups.join(", ")}.`; return; }
+      techMods.push({ technologies: tm.technologies, modifiers: cleaned.map });
+    }
+    const op = { op: "trait", new: !!e.isNew, key: e.key, name: e.name.trim(), icon: e.icon, modifiers: main.map,
+      tech_modifiers: techMods,
       disabling_technologies: e.disabling_technologies, required_techs_for_colonization: e.required_techs_for_colonization };
     if (e.isNew && $("trAlso") && $("trAlso").checked) op.states = [S.trState];
     // through editSend like every other edit, so routes, lenses and the comparison are worked out again too

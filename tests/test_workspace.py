@@ -4,6 +4,8 @@ import json
 
 import pytest
 
+from engine import edits
+
 pytestmark = pytest.mark.sandbox
 
 A = {"op": "traits", "state": "STATE_BRANDENBURG", "add": ["state_trait_oder_river"]}
@@ -44,7 +46,7 @@ def test_undo_redo_jump(clean_ws):
     assert state(ws)[:2] == one[:2] and len(ws.redo) == 2
     ws.jump(3)
     assert state(ws)[0] == three[0] and not ws.redo
-    with pytest.raises(Exception):
+    with pytest.raises(edits.EditError):
         ws.jump(7)
 
 
@@ -67,7 +69,7 @@ def test_discard_gives_clean_files(clean_ws):
 def test_failing_edit_rolls_back(clean_ws):
     ws = clean_ws
     before = fresh(ws, A)
-    with pytest.raises(Exception):
+    with pytest.raises(edits.EditError):
         ws.apply(json.loads(json.dumps(BAD)))
     assert state(ws) == before
 
@@ -78,7 +80,7 @@ def test_restore(clean_ws):
     ws.discard()
     ws.restore([json.loads(json.dumps(A)), json.loads(json.dumps(B))], [])
     assert state(ws)[0] == want[0]
-    with pytest.raises(Exception):
+    with pytest.raises(edits.EditError):
         ws.restore([json.loads(json.dumps(BAD))], [])
     assert not ws.ops
 

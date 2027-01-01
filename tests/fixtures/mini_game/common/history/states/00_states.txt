@@ -1,0 +1,24 @@
+STATES = {
+	s:STATE_ALPHA = {
+		create_state = {
+			country = c:AAA
+			owned_provinces = { x110000 x220000 }
+		}
+		create_state = {
+			country = c:BBBB
+			owned_provinces = { x330000 }
+		}
+		region_state:AAA = {
+			add_devastation = 15
+		}
+		add_homeland = cu:alpha_culture
+		add_claim = c:BBBB
+	}
+	s:REGION_BETA = {
+		create_state = {
+			country = c:BBBB
+			owned_provinces = { x440000 x550000 x660000 }
+		}
+		add_homeland = cu:beta_culture
+	}
+}

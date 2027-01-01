@@ -1,5 +1,7 @@
 {
- "bins": {},
+ "bins": {
+  "<MOD>/gfx/map/spline_network/spline_network.splnet": "2bb3fdf9af82ed216931fd6d7176cdd0145af95c"
+ },
  "card": {
   "fleet": false,
   "run": false,
@@ -1055,6 +1057,7 @@
     "all of POL's building levels in STATE_POSEN went to STATE_GREATER_POLAND: 54 level(s) of 17 building(s), 15 added to POL's buildings already there.",
     "Posen: took out the war damage line(s) of POL, which no longer own land there.",
     "STATE_POSEN's map pictures (city, farm, mine, wood) taken out of gfx/map/map_object_data.",
+    "STATE_POSEN's spline anchors (4) and 8 strip(s) removed from spline_network.splnet.",
     "STATE_GREATER_POLAND gets STATE_POSEN's homelands and claims.",
     "STATE_POSEN taken out of: region_eastern_europe (common/strategic_regions/europe_strategic_regions.txt), geographic_region_greater_germany (common/geographic_regions/01_geographic_regions_europe.txt), geographic_region_russia_western_borderlands (common/geographic_regions/05_geographic_regions_content.txt), geographic_region_french_revolution_zone (common/geographic_regions/05_geographic_regions_content.txt), geographic_region_rcw_west (common/geographic_regions/05_geographic_regions_content.txt), geographic_region_poland_old (common/geographic_regions/06_old_strategic_regions.txt).",
     "1 capital or start-up history line(s) that named STATE_POSEN now name STATE_GREATER_POLAND.",
@@ -1085,9 +1088,16 @@
    "gfx/map/map_object_data/generated_map_object_locators_farm.txt",
    "gfx/map/map_object_data/generated_map_object_locators_mine.txt",
    "gfx/map/map_object_data/generated_map_object_locators_wood.txt",
+   "gfx/map/spline_network/spline_network.splnet",
    "map_data/state_regions/02_east_europe.txt"
   ],
   "fixed": [],
-  "new": []
+  "new": [
+   [
+    "warning",
+    "STATE_POSEN",
+    "STATE_POSEN was removed, but 1 script reference(s) still name it: common/scripted_effects/00_dynamic_state_names_europe.txt:104."
+   ]
+  ]
  }
 }

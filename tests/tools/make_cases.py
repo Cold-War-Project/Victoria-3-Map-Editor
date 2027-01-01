@@ -257,8 +257,8 @@ def handmade(ws):
     ys, xs = pk.box(nb)
     edge = None
     bys, bxs = pk.box(big)
-    bset = set(zip(bys.tolist(), bxs.tolist()))
-    for y, x in zip(ys.tolist(), xs.tolist()):
+    bset = set(zip(bys.tolist(), bxs.tolist(), strict=False))
+    for y, x in zip(ys.tolist(), xs.tolist(), strict=False):
         if (y, x + 1) in bset or (y, x - 1) in bset or (y + 1, x) in bset or (y - 1, x) in bset:
             edge = [x + 0.5, y + 0.5]
             break

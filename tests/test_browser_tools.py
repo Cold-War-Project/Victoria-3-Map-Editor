@@ -12,10 +12,13 @@ pytestmark = [pytest.mark.sandbox, pytest.mark.browser]
 def test_map_tools(server):  # noqa: F811
     from playwright.sync_api import sync_playwright
 
+    from tests.conftest import launch_browser
+
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = launch_browser(pw)
         try:
             page = browser.new_page(viewport=VIEW, device_scale_factor=1)
+            page.add_init_script("localStorage.setItem('editMode', 'tools')")  # these tests use the boxes under All tools
             d = Driver(page)
             d.open(server + "/")
             box = page.locator("#map").bounding_box()
@@ -31,11 +34,13 @@ def test_map_tools(server):  # noqa: F811
             assert d.canvas() != before
 
             # Edit mode, box select around Brandenburg
+            page.click("#cmdBtn")
             page.fill("#search", "Brandenburg")
             d.settle()
             page.press("#search", "Enter")
             d.settle()
-            d.click("#editBtn")
+            page.keyboard.press("Escape")  # dismiss selection highlight
+            d.settle()
             d.click("#edSelBox")
             assert "Box select" in page.inner_text("#mapbanner")
             page.mouse.move(cx - 120, cy - 120)  # big enough to hold whole provinces (half inside is enough)

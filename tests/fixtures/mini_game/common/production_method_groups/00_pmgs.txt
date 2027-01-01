@@ -1,0 +1,3 @@
+pmg_canal = {
+	production_methods = { pm_canal }
+}

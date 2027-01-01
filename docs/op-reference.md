@@ -4,7 +4,7 @@ Made from the edit registry by `python map.py ops --write` (engine/op_reference.
 
 An op is one edit as JSON, e.g. `{"op": "move", "provinces": ["x28CEC2"], "to": "STATE_POSEN"}`. The browser sends ops to `/api/edit/op`; on the command line, `python map.py edit ops edits.json` takes a list of them. A field with a default may be left out; when a field an edit needs is missing or wrong, the edit says so in plain words and changes nothing. Only the fields an edit's own function reads are listed; an edit can pass the op on to shared helpers that read more (the module says which).
 
-40 edits in 17 feature modules.
+45 edits in 18 feature modules.
 
 ## state_ops
 
@@ -51,6 +51,13 @@ Example:
 {"op": "merge", "from": "STATE_POSEN", "into": "STATE_GREATER_POLAND"}
 ```
 
+### `merge_many`
+
+- `from`
+- `into`
+
+Test card steps: its own.
+
 ### `move`
 
 - `merging`
@@ -85,7 +92,7 @@ Example:
 
 ### `picture_place`
 
-Locator editor (owner's pick 2026-12-05: drag the pictures). Put one map picture where it was dropped: {"id": state id, "kind": "city", "x": map x, "z": map z (from the bottom)}. The height is kept. If it lands on another province of the same state, that province becomes the state's locator of that kind, so the picture and its locator stay together. Dropping it on another state's land is refused.
+Locator editor (drag the pictures). Put one map picture where it was dropped: {"id": state id, "kind": "city", "x": map x, "z": map z (from the bottom)}. The height is kept. If it lands on another province of the same state, that province becomes the state's locator of that kind, so the picture and its locator stay together. Dropping it on another state's land is refused.
 
 - `id`
 - `kind`
@@ -410,6 +417,15 @@ Example:
 {"op": "sea_lanes", "provinces": ["x1ECBFD", "x1DCBCB", "x1CFDFD", "x1BDFFD", "x1ACBFD"]}
 ```
 
+### `sea_lanes_rebuild`
+
+Rebuild the naval_network.txt sea-node lattice for existing sea province(s) at a chosen spacing (4-16 px), keeping all other sea zones, harbor nodes, and sea_from_spline anchors intact and re-indexed cleanly.
+
+- `provinces`
+- `spacing` (default `6`)
+
+Test card steps: its own.
+
 ## spline_ops
 
 Naval splines: the dashed sea lanes ships actually sail along (part of the Workspace in edits.py).
@@ -425,6 +441,15 @@ Example:
 ```json
 {"op": "naval_splines", "provinces": ["x1ACBFD", "x1BDFFD", "x1CFDFD", "x1DCBCB", "x1ECBFD"]}
 ```
+
+### `naval_splines_density`
+
+Resample T_NAVAL & T_COASTAL spline strips attached to selected sea zone(s) to a new midpoint spacing. Strictly preserves Victoria 3's 1-hub-per-sea-state invariant (endpoints stay untouched).
+
+- `provinces`
+- `spacing` (default `12`)
+
+Test card steps: its own.
 
 ## state_value_ops
 
@@ -540,7 +565,7 @@ Example:
 
 ## people_ops
 
-Pops and buildings editor (part of the Workspace in edits.py). Owner's pick 2026-12-05: edit what's there, per state and owner; templates are parked.
+Pops and buildings editor (part of the Workspace in edits.py): edit what's there, per state and owner; templates are parked.
 
 ### `state_buildings`
 
@@ -651,6 +676,25 @@ Example:
 {"op": "roads_redo", "state": "STATE_YEMEN"}
 ```
 
+## city_layout_ops
+
+City layout, building scale, growth caps, road-avoidance scoring & road/railway ribbon width.
+
+### `city_scale`
+
+- `defines`
+- `spline_widths`
+
+Test card steps: its own.
+
+### `city_type_growth`
+
+- `apply_to_type`
+- `keys`
+- `offsets`
+
+Test card steps: its own.
+
 ## Fix it for me
 
 Kinds of problem with a "Fix it for me" button, and the function behind each:
@@ -666,9 +710,11 @@ Kinds of problem with a "Fix it for me" button, and the function behind each:
 
 | Address | Method | Needs |
 | --- | --- | --- |
+| `/api/blender/status` | GET | nothing |
 | `/api/canal/routes` | GET | an editable mod |
 | `/api/canal/suggest` | GET | an open mod |
 | `/api/edit/canals` | GET | an editable mod |
+| `/api/edit/city_layout` | GET | an open mod |
 | `/api/edit/damage` | GET | an editable mod |
 | `/api/edit/hubs` | GET | an editable mod |
 | `/api/edit/lanes` | GET | an editable mod |
@@ -678,6 +724,8 @@ Kinds of problem with a "Fix it for me" button, and the function behind each:
 | `/api/edit/roads` | GET | an editable mod |
 | `/api/edit/state_values` | GET | an editable mod |
 | `/api/edit/traits` | GET | an editable mod |
+| `/api/hygiene` | POST | an editable mod |
 | `/api/slivers` | POST | an editable mod |
+| `/api/splines/land` | GET | an open mod |
 | `/api/terrains` | POST | an editable mod |
 | `/api/trait_icon` | GET | an open mod |

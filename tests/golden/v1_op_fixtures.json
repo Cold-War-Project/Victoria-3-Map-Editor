@@ -1,0 +1,2213 @@
+{
+  "fixtures": [
+    {
+      "expected_op_json": {
+        "buildable": false,
+        "building": "building_beauharnois_strait",
+        "built": {
+          "country": "CAN"
+        },
+        "canal": "st_lawrence",
+        "name": "Beauharnois Canal",
+        "op": "canal_building",
+        "state": "STATE_QUEBEC",
+        "strait": "canal_st_lawrence"
+      },
+      "input_description": "Canal building building_beauharnois_strait for canal_st_lawrence (built for CAN at the start)",
+      "op": "canal_building",
+      "ops": [
+        {
+          "buildable": false,
+          "building": "building_beauharnois_strait",
+          "built": {
+            "country": "CAN"
+          },
+          "canal": "st_lawrence",
+          "name": "Beauharnois Canal",
+          "op": "canal_building",
+          "state": "STATE_QUEBEC",
+          "strait": "canal_st_lawrence"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "backup_canal_building_1",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 0,
+      "v1_describe": "Canal building building_beauharnois_strait for canal_st_lawrence (built for CAN at the start)",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "key": "v1_fixture_canal",
+        "model": "kiel",
+        "op": "canal_model",
+        "points": [
+          [
+            2286,
+            1062
+          ],
+          [
+            2286.5,
+            1057.5
+          ],
+          [
+            2286,
+            1053
+          ]
+        ]
+      },
+      "input_description": "Canal route and model for v1_fixture_canal (kiel, 3 points)",
+      "op": "canal_model",
+      "ops": [
+        {
+          "key": "v1_fixture_canal",
+          "model": "kiel",
+          "op": "canal_model",
+          "points": [
+            [
+              2286,
+              1062
+            ],
+            [
+              2286.5,
+              1057.5
+            ],
+            [
+              2286,
+              1053
+            ]
+          ]
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "v1_kiel_canonical",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 2,
+      "v1_describe": "Canal route and model for v1_fixture_canal (kiel, 3 points)",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "key": "welland",
+        "op": "canal_model_remove"
+      },
+      "input_description": "Remove the canal route and model of welland",
+      "op": "canal_model_remove",
+      "ops": [
+        {
+          "key": "welland",
+          "op": "canal_model_remove"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "canal_model_remove",
+      "v1_changed_bin_count": 1,
+      "v1_changed_file_count": 1,
+      "v1_describe": "Remove the canal route and model of welland",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "key": "strait_mackinac",
+        "op": "delete_strait"
+      },
+      "input_description": "Remove the strait or canal strait_mackinac",
+      "op": "delete_strait",
+      "ops": [
+        {
+          "key": "strait_mackinac",
+          "op": "delete_strait"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "delete_strait",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 2,
+      "v1_describe": "Remove the strait or canal strait_mackinac",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "key": "state_trait_berlin_lakes",
+        "op": "delete_trait"
+      },
+      "input_description": "Delete the trait state_trait_berlin_lakes",
+      "op": "delete_trait",
+      "ops": [
+        {
+          "key": "state_trait_berlin_lakes",
+          "op": "delete_trait"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "delete_trait",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 2,
+      "v1_describe": "Delete the trait state_trait_berlin_lakes",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "fixes": [
+          {
+            "fix": "locator",
+            "kind": "wood",
+            "state": "STATE_BRANDENBURG"
+          }
+        ],
+        "op": "fix"
+      },
+      "input_description": "Fix Brandenburg's wood locator",
+      "op": "fix",
+      "ops": [
+        {
+          "fixes": [
+            {
+              "fix": "locator",
+              "kind": "wood",
+              "state": "STATE_BRANDENBURG"
+            }
+          ],
+          "op": "fix"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "fix_locator",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 0,
+      "v1_describe": "Fix Brandenburg's wood locator",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "building_share": 50,
+        "country": "POL",
+        "op": "give",
+        "pop_share": 10,
+        "pops": "custom",
+        "provinces": [
+          "x178C99"
+        ]
+      },
+      "input_description": "Give x178C99 to Poland (POL) (10% of the pops, 50% of the buildings)",
+      "op": "give",
+      "ops": [
+        {
+          "building_share": 50,
+          "country": "POL",
+          "op": "give",
+          "pop_share": 10,
+          "pops": "custom",
+          "provinces": [
+            "x178C99"
+          ]
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "give_custom",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 3,
+      "v1_describe": "Give x178C99 to Poland (POL) (10% of the pops, 50% of the buildings)",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "culture": null,
+        "names": {
+          "city": "Cottbus",
+          "farm": "Lübben",
+          "mine": "Senftenberg",
+          "wood": "Spremberg"
+        },
+        "op": "hub_names",
+        "state": "STATE_LOWER_LUSATIA"
+      },
+      "input_description": "Hub names of Lower Lusatia: set the default names",
+      "op": "hub_names",
+      "ops": [
+        {
+          "culture": null,
+          "names": {
+            "city": "Cottbus",
+            "farm": "Lübben",
+            "mine": "Senftenberg",
+            "wood": "Spremberg"
+          },
+          "op": "hub_names",
+          "state": "STATE_LOWER_LUSATIA"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "backup_hub_names_1",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 0,
+      "v1_describe": "Hub names of Lower Lusatia: set the default names",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "kind": "wood",
+        "op": "locator",
+        "province": "x61C0A0",
+        "state": "STATE_BRANDENBURG"
+      },
+      "input_description": "Make x61C0A0 the wood locator of Brandenburg",
+      "op": "locator",
+      "ops": [
+        {
+          "kind": "wood",
+          "op": "locator",
+          "province": "x61C0A0",
+          "state": "STATE_BRANDENBURG"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "backup_locator_1",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 0,
+      "v1_describe": "Make x61C0A0 the wood locator of Brandenburg",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "from": "STATE_POSEN",
+        "into": "STATE_GREATER_POLAND",
+        "op": "merge"
+      },
+      "input_description": "Merge Posen (STATE_POSEN) into Greater Poland (STATE_GREATER_POLAND)",
+      "op": "merge",
+      "ops": [
+        {
+          "from": "STATE_POSEN",
+          "into": "STATE_GREATER_POLAND",
+          "op": "merge"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "backup_merge_1",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 13,
+      "v1_describe": "Merge Posen (STATE_POSEN) into Greater Poland (STATE_GREATER_POLAND)",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "from": [
+          "x069CFB"
+        ],
+        "into": "x61C0A0",
+        "op": "merge_provinces"
+      },
+      "input_description": "Merge x069CFB into x61C0A0",
+      "op": "merge_provinces",
+      "ops": [
+        {
+          "from": [
+            "x069CFB"
+          ],
+          "into": "x61C0A0",
+          "op": "merge_provinces"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "merge_provinces",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 3,
+      "v1_describe": "Merge x069CFB into x61C0A0",
+      "v1_pmap_changed": true
+    },
+    {
+      "expected_op_json": {
+        "building_share": "",
+        "op": "move",
+        "pop_share": 25,
+        "pops": "custom",
+        "provinces": [
+          "x28CEC2"
+        ],
+        "to": "STATE_BRANDENBURG"
+      },
+      "input_description": "Move x28CEC2 to Brandenburg (STATE_BRANDENBURG) (25% of the pops)",
+      "op": "move",
+      "ops": [
+        {
+          "building_share": "",
+          "op": "move",
+          "pop_share": 25,
+          "pops": "custom",
+          "provinces": [
+            "x28CEC2"
+          ],
+          "to": "STATE_BRANDENBURG"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "move_custom",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 7,
+      "v1_describe": "Move x28CEC2 to Brandenburg (STATE_BRANDENBURG) (25% of the pops)",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "op": "naval_splines",
+        "provinces": [
+          "x0D61A4",
+          "x16FAFA"
+        ]
+      },
+      "input_description": "Naval splines for 2 sea provinces",
+      "op": "naval_splines",
+      "ops": [
+        {
+          "op": "sea_lanes",
+          "provinces": [
+            "x0D61A4",
+            "x16FAFA"
+          ]
+        },
+        {
+          "op": "naval_splines",
+          "provinces": [
+            "x0D61A4",
+            "x16FAFA"
+          ]
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "sea_lanes_then_splines",
+      "v1_changed_bin_count": 1,
+      "v1_changed_file_count": 1,
+      "v1_describe": "Naval splines for 2 sea provinces",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "key": "STATE_TEST_NEW",
+        "name": "Test New",
+        "op": "new_state",
+        "pops": "share",
+        "provinces": [
+          "x28CEC2",
+          "x514C51"
+        ]
+      },
+      "input_description": "New state STATE_TEST_NEW (Test New) from 2 province(s)",
+      "op": "new_state",
+      "ops": [
+        {
+          "key": "STATE_TEST_NEW",
+          "name": "Test New",
+          "op": "new_state",
+          "pops": "share",
+          "provinces": [
+            "x28CEC2",
+            "x514C51"
+          ]
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "new_state",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 10,
+      "v1_describe": "New state STATE_TEST_NEW (Test New) from 2 province(s)",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "border": true,
+        "op": "paint",
+        "points": [
+          [
+            4398.5,
+            769.5
+          ]
+        ],
+        "radius": 3,
+        "target": "x069CFB"
+      },
+      "input_description": "Move the border of x069CFB (border brush)",
+      "op": "paint",
+      "ops": [
+        {
+          "border": true,
+          "op": "paint",
+          "points": [
+            [
+              4398.5,
+              769.5
+            ]
+          ],
+          "radius": 3,
+          "target": "x069CFB"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "paint_border",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 0,
+      "v1_describe": "Move the border of x069CFB (border brush)",
+      "v1_pmap_changed": true
+    },
+    {
+      "expected_op_json": {
+        "id": 65,
+        "kind": "city",
+        "op": "picture_place",
+        "state": "STATE_BRANDENBURG",
+        "x": 4409.95166,
+        "z": 2831.651123
+      },
+      "input_description": "Move Brandenburg's city picture",
+      "op": "picture_place",
+      "ops": [
+        {
+          "id": 65,
+          "kind": "city",
+          "op": "picture_place",
+          "state": "STATE_BRANDENBURG",
+          "x": 4409.95166,
+          "z": 2831.651123
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "picture_place",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 1,
+      "v1_describe": "Move Brandenburg's city picture",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "op": "pictures"
+      },
+      "input_description": "Fill in map pictures from the game's own positions",
+      "op": "pictures",
+      "ops": [
+        {
+          "op": "pictures"
+        }
+      ],
+      "replay_mode": "requires_generated",
+      "source_case": "pictures",
+      "v1_describe": "Fill in map pictures from the game's own positions",
+      "v1_expected_error": "Every state already has its map pictures. Nothing to do."
+    },
+    {
+      "expected_op_json": {
+        "moves": [
+          {
+            "id": 49,
+            "kind": "city",
+            "x": 4234,
+            "z": 2752
+          },
+          {
+            "id": 68,
+            "kind": "city",
+            "x": 4289,
+            "z": 2729
+          },
+          {
+            "id": 238,
+            "kind": "city",
+            "x": 4442,
+            "z": 1770
+          },
+          {
+            "id": 511,
+            "kind": "city",
+            "x": 6797,
+            "z": 2402
+          },
+          {
+            "id": 922,
+            "kind": "city",
+            "x": 4674,
+            "z": 2677
+          },
+          {
+            "id": 1030,
+            "kind": "city",
+            "x": 6918,
+            "z": 2078
+          },
+          {
+            "id": 3159,
+            "kind": "city",
+            "x": 4415,
+            "z": 2828
+          },
+          {
+            "id": 224,
+            "kind": "farm",
+            "x": 4986,
+            "z": 1324
+          },
+          {
+            "id": 409,
+            "kind": "farm",
+            "x": 4921,
+            "z": 2349
+          },
+          {
+            "id": 512,
+            "kind": "farm",
+            "x": 6839,
+            "z": 2276
+          },
+          {
+            "id": 912,
+            "kind": "farm",
+            "x": 6623,
+            "z": 1362
+          },
+          {
+            "id": 3159,
+            "kind": "farm",
+            "x": 4427,
+            "z": 2816
+          },
+          {
+            "id": 65,
+            "kind": "mine",
+            "x": 4407,
+            "z": 2822
+          },
+          {
+            "id": 330,
+            "kind": "mine",
+            "x": 1735,
+            "z": 2116
+          },
+          {
+            "id": 367,
+            "kind": "mine",
+            "x": 2377,
+            "z": 1244
+          },
+          {
+            "id": 544,
+            "kind": "mine",
+            "x": 6523,
+            "z": 1371
+          },
+          {
+            "id": 587,
+            "kind": "mine",
+            "x": 4437,
+            "z": 2195
+          },
+          {
+            "id": 921,
+            "kind": "mine",
+            "x": 6124,
+            "z": 2145
+          },
+          {
+            "id": 1030,
+            "kind": "mine",
+            "x": 7041,
+            "z": 2170
+          },
+          {
+            "id": 65,
+            "kind": "wood",
+            "x": 4389,
+            "z": 2839
+          },
+          {
+            "id": 584,
+            "kind": "wood",
+            "x": 4251,
+            "z": 2806
+          },
+          {
+            "id": 587,
+            "kind": "wood",
+            "x": 4336,
+            "z": 2105
+          },
+          {
+            "id": 921,
+            "kind": "wood",
+            "x": 6131,
+            "z": 2146
+          },
+          {
+            "id": 180,
+            "kind": "port",
+            "x": 4831,
+            "z": 2230
+          }
+        ],
+        "op": "pictures_move"
+      },
+      "input_description": "Move 24 map picture(s) onto their locator provinces",
+      "op": "pictures_move",
+      "ops": [
+        {
+          "moves": [
+            {
+              "id": 49,
+              "kind": "city",
+              "x": 4234,
+              "z": 2752
+            },
+            {
+              "id": 68,
+              "kind": "city",
+              "x": 4289,
+              "z": 2729
+            },
+            {
+              "id": 238,
+              "kind": "city",
+              "x": 4442,
+              "z": 1770
+            },
+            {
+              "id": 511,
+              "kind": "city",
+              "x": 6797,
+              "z": 2402
+            },
+            {
+              "id": 922,
+              "kind": "city",
+              "x": 4674,
+              "z": 2677
+            },
+            {
+              "id": 1030,
+              "kind": "city",
+              "x": 6918,
+              "z": 2078
+            },
+            {
+              "id": 3159,
+              "kind": "city",
+              "x": 4415,
+              "z": 2828
+            },
+            {
+              "id": 224,
+              "kind": "farm",
+              "x": 4986,
+              "z": 1324
+            },
+            {
+              "id": 409,
+              "kind": "farm",
+              "x": 4921,
+              "z": 2349
+            },
+            {
+              "id": 512,
+              "kind": "farm",
+              "x": 6839,
+              "z": 2276
+            },
+            {
+              "id": 912,
+              "kind": "farm",
+              "x": 6623,
+              "z": 1362
+            },
+            {
+              "id": 3159,
+              "kind": "farm",
+              "x": 4427,
+              "z": 2816
+            },
+            {
+              "id": 65,
+              "kind": "mine",
+              "x": 4407,
+              "z": 2822
+            },
+            {
+              "id": 330,
+              "kind": "mine",
+              "x": 1735,
+              "z": 2116
+            },
+            {
+              "id": 367,
+              "kind": "mine",
+              "x": 2377,
+              "z": 1244
+            },
+            {
+              "id": 544,
+              "kind": "mine",
+              "x": 6523,
+              "z": 1371
+            },
+            {
+              "id": 587,
+              "kind": "mine",
+              "x": 4437,
+              "z": 2195
+            },
+            {
+              "id": 921,
+              "kind": "mine",
+              "x": 6124,
+              "z": 2145
+            },
+            {
+              "id": 1030,
+              "kind": "mine",
+              "x": 7041,
+              "z": 2170
+            },
+            {
+              "id": 65,
+              "kind": "wood",
+              "x": 4389,
+              "z": 2839
+            },
+            {
+              "id": 584,
+              "kind": "wood",
+              "x": 4251,
+              "z": 2806
+            },
+            {
+              "id": 587,
+              "kind": "wood",
+              "x": 4336,
+              "z": 2105
+            },
+            {
+              "id": 921,
+              "kind": "wood",
+              "x": 6131,
+              "z": 2146
+            },
+            {
+              "id": 180,
+              "kind": "port",
+              "x": 4831,
+              "z": 2230
+            }
+          ],
+          "op": "pictures_move"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "backup_pictures_move_1",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 1,
+      "v1_describe": "Move 24 map picture(s) onto their locator provinces",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "op": "port",
+        "state": "STATE_MINNESOTA"
+      },
+      "input_description": "Port for Minnesota: suggested province, out into the suggested sea",
+      "op": "port",
+      "ops": [
+        {
+          "op": "port",
+          "state": "STATE_MINNESOTA"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "backup_port_1",
+      "v1_changed_bin_count": 1,
+      "v1_changed_file_count": 0,
+      "v1_describe": "Port for Minnesota: suggested province, out into the suggested sea",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "op": "remove_state",
+        "state": "STATE_TEST_NEW"
+      },
+      "input_description": "Remove the empty state STATE_TEST_NEW",
+      "op": "remove_state",
+      "ops": [
+        {
+          "key": "STATE_TEST_NEW",
+          "name": "Test New",
+          "op": "new_state",
+          "pops": "share",
+          "provinces": [
+            "x28CEC2"
+          ]
+        },
+        {
+          "op": "move",
+          "pops": "share",
+          "provinces": [
+            "x28CEC2"
+          ],
+          "to": "STATE_POSEN"
+        },
+        {
+          "op": "remove_state",
+          "state": "STATE_TEST_NEW"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "new_state_then_remove",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 1,
+      "v1_describe": "Remove the empty state STATE_TEST_NEW",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "from": "STATE_YEMEN",
+        "from_kind": "port",
+        "op": "road",
+        "points": [
+          [
+            5111.5,
+            1810.5
+          ],
+          [
+            5097.5,
+            1810.5
+          ],
+          [
+            5086.5,
+            1799.5
+          ],
+          [
+            5086.5,
+            1785.5
+          ],
+          [
+            5079.5,
+            1771.5
+          ],
+          [
+            5078.5,
+            1757.5
+          ],
+          [
+            5074.5,
+            1743.5
+          ],
+          [
+            5074.5,
+            1729.5
+          ],
+          [
+            5070.5,
+            1715.5
+          ],
+          [
+            5055.6,
+            1696.88
+          ]
+        ],
+        "to": "STATE_HEDJAZ",
+        "to_kind": "port",
+        "type": "railway"
+      },
+      "input_description": "Railway from Yemen's port to Hedjaz's port",
+      "op": "road",
+      "ops": [
+        {
+          "from": "STATE_YEMEN",
+          "from_kind": "port",
+          "op": "road",
+          "points": [
+            [
+              5111.5,
+              1810.5
+            ],
+            [
+              5097.5,
+              1810.5
+            ],
+            [
+              5086.5,
+              1799.5
+            ],
+            [
+              5086.5,
+              1785.5
+            ],
+            [
+              5079.5,
+              1771.5
+            ],
+            [
+              5078.5,
+              1757.5
+            ],
+            [
+              5074.5,
+              1743.5
+            ],
+            [
+              5074.5,
+              1729.5
+            ],
+            [
+              5070.5,
+              1715.5
+            ],
+            [
+              5055.6,
+              1696.88
+            ]
+          ],
+          "to": "STATE_HEDJAZ",
+          "to_kind": "port",
+          "type": "railway"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "backup_road_1",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 0,
+      "v1_describe": "Railway from Yemen's port to Hedjaz's port",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "from": "STATE_YEMEN",
+        "from_kind": "port",
+        "op": "road_remove",
+        "to": "STATE_HEDJAZ",
+        "to_kind": "port"
+      },
+      "input_description": "Remove the link from Yemen's port to Hedjaz's port",
+      "op": "road_remove",
+      "ops": [
+        {
+          "from": "STATE_YEMEN",
+          "from_kind": "port",
+          "op": "road_remove",
+          "to": "STATE_HEDJAZ",
+          "to_kind": "port"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "road_remove",
+      "v1_changed_bin_count": 1,
+      "v1_changed_file_count": 0,
+      "v1_describe": "Remove the link from Yemen's port to Hedjaz's port",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "neighbours": [
+          "STATE_NEJD"
+        ],
+        "op": "roads_connect",
+        "state": "STATE_YEMEN",
+        "type": "road"
+      },
+      "input_description": "Connect Yemen to Nejd by road",
+      "op": "roads_connect",
+      "ops": [
+        {
+          "neighbours": [
+            "STATE_NEJD"
+          ],
+          "op": "roads_connect",
+          "state": "STATE_YEMEN",
+          "type": "road"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "roads_connect",
+      "v1_changed_bin_count": 1,
+      "v1_changed_file_count": 0,
+      "v1_describe": "Connect Yemen to Nejd by road",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "op": "roads_redo",
+        "state": "STATE_YEMEN"
+      },
+      "input_description": "Re-plan the roads and railways of Yemen along the ground",
+      "op": "roads_redo",
+      "ops": [
+        {
+          "op": "roads_redo",
+          "state": "STATE_YEMEN"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "roads_redo",
+      "v1_changed_bin_count": 1,
+      "v1_changed_file_count": 0,
+      "v1_describe": "Re-plan the roads and railways of Yemen along the ground",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "op": "sea_lanes",
+        "provinces": [
+          "x0D61A4",
+          "x16FAFA"
+        ]
+      },
+      "input_description": "Sea lanes for 2 sea provinces",
+      "op": "sea_lanes",
+      "ops": [
+        {
+          "op": "sea_lanes",
+          "provinces": [
+            "x0D61A4",
+            "x16FAFA"
+          ]
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "sea_lanes",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 1,
+      "v1_describe": "Sea lanes for 2 sea provinces",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "a": [
+          4409.5,
+          750.0
+        ],
+        "b": [
+          4409.5,
+          777.0
+        ],
+        "new_side": "west",
+        "op": "split_line",
+        "provinces": [
+          "x069CFB"
+        ]
+      },
+      "input_description": "Cut x069CFB along a line into new provinces",
+      "op": "split_line",
+      "ops": [
+        {
+          "a": [
+            4409.5,
+            750.0
+          ],
+          "b": [
+            4409.5,
+            777.0
+          ],
+          "new_side": "west",
+          "op": "split_line",
+          "provinces": [
+            "x069CFB"
+          ]
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "split_line",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 3,
+      "v1_describe": "Cut x069CFB along a line into new provinces",
+      "v1_pmap_changed": true
+    },
+    {
+      "expected_op_json": {
+        "buildings": [
+          {
+            "add": [],
+            "building": "building_rye_farm",
+            "id": "0:0",
+            "levels": [
+              5
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_government_administration",
+            "id": "0:1",
+            "levels": [
+              7
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_motor_industry",
+            "id": "0:2",
+            "levels": [
+              8
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_cement_plants",
+            "id": "0:3",
+            "levels": [
+              1
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_combustion_plant",
+            "id": "0:4",
+            "levels": [
+              4
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_skyscraper",
+            "id": "0:5",
+            "levels": [
+              12
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_railway",
+            "id": "0:6",
+            "levels": [
+              6
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_coal_mine",
+            "id": "0:7",
+            "levels": [
+              4
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_livestock_ranch",
+            "id": "0:8",
+            "levels": [
+              4
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_airport",
+            "id": "0:9",
+            "levels": [
+              1
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_electronic_components_manufactories",
+            "id": "0:10",
+            "levels": [
+              1
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_beverage_industries",
+            "id": "0:11",
+            "levels": [
+              2
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_oil_rig",
+            "id": "0:12",
+            "levels": [
+              1
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_food_industry",
+            "id": "0:13",
+            "levels": [
+              9
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_trade_center",
+            "id": "0:14",
+            "levels": [
+              17
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_service_sectors",
+            "id": "0:15",
+            "levels": [
+              12
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_banks",
+            "id": "0:16",
+            "levels": [
+              2
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_glassworks",
+            "id": "0:17",
+            "levels": [
+              2
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_furniture_manufactories",
+            "id": "0:18",
+            "levels": [
+              4
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_university",
+            "id": "0:19",
+            "levels": [
+              1
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_automobile_manufactories",
+            "id": "0:20",
+            "levels": [
+              1
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_textile_manufactories",
+            "id": "0:21",
+            "levels": [
+              6
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_tool_manufactories",
+            "id": "0:22",
+            "levels": [
+              4
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_oil_refineries",
+            "id": "0:23",
+            "levels": [
+              1
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_steelworks",
+            "id": "0:24",
+            "levels": [
+              1
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_telecommunications",
+            "id": "0:25",
+            "levels": [
+              3
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_hotels",
+            "id": "0:26",
+            "levels": [
+              4
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_construction_sector",
+            "id": "0:27",
+            "levels": [
+              3
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_plastic_refineries",
+            "id": "0:28",
+            "levels": [
+              2
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_aluminum_refinery",
+            "id": "0:29",
+            "levels": [
+              1
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_chemical_plants",
+            "id": "0:30",
+            "levels": [
+              1
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_pharmaceutical_industry",
+            "id": "0:31",
+            "levels": [
+              1
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_media_industry",
+            "id": "0:32",
+            "levels": [
+              1
+            ]
+          },
+          {
+            "add": [],
+            "building": "building_hydroelectric_power_plant",
+            "id": "0:33",
+            "levels": [
+              1
+            ]
+          },
+          {
+            "building": "building_wheat_farm",
+            "owners": [
+              {
+                "country": "DDR",
+                "kind": "country",
+                "levels": 2
+              }
+            ]
+          }
+        ],
+        "op": "state_buildings",
+        "state": "STATE_BRANDENBURG",
+        "tag": "DDR"
+      },
+      "input_description": "DDR's buildings in Brandenburg",
+      "op": "state_buildings",
+      "ops": [
+        {
+          "buildings": [
+            {
+              "add": [],
+              "building": "building_rye_farm",
+              "id": "0:0",
+              "levels": [
+                5
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_government_administration",
+              "id": "0:1",
+              "levels": [
+                7
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_motor_industry",
+              "id": "0:2",
+              "levels": [
+                8
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_cement_plants",
+              "id": "0:3",
+              "levels": [
+                1
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_combustion_plant",
+              "id": "0:4",
+              "levels": [
+                4
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_skyscraper",
+              "id": "0:5",
+              "levels": [
+                12
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_railway",
+              "id": "0:6",
+              "levels": [
+                6
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_coal_mine",
+              "id": "0:7",
+              "levels": [
+                4
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_livestock_ranch",
+              "id": "0:8",
+              "levels": [
+                4
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_airport",
+              "id": "0:9",
+              "levels": [
+                1
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_electronic_components_manufactories",
+              "id": "0:10",
+              "levels": [
+                1
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_beverage_industries",
+              "id": "0:11",
+              "levels": [
+                2
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_oil_rig",
+              "id": "0:12",
+              "levels": [
+                1
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_food_industry",
+              "id": "0:13",
+              "levels": [
+                9
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_trade_center",
+              "id": "0:14",
+              "levels": [
+                17
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_service_sectors",
+              "id": "0:15",
+              "levels": [
+                12
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_banks",
+              "id": "0:16",
+              "levels": [
+                2
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_glassworks",
+              "id": "0:17",
+              "levels": [
+                2
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_furniture_manufactories",
+              "id": "0:18",
+              "levels": [
+                4
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_university",
+              "id": "0:19",
+              "levels": [
+                1
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_automobile_manufactories",
+              "id": "0:20",
+              "levels": [
+                1
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_textile_manufactories",
+              "id": "0:21",
+              "levels": [
+                6
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_tool_manufactories",
+              "id": "0:22",
+              "levels": [
+                4
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_oil_refineries",
+              "id": "0:23",
+              "levels": [
+                1
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_steelworks",
+              "id": "0:24",
+              "levels": [
+                1
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_telecommunications",
+              "id": "0:25",
+              "levels": [
+                3
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_hotels",
+              "id": "0:26",
+              "levels": [
+                4
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_construction_sector",
+              "id": "0:27",
+              "levels": [
+                3
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_plastic_refineries",
+              "id": "0:28",
+              "levels": [
+                2
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_aluminum_refinery",
+              "id": "0:29",
+              "levels": [
+                1
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_chemical_plants",
+              "id": "0:30",
+              "levels": [
+                1
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_pharmaceutical_industry",
+              "id": "0:31",
+              "levels": [
+                1
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_media_industry",
+              "id": "0:32",
+              "levels": [
+                1
+              ]
+            },
+            {
+              "add": [],
+              "building": "building_hydroelectric_power_plant",
+              "id": "0:33",
+              "levels": [
+                1
+              ]
+            },
+            {
+              "building": "building_wheat_farm",
+              "owners": [
+                {
+                  "country": "DDR",
+                  "kind": "country",
+                  "levels": 2
+                }
+              ]
+            }
+          ],
+          "op": "state_buildings",
+          "state": "STATE_BRANDENBURG",
+          "tag": "DDR"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "state_buildings",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 1,
+      "v1_describe": "DDR's buildings in Brandenburg",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "name": "Illinois Test",
+        "op": "state_name",
+        "state": "STATE_ILLINOIS"
+      },
+      "input_description": "Rename STATE_ILLINOIS to Illinois Test",
+      "op": "state_name",
+      "ops": [
+        {
+          "name": "Illinois Test",
+          "op": "state_name",
+          "state": "STATE_ILLINOIS"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "backup_state_name_1",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 1,
+      "v1_describe": "Rename STATE_ILLINOIS to Illinois Test",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "claims": [
+          "CAN"
+        ],
+        "homelands": [
+          "american",
+          "irish"
+        ],
+        "op": "state_people",
+        "state": "STATE_ILLINOIS"
+      },
+      "input_description": "Homelands and claims of Illinois",
+      "op": "state_people",
+      "ops": [
+        {
+          "claims": [
+            "CAN"
+          ],
+          "homelands": [
+            "american",
+            "irish"
+          ],
+          "op": "state_people",
+          "state": "STATE_ILLINOIS"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "backup_state_people_1",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 1,
+      "v1_describe": "Homelands and claims of Illinois",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "op": "state_pops",
+        "pops": [
+          {
+            "culture": "north_german",
+            "i": 0,
+            "religion": "protestant",
+            "size": 784009
+          },
+          {
+            "culture": "north_german",
+            "i": 1,
+            "religion": "atheist",
+            "size": 205324
+          },
+          {
+            "culture": "north_german",
+            "i": 2,
+            "religion": "catholic",
+            "size": 76237
+          },
+          {
+            "culture": "polish",
+            "i": null,
+            "religion": "catholic",
+            "size": 1234
+          }
+        ],
+        "state": "STATE_BRANDENBURG",
+        "tag": "DDR"
+      },
+      "input_description": "DDR's pops in Brandenburg",
+      "op": "state_pops",
+      "ops": [
+        {
+          "op": "state_pops",
+          "pops": [
+            {
+              "culture": "north_german",
+              "i": 0,
+              "religion": "protestant",
+              "size": 784009
+            },
+            {
+              "culture": "north_german",
+              "i": 1,
+              "religion": "atheist",
+              "size": 205324
+            },
+            {
+              "culture": "north_german",
+              "i": 2,
+              "religion": "catholic",
+              "size": 76237
+            },
+            {
+              "culture": "polish",
+              "i": null,
+              "religion": "catholic",
+              "size": 1234
+            }
+          ],
+          "state": "STATE_BRANDENBURG",
+          "tag": "DDR"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "state_pops",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 1,
+      "v1_describe": "DDR's pops in Brandenburg",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "arable_land": "340",
+        "arable_resources": [
+          "building_maize_farm",
+          "building_livestock_ranch",
+          "building_tobacco_plantation",
+          "building_vineyard",
+          "building_logging_camp",
+          "building_wheat_farm"
+        ],
+        "capped": {
+          "building_coal_mine": "60",
+          "building_solar_farm": "60",
+          "building_wind_farm": "40"
+        },
+        "naval_exit_id": 3163,
+        "op": "state_values",
+        "resources": [
+          {
+            "discovered": "26",
+            "type": "building_lead_mine",
+            "undiscovered": "91"
+          },
+          {
+            "discovered": "0",
+            "type": "building_oil_rig",
+            "undiscovered": "10"
+          }
+        ],
+        "state": "STATE_ILLINOIS",
+        "subsistence_building": "building_subsistence_farm"
+      },
+      "input_description": "Numbers of Illinois",
+      "op": "state_values",
+      "ops": [
+        {
+          "arable_land": "340",
+          "arable_resources": [
+            "building_maize_farm",
+            "building_livestock_ranch",
+            "building_tobacco_plantation",
+            "building_vineyard",
+            "building_logging_camp",
+            "building_wheat_farm"
+          ],
+          "capped": {
+            "building_coal_mine": "60",
+            "building_solar_farm": "60",
+            "building_wind_farm": "40"
+          },
+          "naval_exit_id": 3163,
+          "op": "state_values",
+          "resources": [
+            {
+              "discovered": "26",
+              "type": "building_lead_mine",
+              "undiscovered": "91"
+            },
+            {
+              "discovered": "0",
+              "type": "building_oil_rig",
+              "undiscovered": "10"
+            }
+          ],
+          "state": "STATE_ILLINOIS",
+          "subsistence_building": "building_subsistence_farm"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "backup_state_values_1",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 1,
+      "v1_describe": "Numbers of Illinois",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "from": "x1DCBCB",
+        "full_control": false,
+        "key": "mackinac",
+        "kind": "natural",
+        "land": [
+          "xE76A88",
+          "x781E75"
+        ],
+        "name": "Straits of Mackinac",
+        "op": "strait",
+        "start": [
+          2164,
+          979
+        ],
+        "stop": [
+          2165,
+          979
+        ],
+        "to": "x1CFDFD"
+      },
+      "input_description": "New natural strait Straits of Mackinac: x1DCBCB to x1CFDFD",
+      "op": "strait",
+      "ops": [
+        {
+          "key": "strait_mackinac",
+          "op": "delete_strait"
+        },
+        {
+          "from": "x1DCBCB",
+          "full_control": false,
+          "key": "mackinac",
+          "kind": "natural",
+          "land": [
+            "xE76A88",
+            "x781E75"
+          ],
+          "name": "Straits of Mackinac",
+          "op": "strait",
+          "start": [
+            2164,
+            979
+          ],
+          "stop": [
+            2165,
+            979
+          ],
+          "to": "x1CFDFD"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "delete_then_new_strait",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 3,
+      "v1_describe": "New natural strait Straits of Mackinac: x1DCBCB to x1CFDFD",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "op": "strait_ends",
+        "stop": [
+          5380,
+          1478
+        ],
+        "type": "canal_hormuz"
+      },
+      "input_description": "Move the end points of the canal_hormuz line",
+      "op": "strait_ends",
+      "ops": [
+        {
+          "op": "strait_ends",
+          "stop": [
+            5380,
+            1478
+          ],
+          "type": "canal_hormuz"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "backup_strait_ends_1",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 0,
+      "v1_describe": "Move the end points of the canal_hormuz line",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "op": "subdivide",
+        "provinces": [
+          "x069CFB"
+        ],
+        "size": 20
+      },
+      "input_description": "Cut x069CFB into pieces of about 20 px",
+      "op": "subdivide",
+      "ops": [
+        {
+          "op": "subdivide",
+          "provinces": [
+            "x069CFB"
+          ],
+          "size": 20
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "subdivide",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 3,
+      "v1_describe": "Cut x069CFB into pieces of about 20 px",
+      "v1_pmap_changed": true
+    },
+    {
+      "expected_op_json": {
+        "op": "terrain",
+        "provinces": [
+          "x069CFB",
+          "x61C0A0"
+        ],
+        "terrain": "hills"
+      },
+      "input_description": "Make 2 provinces hills",
+      "op": "terrain",
+      "ops": [
+        {
+          "op": "terrain",
+          "provinces": [
+            "x069CFB",
+            "x61C0A0"
+          ],
+          "terrain": "hills"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "terrain",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 1,
+      "v1_describe": "Make 2 provinces hills",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "max_px": 3,
+        "op": "tidy_slivers"
+      },
+      "input_description": "Tidy up provinces of 3 px or less (whole map)",
+      "op": "tidy_slivers",
+      "ops": [
+        {
+          "a": [
+            4409.5,
+            750.0
+          ],
+          "b": [
+            4409.5,
+            777.0
+          ],
+          "new_side": "west",
+          "op": "split_line",
+          "provinces": [
+            "x069CFB"
+          ]
+        },
+        {
+          "max_px": 3,
+          "op": "tidy_slivers"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "split_then_tidy",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 4,
+      "v1_describe": "Tidy up provinces of 3 px or less (whole map)",
+      "v1_pmap_changed": true
+    },
+    {
+      "expected_op_json": {
+        "icon": "gfx/interface/icons/state_trait_icons/resources_ore.dds",
+        "key": "state_trait_lusatian_lignite",
+        "modifiers": {
+          "building_coal_mine_throughput_add": "0.1"
+        },
+        "name": "Lusatian Lignite Fields",
+        "new": false,
+        "op": "trait",
+        "tech_modifiers": [
+          {
+            "modifiers": {
+              "building_coal_mine_throughput_add": "0.15"
+            },
+            "technologies": [
+              "bucket_wheel_excavators"
+            ]
+          }
+        ]
+      },
+      "input_description": "Change the trait state_trait_lusatian_lignite (Lusatian Lignite Fields)",
+      "op": "trait",
+      "ops": [
+        {
+          "icon": "gfx/interface/icons/state_trait_icons/resources_ore.dds",
+          "key": "state_trait_lusatian_lignite",
+          "modifiers": {
+            "building_coal_mine_throughput_add": "0.1"
+          },
+          "name": "Lusatian Lignite Fields",
+          "new": false,
+          "op": "trait",
+          "tech_modifiers": [
+            {
+              "modifiers": {
+                "building_coal_mine_throughput_add": "0.15"
+              },
+              "technologies": [
+                "bucket_wheel_excavators"
+              ]
+            }
+          ]
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "backup_trait_2",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 0,
+      "v1_describe": "Change the trait state_trait_lusatian_lignite (Lusatian Lignite Fields)",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "add": [
+          "state_trait_oder_river"
+        ],
+        "op": "traits",
+        "state": "STATE_BRANDENBURG"
+      },
+      "input_description": "Traits of Brandenburg: add state_trait_oder_river",
+      "op": "traits",
+      "ops": [
+        {
+          "add": [
+            "state_trait_oder_river"
+          ],
+          "op": "traits",
+          "state": "STATE_BRANDENBURG"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "traits_add",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 1,
+      "v1_describe": "Traits of Brandenburg: add state_trait_oder_river",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "op": "war_damage_fix"
+      },
+      "input_description": "Add missing war damage lines",
+      "op": "war_damage_fix",
+      "ops": [
+        {
+          "op": "war_damage_fix"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "war_damage_fix_all",
+      "v1_changed_bin_count": 0,
+      "v1_changed_file_count": 1,
+      "v1_describe": "Add missing war damage lines",
+      "v1_pmap_changed": false
+    },
+    {
+      "expected_op_json": {
+        "op": "water",
+        "provinces": [
+          "x1ECBFD"
+        ],
+        "to": "lake"
+      },
+      "input_description": "Make x1ECBFD lake",
+      "op": "water",
+      "ops": [
+        {
+          "op": "water",
+          "provinces": [
+            "x1ECBFD"
+          ],
+          "to": "lake"
+        }
+      ],
+      "replay_mode": "ok",
+      "source_case": "water_to_lake",
+      "v1_changed_bin_count": 1,
+      "v1_changed_file_count": 6,
+      "v1_describe": "Make x1ECBFD lake",
+      "v1_pmap_changed": false
+    }
+  ],
+  "op_count": 40,
+  "schema_version": 1
+}

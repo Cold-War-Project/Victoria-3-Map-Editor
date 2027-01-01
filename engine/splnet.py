@@ -1,6 +1,6 @@
 """Reading and writing gfx/map/spline_network/spline_network.splnet (the roads, railways and naval lanes).
 
-Worked out 2026-12-05 on the 1.15.3 file (Paradox binary script, little-endian, 2-byte tokens):
+Format of the 1.15.3 file (Paradox binary script, little-endian, 2-byte tokens):
   0x01 '='  0x03 '{'  0x04 '}'  0x14 u32  0x029c u64  0x0d f32 (other value types are not used in this file).
   Top level:
     238 = 4                         (format version)
@@ -37,7 +37,12 @@ def lookup_key(a, b, typ):
 
 
 class Splnet:
+    SUPPORTED_VERSION = 4
+
     def __init__(self, data):
+        self.version = None
+        self.spline_write_supported = False
+        self.version_warning = None
         self.anchors = {}  # id -> (x, z)
         self.strips = {}  # id -> [anchor ids]
         self.lookup = {}  # key -> [strip ids]
@@ -52,6 +57,16 @@ class Splnet:
         if self._tok() != 0x0C:
             raise SplnetError("Unexpected version value.")
         self.version = self._un("<i", 4)
+        if self.version != self.SUPPORTED_VERSION:
+            self.spline_write_supported = False
+            self.version_warning = (
+                f"Unsupported spline_network.splnet format version {self.version} "
+                f"(this editor supports version {self.SUPPORTED_VERSION}). "
+                "Spline writing is disabled to avoid corrupting the file."
+            )
+            del self.b
+            return
+        self.spline_write_supported = True
         self._expect(1114)
         self._expect(1)
         self._expect(3)
@@ -150,6 +165,11 @@ class Splnet:
     # ---------- writing ----------
 
     def dump(self):
+        if not getattr(self, "spline_write_supported", self.version == self.SUPPORTED_VERSION):
+            raise SplnetError(
+                self.version_warning
+                or f"Refusing to write unsupported spline_network.splnet version {self.version}."
+            )
         out = bytearray()
         H = lambda *t: out.extend(struct.pack("<" + "H" * len(t), *t))
         H(238, 1, 0x0C)

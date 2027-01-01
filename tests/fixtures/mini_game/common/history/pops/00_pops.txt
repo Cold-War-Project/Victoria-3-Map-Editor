@@ -1,0 +1,27 @@
+POPS = {
+	s:STATE_ALPHA = {
+		region_state:AAA = {
+			create_pop = {
+				culture = alpha_culture
+				religion = alpha_faith
+				size = 10000
+			}
+		}
+		region_state:BBBB = {
+			create_pop = {
+				culture = beta_culture
+				religion = beta_faith
+				size = 5000
+			}
+		}
+	}
+	s:REGION_BETA = {
+		region_state:BBBB = {
+			create_pop = {
+				culture = beta_culture
+				religion = beta_faith
+				size = 12000
+			}
+		}
+	}
+}

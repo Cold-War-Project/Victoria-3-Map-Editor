@@ -1,0 +1,22 @@
+plains = {
+	color = { 120 180 90 }
+}
+forest = {
+	color = { 60 120 60 }
+}
+hills = {
+	color = { 140 120 80 }
+	label = label_travel_harsh_environment
+}
+mountain = {
+	color = { 120 110 110 }
+	label = label_travel_harsh_environment
+}
+ocean = {
+	color = { 20 50 120 }
+	label = label_water
+}
+lakes = {
+	color = { 50 120 180 }
+	label = label_water
+}

@@ -1,6 +1,6 @@
 """Naval splines: the dashed sea lanes ships actually sail along (part of the Workspace in edits.py).
 
-Found 2026-12-05 (ship tests 1-3): even with route points in naval_network.txt, ships couldn't reach the
+Note: even with route points in naval_network.txt, ships couldn't reach the
 lakes made into sea. The game's fleets follow the naval strips in gfx/map/spline_network/spline_network.splnet
 (see splnet.py for the file): every sea state has a hub on its sea_from_spline point, linked by
 "naval route" strips to the hubs of the seas it borders (through straits and canals too: the Suez strip
@@ -23,26 +23,39 @@ import re
 
 import numpy as np
 
+from . import textedit as te
+from .coords import game_z, node_row
 from .errors import EditError
 from .lane_ops import NAVAL_REL, _depth
-from .pdx import prov_id
-from .splnet import T_COASTAL, T_NAVAL, Splnet, SplnetError, lookup_key
+from .paths import norm
+from .pdx import cid, cint, prov_id
+from .registry import Edit
+from .splnet import MID, T_COASTAL, T_NAVAL, Splnet, SplnetError, lookup_key
 
 SPL_REL = os.path.join("gfx", "map", "spline_network", "spline_network.splnet")
 PORT_PIC_REL = os.path.join("gfx", "map", "map_object_data", "generated_map_object_locators_port.txt")
-from .coords import MAP_H, node_row  # noqa: E402,F401
-from .paths import norm
-from .pdx import cid, cint
-from .registry import Edit
 
 SPACING = 24
 
 
-def _line_px(a, b):
-    """Pixels on the straight line from a to b (x, y)."""
-    n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1]))) + 1
+def _line_px(a, b, map_w=0):
+    """Pixels on the straight line from a to b (x, y), wrapping shortest path across map_w if set."""
+    dx = b[0] - a[0]
+    if map_w:
+        half = map_w * 0.5
+        if dx > half:
+            dx -= map_w
+        elif dx < -half:
+            dx += map_w
+    dy = b[1] - a[1]
+    n = int(max(abs(dx), abs(dy))) + 1
+    if map_w:
+        return [
+            (int(round(a[0] + dx * k / n)) % map_w, int(round(a[1] + dy * k / n)))
+            for k in range(n + 1)
+        ]
     return [
-        (int(round(a[0] + (b[0] - a[0]) * k / n)), int(round(a[1] + (b[1] - a[1]) * k / n)))
+        (int(round(a[0] + dx * k / n)), int(round(a[1] + dy * k / n)))
         for k in range(n + 1)
     ]
 
@@ -101,11 +114,11 @@ def _resample(px, spacing):
     for i in range(len(px)):
         lo, hi = max(0, i - k), min(len(px), i + k + 1)
         sm.append((sum(p[0] for p in px[lo:hi]) / (hi - lo), sum(p[1] for p in px[lo:hi]) / (hi - lo)))
-    total = sum(math.dist(a, b) for a, b in zip(sm, sm[1:]))
+    total = sum(math.dist(a, b) for a, b in zip(sm, sm[1:], strict=False))
     n = max(1, int(round(total / spacing)) - 1)  # the game's coastal strips always have a point between
     step = total / (n + 1)
     out, walked, nxt = [], 0.0, step
-    for a, b in zip(sm, sm[1:]):
+    for a, b in zip(sm, sm[1:], strict=False):
         seg = math.dist(a, b)
         while seg > 0 and walked + seg >= nxt and len(out) < n:
             t = (nxt - walked) / seg
@@ -120,20 +133,20 @@ class SplineOps:
 
     def _splnet(self):
         mp = os.path.join(self.p.mod, SPL_REL)
+        self._record_disk_sha1(mp)
         if norm(mp) in self.bins and self.bins[norm(mp)][1] is not None:
             data = self.bins[norm(mp)][1]
         else:
-            path = mp if os.path.isfile(mp) else os.path.join(self.p.game, SPL_REL)
-            if not os.path.isfile(path):
+            path = mp if os.path.isfile(mp) else self.p.file(SPL_REL)
+            if not path or not os.path.isfile(path):
                 raise EditError(
                     "Neither the mod nor the game has gfx/map/spline_network/spline_network.splnet."
                 )
-            with open(path, "rb") as f:
-                data = f.read()
+            data = self.p.read_bytes(path)
         try:
             return Splnet(data), mp
         except SplnetError as e:
-            raise EditError(f"The spline file couldn't be read: {e}")
+            raise EditError(f"The spline file couldn't be read: {e}") from e
 
     def _hub_points(self):
         """{sea province: (x, y from the top)} of its sea_from_spline point in naval_network.txt."""
@@ -142,8 +155,9 @@ class SplineOps:
             return {}
         t = self.text(path)
         out = {}
+        map_h = self.p.map_h
         for p, x, y in re.findall(r"province=(x?\w+)\s+x=(-?\d+)\s+y=(-?\d+)\s+type=sea_from_spline", t):
-            out.setdefault(prov_id(p), (int(x), node_row(int(y))))
+            out.setdefault(prov_id(p), (int(x), node_row(int(y), map_h)))
         return out
 
     def _port_spots(self):
@@ -154,20 +168,22 @@ class SplineOps:
         t = self.text(path)
         inst, _ = self._pic_instances(t)
         out = {}
+        map_h = self.p.map_h
         for sid, (s, e) in inst.items():
             m = re.search(r"position\s*=\s*\{\s*([-\d.]+)\s+[-\d.]+\s+([-\d.]+)", t[s:e])
             if m:
-                out[sid] = (float(m.group(1)), MAP_H - float(m.group(2)))
+                out[sid] = (float(m.group(1)), game_z(float(m.group(2)), map_h))
         return out
 
     def _naval_exits(self):
         """{land state key: naval_exit_id}"""
         out = {}
         for path in set(self.region_path.values()):
-            for m in re.finditer(r"^(STATE_\w+)\s*=\s*\{(.*?)^\}", self.text(path), re.M | re.S):
-                e = re.search(r"\bnaval_exit_id\s*=\s*(\d+)", m.group(2))
+            t = self.text(path)
+            for b in te.children(t):
+                e = re.search(r"\bnaval_exit_id\s*=\s*(\d+)", t[b["open"] : b["close"]])
                 if e:
-                    out[m.group(1)] = int(e.group(1))
+                    out[b["key"]] = int(e.group(1))
         return out
 
     def _adj_links(self):
@@ -181,8 +197,9 @@ class SplineOps:
                 a, b = prov_id(c[0]), prov_id(c[1])
             except Exception:
                 continue
-            pt = lambda x, y: (
-                (float(x), MAP_H - float(y))
+            map_h = self.p.map_h
+            pt = lambda x, y, _mh=map_h: (
+                (float(x), game_z(float(y), _mh))
                 if x.strip() not in ("", "-1") and y.strip() not in ("", "-1")
                 else None
             )
@@ -216,17 +233,33 @@ class SplineOps:
 
     def _spl_strip(self, net, typ, a_anchor, a_pt, b_anchor, b_pt, provs, extra=()):
         """A strip from a_anchor to b_anchor along the deepest water of provs (plus the extra pixels).
+        Unwraps horizontally across x = 0 / W when endpoints or provinces straddle the dateline.
         Returns (points between, land pixels crossed), (None, 0) with no path, ("already", 0) if there is one."""
         if lookup_key(a_anchor, b_anchor, typ) in net.lookup:
             return "already", 0
         pm = self.pm()
+        H, W = pm.shape
         ext = list(extra) + [(int(a_pt[0]), int(a_pt[1])), (int(b_pt[0]), int(b_pt[1]))]
         pts = [np.nonzero(pm == cint(q)) for q in provs]
         ys = np.concatenate([p[0] for p in pts] + [np.array([e[1] for e in ext], dtype=np.int64)])
         xs = np.concatenate([p[1] for p in pts] + [np.array([e[0] for e in ext], dtype=np.int64)])
-        y0, y1 = max(0, int(ys.min()) - 3), min(pm.shape[0], int(ys.max()) + 4)
-        x0, x1 = max(0, int(xs.min()) - 3), min(pm.shape[1], int(xs.max()) + 4)
-        m = np.isin(pm[y0:y1, x0:x1], [cint(q) for q in provs])
+        wraps = abs(a_pt[0] - b_pt[0]) > W / 2 or (len(xs) > 0 and int(xs.min()) == 0 and int(xs.max()) == W - 1)
+        x_shift = (W // 2) if wraps else 0
+        if x_shift:
+            xs = (xs + x_shift) % W
+            ext = [((ex + x_shift) % W, ey) for ex, ey in ext]
+            a_u = ((a_pt[0] + x_shift) % W, a_pt[1])
+            b_u = ((b_pt[0] + x_shift) % W, b_pt[1])
+        else:
+            a_u, b_u = a_pt, b_pt
+        y0, y1 = max(0, int(ys.min()) - 3), min(H, int(ys.max()) + 4)
+        x0, x1 = max(0, int(xs.min()) - 3), min(W, int(xs.max()) + 4)
+        if x_shift:
+            cols = (np.arange(x0, x1) - x_shift) % W
+            sub = pm[y0:y1][:, cols]
+        else:
+            sub = pm[y0:y1, x0:x1]
+        m = np.isin(sub, [cint(q) for q in provs])
         for ex, ey in ext:
             m[max(0, ey - y0 - 1) : max(0, ey - y0 + 2), max(0, ex - x0 - 1) : max(0, ex - x0 + 2)] = True
 
@@ -238,7 +271,7 @@ class SplineOps:
             k = int(np.argmin((xx - px) ** 2 + (yy - py) ** 2))
             return int(xx[k]), int(yy[k])
 
-        a, b = snap(a_pt), snap(b_pt)
+        a, b = snap(a_u), snap(b_u)
         crossed = 0
         path = _path(m, a, b)
         if path is None:
@@ -246,14 +279,17 @@ class SplineOps:
             if path is None:
                 return None, 0
             crossed = sum(1 for x, y in path if not m[y, x])
-        mids = [(x + x0 + 0.5, MAP_H - (y + y0 + 0.5)) for x, y in _resample(path, SPACING)]
+        map_h = self.p.map_h
+        mids = [
+            (((x + x0 + 0.5 - x_shift) % W) if x_shift else (x + x0 + 0.5), game_z(y + y0 + 0.5, map_h))
+            for x, y in _resample(path, SPACING)
+        ]
         net.add_strip(typ, a_anchor, b_anchor, mids)
         return len(mids), crossed
 
-    @staticmethod
-    def _hub_pt(net, anchor):
+    def _hub_pt(self, net, anchor):
         x, z = net.anchors[anchor]
-        return (x, MAP_H - z)
+        return (x, game_z(z, self.p.map_h))
 
     def _link_way(self, k1, k2, sea_ids):
         """(strait name, extra pixels) for the way between two sea states: an adjacencies.csv row between
@@ -264,11 +300,18 @@ class SplineOps:
                 r = routes.get(name[6:] if name.startswith("canal_") else name) or routes.get(name)
                 pts = [tuple(p) for p in (r or {}).get("points", [])]
                 chain = [p for p in [start] + pts + [stop] if p]
-                if pts and start and math.dist(start, pts[0]) > math.dist(start, pts[-1]):
-                    chain = [start] + pts[::-1] + ([stop] if stop else [])
+                if pts and start:
+                    mw = self.p.map_w or 0
+                    def _wdist(p1, p2, _mw=mw):
+                        dx = abs(p1[0] - p2[0])
+                        if _mw:
+                            dx = min(dx, _mw - dx)
+                        return math.hypot(dx, p1[1] - p2[1])
+                    if _wdist(start, pts[0]) > _wdist(start, pts[-1]):
+                        chain = [start] + pts[::-1] + ([stop] if stop else [])
                 extra = []
-                for p, q in zip(chain, chain[1:]):
-                    extra += _line_px(p, q)
+                for p, q in zip(chain, chain[1:], strict=False):
+                    extra += _line_px(p, q, self.p.map_w or 0)
                 return name, extra
         return None, []
 
@@ -310,7 +353,7 @@ class SplineOps:
                     net.anchors.pop(pa, None)
                 return f"port of {self.p.state_name(land)}: old lane removed (its sea has no naval splines)"
             return None
-        net.anchors[pa] = (float(spot[0]), float(MAP_H - spot[1]))
+        net.anchors[pa] = (float(spot[0]), float(game_z(spot[1], self.p.map_h)))
         n, _ = self._spl_strip(
             net, T_COASTAL, pa, spot, hub, self._hub_pt(net, hub), states_by_id[exit_id][1]
         )
@@ -331,6 +374,32 @@ class SplineOps:
 
     # ---------- keeping the lanes in step with other edits ----------
 
+    def _splines_drop_state(self, state_id, state_key=""):
+        """A land state was merged or removed: drop all road/rail/coastal anchors & strips owned by state_id
+        from spline_network.splnet (only when the mod already has or supports spline writes)."""
+        if not getattr(self.p, "spline_write_supported", True):
+            return
+        try:
+            net, mp = self._splnet()
+        except Exception:
+            return
+        owned = [aid for aid in list(net.anchors) if not (aid & MID) and ((aid & 0x7FFFFF) // 100) == state_id]
+        if not owned:
+            return
+        before = net.dump()
+        dropped_strips = 0
+        for aid in owned:
+            for s in list(net.strips_at(aid)):
+                net.drop_strip(s)
+                dropped_strips += 1
+            net.anchors.pop(aid, None)
+        if self._spl_save(net, mp, before):
+            who = state_key or f"state #{state_id}"
+            self.note(
+                f"{who}'s spline anchors ({len(owned)}) and {dropped_strips} strip(s) "
+                "removed from spline_network.splnet."
+            )
+
     def _splines_drop_hub(self, sea_id):
         """A sea state was removed: take out its hub and every lane to it (ports left with no lane lose their anchor)."""
         net, mp = self._splnet()
@@ -344,7 +413,10 @@ class SplineOps:
             ends |= {pts[0], pts[-1]}
             net.drop_strip(s)
         net.anchors.pop(hub, None)
-        ports = [a for a in ends - {hub} if (a & 0x7FFFFF) // 100 < 3000 and not net.strips_at(a)]
+        sea_sids = {sid for _, (_, sid) in self._sea_state_ids().items()}
+        ports = [
+            a for a in ends - {hub} if ((a & 0x7FFFFF) // 100) not in sea_sids and not net.strips_at(a)
+        ]
         for a in ports:
             net.anchors.pop(a, None)
         self._spl_save(net, mp, before)
@@ -426,7 +498,7 @@ class SplineOps:
             if key in new:
                 continue
             x, y = hubs_at[pid]
-            net.anchors[hub] = (float(x), float(node_row(y)))
+            net.anchors[hub] = (float(x), float(node_row(y, self.p.map_h)))
             new[key] = hub
         report = []
         # sea to sea: touching on the map, or joined by an adjacencies.csv row (along a planned canal route)
@@ -435,7 +507,8 @@ class SplineOps:
             for q in states[key][1]:
                 ys, xs = np.nonzero(pm == cint(q))
                 for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                    yy, xx = np.clip(ys + dy, 0, pm.shape[0] - 1), np.clip(xs + dx, 0, pm.shape[1] - 1)
+                    yy = np.clip(ys + dy, 0, pm.shape[0] - 1)
+                    xx = (xs + dx) % pm.shape[1]
                     for c in np.unique(pm[yy, xx]):
                         o = cid(c)
                         if o in sea_ids and sea_ids[o][0] != key:
@@ -477,6 +550,119 @@ class SplineOps:
             + "."
         )
 
+    @staticmethod
+    def _resample_polyline(pts, spacing, map_w=0):
+        """Resample an anchor polyline [(x, z), ...] to interior midpoints spaced ~spacing apart (endpoints excluded)."""
+        if len(pts) < 2:
+            return []
+        # Unwrap X across dateline so distance and interpolation never jump across the world seam
+        u = [(float(pts[0][0]), float(pts[0][1]))]
+        half = map_w * 0.5 if map_w else 0.0
+        for x, z in pts[1:]:
+            px = u[-1][0]
+            dx = float(x) - px
+            if half:
+                while dx > half:
+                    dx -= map_w
+                while dx < -half:
+                    dx += map_w
+            u.append((px + dx, float(z)))
+        cum = [0.0]
+        for a, b in zip(u[:-1], u[1:], strict=False):
+            cum.append(cum[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+        total = cum[-1]
+        if total <= spacing * 1.25:
+            return []
+        steps = max(1, int(round(total / spacing)))
+        if steps <= 1:
+            return []
+        mids = []
+        seg = 0
+        for k in range(1, steps):
+            target = total * k / steps
+            while seg + 1 < len(cum) - 1 and cum[seg + 1] < target:
+                seg += 1
+            seg_len = cum[seg + 1] - cum[seg]
+            t = (target - cum[seg]) / seg_len if seg_len > 1e-6 else 0.0
+            rx = u[seg][0] + (u[seg + 1][0] - u[seg][0]) * t
+            rz = u[seg][1] + (u[seg + 1][1] - u[seg][1]) * t
+            if map_w:
+                rx = rx % map_w
+            mids.append((round(rx, 3), round(rz, 3)))
+        return mids
+
+    def _op_naval_splines_density(self, op):
+        """Resample T_NAVAL & T_COASTAL spline strips attached to selected sea zone(s) to a new midpoint spacing.
+        Strictly preserves Victoria 3's 1-hub-per-sea-state invariant (endpoints stay untouched)."""
+        if not getattr(self.p, "spline_write_supported", True):
+            raise EditError(
+                getattr(self.p, "spline_version_warning", None)
+                or "This mod's spline_network.splnet format version is not supported for writing."
+            )
+        ps = sorted({prov_id(x) for x in op.get("provinces") or []})
+        if not ps:
+            raise EditError("Select one or more sea provinces to densify their naval splines.")
+        try:
+            spacing = float(op.get("spacing", 12))
+        except (TypeError, ValueError) as e:
+            raise EditError("Spacing must be a number between 4 and 32 px.") from e
+        if not (4.0 <= spacing <= 32.0):
+            raise EditError("Naval spline spacing must be between 4 and 32 map pixels.")
+
+        sea_ids = self._sea_state_ids()
+        bad = [x for x in ps if x not in sea_ids]
+        if bad:
+            raise EditError("Not a sea province: " + ", ".join(bad) + ".")
+        net, mp = self._splnet()
+        hubs = []
+        missing = []
+        for pid in ps:
+            sk, sid = sea_ids[pid]
+            hub = Splnet.naval_id(sid)
+            if hub in net.anchors:
+                hubs.append((sk, hub))
+            else:
+                missing.append(self.p.state_name(sk))
+        if not hubs:
+            raise EditError(
+                "None of the selected seas have naval splines yet ("
+                + ", ".join(missing)
+                + "). Add naval splines first."
+            )
+        before = net.dump()
+        strip_ids = set()
+        for _sk, hub in hubs:
+            for sid in net.strips_at(hub):
+                if (sid & 0xFF) in (T_NAVAL, T_COASTAL):
+                    strip_ids.add(sid)
+        if not strip_ids:
+            raise EditError("No naval or coastal spline strips are attached to the selected sea(s).")
+
+        mids_before = 0
+        mids_after = 0
+        map_w = getattr(self.p, "map_w", 0) or 0
+        for sid in sorted(strip_ids):
+            if sid not in net.strips:
+                continue
+            pts_ids = net.strips[sid]
+            typ = sid & 0xFF
+            a, b = pts_ids[0], pts_ids[-1]
+            coords = [net.anchors[aid] for aid in pts_ids if aid in net.anchors]
+            if len(coords) < 2:
+                continue
+            mids_before += max(0, len(pts_ids) - 2)
+            new_mids = self._resample_polyline(coords, spacing, map_w=map_w)
+            mids_after += len(new_mids)
+            net.drop_strip(sid)
+            net.add_strip(typ, a, b, new_mids)
+
+        self._spl_save(net, mp, before)
+        names = ", ".join(self.p.state_name(sk) for sk, _ in hubs)
+        self.note(
+            f"Resampled {len(strip_ids)} naval/coastal spline strip(s) touching {names} to {spacing:g} px spacing "
+            f"({mids_before} -> {mids_after} midpoint anchors; 1 hub per sea state preserved)."
+        )
+
 
 # ---------- what each edit is called, and its test card steps ----------
 
@@ -491,11 +677,28 @@ def card_naval_splines(c, op):
     c.add("Look at those seas on the map: a dashed blue naval route should run through each one.")
 
 
+def describe_naval_splines_density(p, op):
+    ps = op.get("provinces", [])
+    sp = op.get("spacing", 12)
+    return f"Naval spline density ({sp:g} px) for {ps[0] if len(ps) == 1 else f'{len(ps)} sea provinces'}"
+
+
+def card_naval_splines_density(c, op):
+    c.fleet_check(c.sea_names(op.get("provinces", [])), "the denser naval spline waypoints were saved")
+    c.add("Order a fleet across those seas and verify the dashed naval route animates smoothly with no gaps.")
+
+
 EDITS = [
     Edit(
         "naval_splines",
         apply=SplineOps._op_naval_splines,
         describe=describe_naval_splines,
         card=card_naval_splines,
+    ),
+    Edit(
+        "naval_splines_density",
+        apply=SplineOps._op_naval_splines_density,
+        describe=describe_naval_splines_density,
+        card=card_naval_splines_density,
     ),
 ]

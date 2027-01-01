@@ -1,0 +1,63 @@
+BUILDINGS = {
+	s:STATE_ALPHA = {
+		region_state:AAA = {
+			create_building = {
+				building = "building_coal_mine"
+				add_ownership = {
+					country = {
+						country = "c:AAA"
+						levels = 4
+					}
+				}
+				reserves = 1
+			}
+			create_building = {
+				building = "building_port"
+				level = 2
+				reserves = 1
+			}
+		}
+		region_state:BBBB = {
+			create_building = {
+				building = "building_logging_camp"
+				add_ownership = {
+					building = {
+						type = "building_financial_district"
+						country = "c:BBBB"
+						levels = 2
+						region = "REGION_BETA"
+					}
+				}
+				reserves = 1
+			}
+		}
+	}
+	s:REGION_BETA = {
+		region_state:BBBB = {
+			create_building = {
+				building = "building_coal_mine"
+				add_ownership = {
+					building = {
+						type = "building_manor_house"
+						country = "c:BBBB"
+						levels = 4
+						region = "REGION_BETA"
+					}
+				}
+				reserves = 1
+			}
+			create_building = {
+				building = "building_wheat_farm"
+				add_ownership = {
+					building = {
+						type = "building_wheat_farm"
+						country = "c:BBBB"
+						levels = 2
+						region = "REGION_BETA"
+					}
+				}
+				reserves = 1
+			}
+		}
+	}
+}

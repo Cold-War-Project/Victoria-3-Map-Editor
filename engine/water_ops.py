@@ -1,6 +1,6 @@
 """Lakes into sea, and sea into lakes (part of the Workspace in edits.py).
 
-Owner's rule (2026-12-05): only water changes type here (lake <-> sea). Land <-> water would need the
+only water changes type here (lake <-> sea). Land <-> water would need the
 height map and other map pictures, which this editor never touches.
 
 What tells the game a water province's type:
@@ -9,7 +9,7 @@ What tells the game a water province's type:
   map_data/state_regions/99_seas.txt   every sea province is in a sea state (lakes are in none)
   common/strategic_regions       every sea state is in a water strategic region
   common/travel_network/naval_network.txt   route points of sea provinces. The game does NOT add any
-      for lakes made sea (ship test 2026-12-05: "No naval route exists"), so lakes made sea get sea
+      for lakes made sea ("No naval route exists"), so lakes made sea get sea
       lanes from lane_ops.py straight away.
   map_data/adjacencies.csv, common/strait_definitions   straits and canals that end in a sea
 
@@ -17,7 +17,7 @@ Op:
   {"op": "water", "provinces": [...], "to": "sea", "seas": [{"province": "x1DCBCB", "key": "STATE_LAKE_MICHIGAN", "name": "Lake Michigan"}, ...]}
   {"op": "water", "provinces": ["x1DCBCB"], "to": "sea", "new": {"key": "STATE_LAKE_MICHIGAN", "name": "Lake Michigan"}}
       Lakes become sea. In the game every sea state is exactly ONE province (all 106 of the game's are;
-      tested 2026-12-05: a 5-province sea state gives "Invalid sea state region ... must have exactly one"),
+      a 5-province sea state gives "Invalid sea state region ... must have exactly one"),
       so each lake gets its own new sea state (in the mod's 99_seas.txt) with its own water strategic
       region (the editor's own file, see naming.py "water_regions"). Joining an existing sea state is refused.
   {"op": "water", "provinces": [...], "to": "lake"}
@@ -130,9 +130,9 @@ class WaterOps:
             s = seas[pid]
             key = (s.get("key") or "").strip().upper()
             name = (s.get("name") or "").strip()
-            if not re.fullmatch(r"STATE_[A-Z0-9_]+", key):
+            if not re.fullmatch(r"[A-Z][A-Z0-9_]+", key):
                 raise EditError(
-                    f"{pid}: a sea state's key looks like STATE_LAKE_MICHIGAN (capital letters, numbers and _ only)."
+                    f"{pid}: a sea state's key must start with a letter and use capital letters, numbers and _ only."
                 )
             if key in self.region_path or key in self.base_region_path or key in keys:
                 raise EditError(f"There's already a state called {key}.")
@@ -158,12 +158,21 @@ class WaterOps:
             "unless the game's route grid bridges a short gap by itself: check in game."
         )
 
+    def _sea_file(self):
+        """Discover the sea state regions file (99_seas.txt if present, else an existing sea-state file, else new)."""
+        cand = os.path.join(self.p.mod, SEAS_REL)
+        if os.path.isfile(cand):
+            return cand
+        p = self.p.file(SEAS_REL)
+        if p:
+            return p
+        for s in self.p.states.values():
+            if s.get("is_sea") and s.get("path"):
+                return s["path"]
+        return self.mod_file(SEAS_REL)
+
     def _new_sea_state(self, key, name, ps):
-        path = (
-            os.path.join(self.p.mod, SEAS_REL)
-            if os.path.isfile(os.path.join(self.p.mod, SEAS_REL))
-            else self.p.file(SEAS_REL)
-        )
+        path = self._sea_file()
         t = self.text(path)
         new_id = self.base_max_id + 1 + self.new_ids
         self.new_ids += 1
@@ -181,7 +190,8 @@ class WaterOps:
         self.loc_add(key, name)
         self.p.loc[key] = name
         # its own water strategic region, in the editor's own file
-        region = "region_" + key[len("STATE_") :].lower()
+        stem = key[len("STATE_") :] if key.startswith("STATE_") else key
+        region = "region_" + stem.lower()
         rp = self.mod_file(self.naming.file("water_regions"))
         rt = self.text(rp)
         if not rt.strip():

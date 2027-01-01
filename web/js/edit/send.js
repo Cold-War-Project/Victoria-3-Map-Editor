@@ -1,51 +1,151 @@
 import { S } from "../core/store.js";
 import { emit } from "../core/bus.js";
-import { $, JSON_POST, esc } from "../core/dom.js";
-import { loadProvinceMap, status } from "../map/load.js";
-import { render } from "../map/draw.js";
-import { issueHtml } from "../view/lenses.js";
+import { JSON_POST, esc } from "../core/dom.js";
+import { applyPmapPatch, loadProvinceMap, status } from "../map/load.js";
+import { getJSON } from "../core/api.js";
+import { rebuildProvLookup } from "../core/mapdata.js";
+import { patchModeProvinces, patchModeRects, render } from "../map/draw.js";
+import { initBorders, invalidateBorderProvinces, invalidateBorderRects } from "../map/borders.js";
+import { scheduleLabelAnchors } from "../map/labels.js";
 import { editLabel } from "./edit.js";
 import { editPanel } from "./panel.js";
-import { tip } from "../app/guide.js";
+import { showMessage } from "../app/dialog.js";
+import { setWorkspace, updateTopBarEdits } from "../app/shell.js";
 // Send one action on the list of waiting edits ("op" with {op}, "undo", "redo", "save" ...) and bring the
-// page up to date. opts.onError(message): show a refusal somewhere else than the Edit panel (e.g. a pop-up).
-export async function editSend(action, body, opts = {}) {
+// page up to date. Serializes concurrent calls in a FIFO queue so rapid gestures never drop silently.
+const _sendQueue = [];
+
+export function editSend(action, body, opts = {}) {
+  return new Promise((resolve) => {
+    _sendQueue.push({ action, body, opts, resolve });
+    if (!S.inFlight) _drainSendQueue();
+  });
+}
+
+async function _drainSendQueue() {
+  if (S.inFlight || !_sendQueue.length) return;
+  const item = _sendQueue.shift();
+  const res = await _runOneEditSend(item.action, item.body, item.opts);
+  item.resolve(res);
+  if (_sendQueue.length) _drainSendQueue();
+}
+
+async function _runOneEditSend(action, body, opts = {}) {
+  S.inFlight = true;
+  updateTopBarEdits();
   status(`<span class="busy">Working…</span>`);
-  const r = await fetch("/api/edit/" + action, { method: "POST", headers: JSON_POST, body: JSON.stringify(body || {}) });
-  const j = await r.json().catch(() => ({ error: "The editor didn't answer." }));
-  if (!r.ok) {
-    if (opts.onError) { opts.onError(j.error); status(""); return null; }
-    S.editMsg = j.error; editPanel(); status(`<span class="problem">${esc(j.error)}</span>`); return null;
+  let released = false;
+  const release = () => {
+    if (!released) {
+      released = true;
+      S.inFlight = false;
+      updateTopBarEdits();
+    }
+  };
+  try {
+    let r, j;
+    try {
+      r = await fetch("/api/edit/" + action, { method: "POST", headers: JSON_POST, body: JSON.stringify(body || {}) });
+      j = await r.json().catch(() => ({ error: "The editor didn't answer." }));
+    } catch (netErr) {
+      const msg = (netErr && netErr.message) || "Lost connection to the Map Editor server.";
+      release();
+      if (opts.onError) { opts.onError(msg); }
+      else { await showMessage({ title: "Could not complete action", text: msg }); }
+      status(`<span class="problem">${esc(msg)}</span>`);
+      return null;
+    }
+    if (!r.ok) {
+      release();
+      if (opts.onError) { opts.onError(j.error, j); status(""); return null; }
+      S.editMsg = j.error;
+      if (S.workspace === "map") editPanel();
+      else await showMessage({ title: "Edit could not be applied", text: j.error || "Unknown error" });
+      status(`<span class="problem">${esc(j.error)}</span>`);
+      return null;
+    }
+    S.ES = j.status; S.editMsg = ""; S.editRev++;
+    const prevLen = S.D && S.D.provinces ? S.D.provinces.length : 0;
+    const oldState = S.D && S.D.pstate ? S.D.pstate : null;
+    const oldOwner = S.D && S.D.powner ? S.D.powner : null;
+    const oldType = S.D && S.D.ptype ? S.D.ptype : null;
+    const oldNames = S.D && S.D.states
+      ? S.D.states.map((s) => `${s.key}:${s.name}:${s.city || ""}`).join("|")
+        + "||" + (S.D.countries || []).map((c) => `${c.tag}:${c.name}`).join("|")
+      : "";
+    S.D = Object.assign(S.D, j.data);
+    if (S.D.provinces.length !== prevLen) rebuildProvLookup();
+
+    const newNames = S.D && S.D.states
+      ? S.D.states.map((s) => `${s.key}:${s.name}:${s.city || ""}`).join("|")
+        + "||" + (S.D.countries || []).map((c) => `${c.tag}:${c.name}`).join("|")
+      : "";
+    const namesChanged = oldNames !== newNames;
+
+    // Compute which provinces changed state/owner/type so Layer 1 & Layer 3 can patch incrementally
+    const changedProvs = [];
+    if (oldState && oldOwner && oldType) {
+      const N = S.D.provinces.length;
+      for (let i = 0; i < N; i++) {
+        if (i >= oldState.length || S.D.pstate[i] !== oldState[i] || S.D.powner[i] !== oldOwner[i] || S.D.ptype[i] !== oldType[i]) {
+          changedProvs.push(i);
+        }
+      }
+    }
+    emit("edit:applied", Object.assign({}, j, { action, changedProvs }));
+
+    let pmapPatched = null;
+    let fullPmapReload = false;
+    if (S.D.pmap_rev !== S.pmapRev) {
+      status(`<span class="busy">Updating provinces…</span>`);
+      const patch = await getJSON("/api/edit/pmap_patch?since=" + encodeURIComponent(S.pmapRev ?? -1)).catch(() => ({ full: true }));
+      pmapPatched = applyPmapPatch(patch);
+      if (!pmapPatched) {
+        status(`<span class="busy">Redrawing the provinces…</span>`);
+        await loadProvinceMap();
+        fullPmapReload = true;
+      }
+      emit("provinces:changed", Object.assign({}, j, { patch: pmapPatched, full: fullPmapReload }));
+    }
+    // Release S.inFlight BEFORE emitting edit:refresh so listeners (e.g. review.js) render settled button states
+    release();
+    emit("edit:refresh", j);
+    if (fullPmapReload || (pmapPatched && pmapPatched.rects.length) || changedProvs.length || namesChanged) {
+      scheduleLabelAnchors();
+    }
+    editLabel();
+    updateTopBarEdits();
+    if (fullPmapReload) {
+      initBorders();
+      render();
+    } else {
+      const hasRects = !!(pmapPatched && pmapPatched.rects.length);
+      const hasProvs = changedProvs.length > 0;
+      if (hasRects) invalidateBorderRects(pmapPatched.rects);
+      if (hasProvs) invalidateBorderProvinces(changedProvs);
+      if (S.mode === "changes" || S.mode === "lens" || S.mode === "population") {
+        render();
+      } else if (hasRects || hasProvs) {
+        if (hasRects) patchModeRects(pmapPatched.rects);
+        if (hasProvs) patchModeProvinces(changedProvs);
+      } else {
+        patchModeProvinces([]);
+      }
+    }
+    if (opts.onSuccess) {
+      opts.onSuccess(j);
+      status(`<span>${S.ES.edits.length} pending edit(s).</span>`);
+      return j;
+    }
+    if (S.workspace === "map") editPanel();
+    emit("edit:after", j);
+    status(`<span>${action === "save" ? "Saved to mod." : action === "undo-save" ? "Last save undone." : "Queued."}</span><span>${S.ES.edits.length} pending edit(s).</span>`);
+    return j;
+  } finally {
+    release();
   }
-  S.ES = j.status; S.editMsg = ""; S.editRev++;
-  S.D = Object.assign(S.D, j.data);
-  emit("edit:applied", j);
-  if (S.D.pmap_rev !== S.pmapRev) {
-    // a province edit (or its undo/save): the provinces and their numbers changed
-    status(`<span class="busy">Redrawing the provinces…</span>`);
-    await loadProvinceMap();
-    emit("provinces:changed", j);
-  }
-  emit("edit:refresh", j);
-  editLabel();
-  render();
-  editPanel();
-  emit("edit:after", j);
-  status(`<span>${action === "save" ? "Saved." : action === "undo-save" ? "The last save was undone." : "Done."}</span><span>${S.ES.edits.length} edit(s) waiting to be saved.</span>`);
-  return j;
 }
 export async function reviewPanel() {
-  $("panel").innerHTML = `<h2>Review and save</h2><div class="busy">Checking the edits…</div>`;
-  const r = await fetch("/api/edit/preview");
-  const p = await r.json();
-  if (!r.ok) { S.editView = "edit"; S.editMsg = p.error; return editPanel(); }
-  let h = `<h2>Review and save</h2><div class="hint">This is what saving will do to the mod's files. A backup of every file is kept first, so you can undo the save.</div>${tip("Check the new problems list: if it isn't empty, go back and fix them, or save anyway if you know why. After saving, test the mod in the game.", "g-safety")}`;
-  h += `<h3>Edits</h3>` + p.edits.map((e, n) => `<div class="edit-item"><b>${n + 1}.</b> ${esc(e.what)}${e.notes.length ? `<div class="sub">${e.notes.map(esc).join("<br>")}</div>` : ""}</div>`).join("");
-  h += `<h3>Files that change</h3>` + p.files.map((f) => `<div class="key">${esc(f.rel)}</div>`).join("");
-  h += `<h3>New problems (${p.new_problems.length})</h3>` + (p.new_problems.length ? p.new_problems.map((i) => issueHtml(i, true)).join("") : `<div class="hint">None. The checker is happy.</div>`);
-  if (p.fixed_problems.length) h += `<h3>Problems these edits fix (${p.fixed_problems.length})</h3>` + p.fixed_problems.map((i) => issueHtml(i, false)).join("");
-  h += `<div class="row" style="margin-top:12px"><button id="edBack">Back to editing</button><button id="edSave" class="main">${p.new_problems.length ? "Save anyway" : "Save to the mod"}</button></div>`;
-  $("panel").innerHTML = h;
-  $("edBack").onclick = () => { S.editView = "edit"; editPanel(); };
-  $("edSave").onclick = async () => { S.editView = "edit"; await editSend("save"); };
+  S.editView = "edit";
+  await setWorkspace("review");
 }

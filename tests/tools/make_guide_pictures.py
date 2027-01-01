@@ -169,12 +169,11 @@ LAKE = os.environ.get("GUIDE_LAKE", "x01C8C8")
 def lake_sea(p):
     """The lake-to-sea walk-through: select the lake, name it, make it sea, add its sea lanes."""
     d, page = p.d, p.page
-    d.click("#editBtn")
     d.click("#edTab-sea")
     p.click_province(LAKE)
     p.shot(
         "lake-sea-1-select",
-        marks=[(1, "#editBtn"), (2, "#edTab-sea"), (3, "#edWaterBox")],
+        marks=[(1, "#edSelBar"), (2, "#edTab-sea"), (3, "#edWaterBox")],
         clip={"x": 440, "y": 0, "width": 1060, "height": 700},
     )
     page.fill(".edWName", "Lake Vanern")
@@ -212,7 +211,6 @@ def borders_move(p):
     d.settle()
     page.press("#search", "Enter")
     d.settle()
-    d.click("#editBtn")
     d.click("#edTab-borders")
     box = page.locator("#map").bounding_box()
     cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
@@ -263,7 +261,6 @@ def state_tab(p):
     d.settle()
     page.press("#search", "Enter")
     d.settle()
-    d.click("#editBtn")
     box = page.locator("#map").bounding_box()
     cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
     page.keyboard.down("Shift")
@@ -325,7 +322,6 @@ def provinces_tab(p):
     d.settle()
     page.press("#search", "Enter")
     d.settle()
-    d.click("#editBtn")
     box = page.locator("#map").bounding_box()
     cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
     page.mouse.click(cx, cy)
@@ -394,7 +390,6 @@ def edits_tab(p):
     d.settle()
     page.press("#search", "Enter")
     d.settle()
-    d.click("#editBtn")
     box = page.locator("#map").bounding_box()
     cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
     page.mouse.click(cx, cy)
@@ -430,7 +425,6 @@ def edits_tab(p):
 def sea_tab(p):
     """Sea tab: where the strait, canal route and canal building boxes are."""
     d = p.d
-    d.click("#editBtn")
     d.click("#edTab-sea")
     p.click_province(LAKE)
     for sec in ("straits", "canal-route", "canal-building"):
@@ -463,8 +457,7 @@ def look_around(p):
             (3, "#straitsBtn"),
             (4, "#routesBtn"),
             (5, "#search"),
-            (6, "#editBtn"),
-            (7, "#guidebtn"),
+            (6, "#guidebtn"),
         ],
         clip={"x": 0, "y": 0, "width": 1500, "height": 560},
     )
@@ -473,7 +466,6 @@ def look_around(p):
 def canal_walk(p):
     """A canal from Lake Vanern to the sea beside it: make the lake sea, join the two, plan the route, add the building."""
     d, page = p.d, p.page
-    d.click("#editBtn")
     d.click("#edTab-sea")
     p.click_province(LAKE)
     page.fill(".edWName", "Lake Vanern")
@@ -642,6 +634,7 @@ def main(only=""):
                         srv.state["ws"] = None
                     context = browser.new_context(viewport=VIEW, device_scale_factor=1)
                     page = context.new_page()
+                    page.add_init_script("localStorage.setItem('editMode', 'tools')")  # the pictures show the tabs under All tools
                     d = Driver(page)
                     d.open(base + "/")
                     p = Pictures(page, d)

@@ -37,7 +37,7 @@ function keptHtml() {
 function listHtml() {
   const list = S.ES ? S.ES.edits : [];
   let h = keptHtml();
-  if (!list.length) h += `<div class="hint">None. Edits you make wait here until you review and save them.</div>`;
+  if (!list.length) h += `<div class="hint">None. Edits you make wait here until you check and save them.</div>`;
   else h += list.map((e, n) => `<div class="edit-item"><b>${n + 1}.</b> ${esc(e.what)}${n < list.length - 1 ? ` <button class="small" data-jump="${n + 1}" title="Undo every edit after this one (they can be brought back with Redo)">Go back to here</button>` : ""}${e.notes.length ? `<div class="sub">${e.notes.map(esc).join("<br>")}</div>` : ""}</div>`).join("");
   const redoList = (S.ES && S.ES.redo_list) || [];
   if (redoList.length) {
@@ -84,7 +84,7 @@ function lastSaveWire(on) {
 export function setup() {
   S.keptAskedFor = null;
   registerBox({ id: "edits-list", tab: "edits", order: 10, title: "Edits not saved", guide: "g-edit", open: true,
-    help: "Each edit in plain words. Undo, Redo and Go back to here work on this list; nothing is written until you review and save.",
+    help: "Each edit in plain words. Undo, Redo and Go back to here work on this list; nothing is written until you check and save.",
     html: listHtml, wire: listWire });
   registerBox({ id: "last-save", tab: "edits", order: 20, title: "Last save", guide: "g-testcard", open: true,
     help: "What the last save wrote. Write a test card to check it in the game.",

@@ -1,5 +1,7 @@
 {
- "bins": {},
+ "bins": {
+  "<MOD>/gfx/map/spline_network/spline_network.splnet": "3a4117a5da75dd98ec33146123a1db235121cac4"
+ },
  "card": {
   "fleet": false,
   "run": false,
@@ -60,7 +62,9 @@
  "notes": [
   {
    "notes": [
-    "Moved onto their locator provinces: Wallonia city, Baden city, Waddai city, Shandong city, Bukovina city, Ryukyu Islands city, Lower Lusatia city, Zanzibar farm, Aleppo farm, Suzhou farm, Central Java farm, Lower Lusatia farm, Brandenburg mine, Durango mine, Lima mine, West Java mine, Libyan Desert mine, Eastern Himalayas mine, Ryukyu Islands mine, Brandenburg wood, Ruhr wood, Libyan Desert wood, Eastern Himalayas wood, Sinai port."
+    "Moved onto their locator provinces: Wallonia city, Baden city, Waddai city, Shandong city, Bukovina city, Ryukyu Islands city, Lower Lusatia city, Zanzibar farm, Aleppo farm, Suzhou farm, Central Java farm, Lower Lusatia farm, Brandenburg mine, Durango mine, Lima mine, West Java mine, Libyan Desert mine, Eastern Himalayas mine, Ryukyu Islands mine, Brandenburg wood, Ruhr wood, Libyan Desert wood, Eastern Himalayas wood, Sinai port.",
+    "Sinai's port anchor in spline_network.splnet moved to the new port; redrawn: road to Lower Egypt's city, road to Sinai's city.",
+    "Naval splines: port of Sinai (3 points, its old lane replaced)."
    ],
    "what": "Move 24 map picture(s) onto their locator provinces"
   }
@@ -219,7 +223,8 @@
  "png": null,
  "problems": {
   "files": [
-   "gfx/map/map_object_data/generated_map_object_locators_port.txt"
+   "gfx/map/map_object_data/generated_map_object_locators_port.txt",
+   "gfx/map/spline_network/spline_network.splnet"
   ],
   "fixed": [],
   "new": []

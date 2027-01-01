@@ -1,0 +1,4 @@
+STATE_MINI_SEA = {
+    id = 10
+    provinces = { "x0000AA" }
+}

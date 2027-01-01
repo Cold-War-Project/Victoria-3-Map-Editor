@@ -1,0 +1,41 @@
+dirtroad = {
+	spline = {
+		width = 2
+	}
+}
+
+railroad = {
+	spline = {
+		width = 2
+	}
+}
+
+pavedroad = {
+	spline = {
+		width = 2
+	}
+}
+
+pavedroadsandstone = {
+	spline = {
+		width = 2
+	}
+}
+
+undeveloped = {
+	spline = {
+		width = 2
+	}
+}
+
+naval_route = {
+	spline = {
+		width = 8
+	}
+}
+
+coastal_naval_route = {
+	spline = {
+		width = 1
+	}
+}

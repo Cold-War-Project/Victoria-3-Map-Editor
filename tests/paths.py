@@ -57,7 +57,7 @@ def fingerprint(folders):
             h.update(f"missing:{os.path.basename(folder)}".encode())
             continue
         for rel, (size, mt) in sorted(tree_stamp(folder).items()):
-            h.update(f"{rel}|{size}|{mt}\n".encode("utf-8"))
+            h.update(f"{rel}|{size}|{mt}\n".encode())
     return h.hexdigest()
 
 

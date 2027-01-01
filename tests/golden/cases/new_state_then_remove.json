@@ -61,6 +61,7 @@
     "7% of STATE_POSEN's land and resources went along: arable land 11, 1 capped and 2 other resource(s).",
     "1 province(s) of POL moved from STATE_POSEN to STATE_TEST_NEW.",
     "7% of POL's pops in STATE_POSEN (229,063 people) moved to STATE_TEST_NEW.",
+    "Left building_oil_rig in STATE_POSEN: STATE_TEST_NEW has no discovered or capped resource capacity for it.",
     "7% of POL's building levels in STATE_POSEN went to STATE_TEST_NEW: 2 level(s) of 2 building(s).",
     "It has the same homelands and claims as STATE_POSEN.",
     "Test New: war damage for POL (60) from STATE_POSEN.",

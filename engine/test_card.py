@@ -1,11 +1,9 @@
-"""The in-game test card for the last save (owner's picks 2026-12-05: the last save only; shown in the editor
-with a Copy button and saved as a file in the Map editor's "Test cards" folder, never inside the mod; start
-as the owner country and stay paused, with a short fleet step for ship routes).
+"""In-game test checklist for the last save: shown in the editor with a Copy button and saved in
+the Map editor's "Test cards" folder (never inside the mod).
 
 test_card(ws) -> {"text", "file", "saved"}: numbered steps in plain words, written from the edits stored in
-the newest backup's changes.json (each has its op). For every map picture the card names the country whose
-land the picture actually stands on (owner's rule, 2026-12-05: a locator and its picture can sit on
-different countries' land).
+the newest backup's changes.json. For every map picture the checklist names the country whose land the
+picture actually stands on (a locator and its picture can sit on different countries' land).
 """
 
 import datetime
@@ -15,6 +13,7 @@ import re
 
 from . import edits, registry, settings
 from .card_words import KIND_WORD, building_name  # noqa: F401 - building_name used to be b()
+from .coords import picture_row
 from .pdx import cid
 
 
@@ -33,7 +32,7 @@ def _first_word(name):
 
 def _others(mod):
     """Launcher names of the other mods in the game's mod folder that are likely copies of this one (their
-    folder name starts with the same word, e.g. "CWP-Main" and "CWP Map Sandbox"), so the card can say which
+    folder name starts with the same word, e.g. "MyMod" and "MyMod Sandbox"), so the checklist can say which
     to switch off: two copies of one map can't be on at once."""
     base = os.path.dirname(mod)
     me = os.path.basename(mod).lower()
@@ -99,7 +98,7 @@ class Card:
         for pic in self._pics:
             if pic["state"] != key or (kinds and pic["kind"] not in kinds):
                 continue
-            x, y = int(pic["x"]), H - 1 - int(pic["z"])
+            x, y = int(pic["x"]), picture_row(pic["z"], H)
             if not (0 <= x < W and 0 <= y < H):
                 continue
             prov = cid(pm[y, x])
@@ -167,8 +166,8 @@ class Card:
             self._splnet_said = True
             self.add(
                 "Roads and railways live in gfx/map/spline_network/spline_network.splnet. If the game crashes while "
-                "loading the map, or roads and railways are missing everywhere, close it and tell Claude: Claude will "
-                "check error.log for spline lines."
+                "loading the map, or roads and railways are missing everywhere, close it and check error.log for "
+                "spline lines."
             )
 
 
@@ -210,16 +209,19 @@ def test_card(ws):
     steps.append(
         "Take a screenshot of each check: Windows key + Print Screen (they go to Pictures\\Screenshots)."
     )
-    steps.append('Close the game, then tell Claude "I\'ve finished testing".')
+    steps.append(
+        "Check Documents\\Paradox Interactive\\Victoria 3\\logs\\error.log for any new errors mentioning your mod."
+    )
     head = [
-        f"# Test card: {name}, save {m['saved']}",
+        f"# Test checklist: {name}, save {m['saved']}",
         "",
         "Covers: " + "; ".join(e.get("what", "?") for e in m.get("edits", []) if isinstance(e, dict)) + ".",
         "",
     ]
     text = "\n".join(head + [f"{i}. {s}" for i, s in enumerate(steps, 1)]) + "\n"
     os.makedirs(settings.CARDS, exist_ok=True)
-    fname = f"{m['saved']} {name}.md".replace(":", "")
+    safe_name = re.sub(r'[/\\:*?"<>|]+', "_", f"{m['saved']} {name}").strip(" .")
+    fname = f"{safe_name}.md"
     path = os.path.join(settings.CARDS, fname)
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)

@@ -9,7 +9,7 @@ import { adjacencyProblems, loadAdj, toggleStraits } from "./straits.js";
 import { loadPictures, misplacedPictures, pictureProblems } from "../features/pictures.js";
 import { refreshEditStatus } from "../edit/edit.js";
 import { editSend } from "../edit/send.js";
-import { NONE, pCount } from "../core/mapdata.js";
+import { isNone, pCount } from "../core/mapdata.js";
 import { getJSON } from "../core/api.js";
 // ---------- map mode buttons ----------
 export async function loadLensList() {
@@ -61,11 +61,11 @@ export async function loadLens() {
     for (const i of extra) r.count[i.severity]++;
     if (extra.length && !S.showStraits) toggleStraits();
   }
-  if (S.selState < 0) showLensSummary();
-  else { const s = await getJSON(`/api/info?kind=state&key=${S.D.states[S.selState].key}`); showState(s, null); }
+  if (S.selState < 0) { if (!S.editOn) showLensSummary(); }
+  else if (!S.editOn) { const s = await getJSON(`/api/info?kind=state&key=${S.D.states[S.selState].key}`); showState(s, null); }
   status(`<span><b>${esc(S.D.name)}</b></span><span>${esc(r.title)}</span>`);
 }
-// Province size (owner's pick 2026-12-05): worked out here from the province picture, land only.
+// Province size (): worked out here from the province picture, land only.
 // The lists show states by average province size, to find where fronts would take big bites.
 export async function provSizeLens() {
   // wasteland (a state's impassable provinces) is left out: no front crosses it
@@ -91,12 +91,12 @@ export function noPortLens() {
   const coast = new Set(), w = S.W, n = S.pidx.length;
   for (let k = 0; k < n; k++) {
     const a = S.pidx[k];
-    if (a === NONE) continue;
+    if (isNone(a)) continue;
     const x = k % w, nb = [x + 1 < w ? k + 1 : -1, k + w < n ? k + w : -1];
     for (const j of nb) {
       if (j < 0) continue;
       const c = S.pidx[j];
-      if (c === NONE || c === a) continue;
+      if (isNone(c) || c === a) continue;
       if (S.D.ptype[a] === 0 && S.D.ptype[c] === 1 && S.D.pstate[a] >= 0) coast.add(S.D.pstate[a]);
       else if (S.D.ptype[c] === 0 && S.D.ptype[a] === 1 && S.D.pstate[c] >= 0) coast.add(S.D.pstate[c]);
     }
@@ -192,7 +192,7 @@ export function showLensSummary() {
     const rows = Object.entries(S.LENS.summary || S.LENS.values).filter(([k]) => S.LENS.summary || S.LENS.scope === "state").sort((a, b) => b[1] - a[1]);
     const byCountry = S.LENS.summary_kind === "country";
     const name = (k) => byCountry ? (S.D.countries.find((c) => c.tag === k) || { name: k }).name + ` (${k})` : (S.D.states.find((s) => s.key === k) || { name: k }).name;
-    const tr = ([k, v]) => `<tr><td>${byCountry ? esc(name(k)) : `<a href="#" data-state="${esc(k)}" style="color:var(--text)">${esc(name(k))}</a>`}</td><td class="n">${fmt(v)}${S.LENS.summary_unit ? " " + esc(S.LENS.summary_unit) : ""}</td></tr>`;
+    const tr = ([k, v]) => `<tr><td>${byCountry ? esc(name(k)) : `<a href="#" data-state="${esc(k)}" class="plain-link">${esc(name(k))}</a>`}</td><td class="n">${fmt(v)}${S.LENS.summary_unit ? " " + esc(S.LENS.summary_unit) : ""}</td></tr>`;
     if (rows.length) {
       h += `<h3>Highest</h3><table>${rows.slice(0, 12).map(tr).join("")}</table>`;
       h += `<h3>Lowest</h3><table>${rows.slice(-12).reverse().map(tr).join("")}</table>`;
@@ -250,7 +250,7 @@ export function setup() {
     if (ev.target.id !== "lensOpt") return;
     S.lensOpt = ev.target.value; render();
   });
-  // "Fix it for me" (owner's picks 2026-12-05): a button on each problem the editor knows how to fix; ones that
+  // "Fix it for me" (): a button on each problem the editor knows how to fix; ones that
   // need a choice open a small form; the Problems list also has "Fix all like this" per kind. Each is one edit.
   S.FIXES = [];  // the buttons on screen now: FIXES[n] = the issue's button
   $("panel").addEventListener("click", fixClick, true);

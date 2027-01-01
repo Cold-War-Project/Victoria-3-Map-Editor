@@ -49,16 +49,19 @@ def sandbox_matches(update_golden, project):
     if not os.path.isfile(FINGERPRINT):
         pytest.fail("No goldens yet: run with --update-golden once.")
     was = _read(FINGERPRINT)
-    if was != now:
+    if was.get("sandbox") != now.get("sandbox"):
         pytest.fail(
-            "The sandbox mod (or the game's generated positions) changed since the goldens were recorded, "
-            "so the goldens no longer apply. Check out a commit whose tests passed, record them again with "
-            "--update-golden, then come back."
+            "The sandbox mod changed since the goldens were recorded, so the goldens no longer apply. "
+            "Check out a commit whose tests passed, record them again with --update-golden, then come back."
         )
 
 
 @pytest.mark.parametrize("case", CASES, ids=[c["name"] for c in CASES])
 def test_edit_golden(case, ws, update_golden):
+    if not update_golden and any(op.get("op") == "pictures" for op in case["ops"]):
+        was = _read(FINGERPRINT)
+        if was.get("generated") != _fingerprint().get("generated"):
+            pytest.skip("Documents/Paradox Interactive/Victoria 3/generated changed since goldens were recorded")
     got = golden_lib.snapshot(ws, case["ops"])
     got = json.loads(json.dumps(got, sort_keys=True))  # same shape as what was written
     path = os.path.join(OUT, case["name"] + ".json")

@@ -1,0 +1,13 @@
+{
+  "name": "Mini Submod",
+  "id": "mini.submod.fixture",
+  "version": "1.0",
+  "relationships": [
+    { "rel_type": "dependency", "id": "mini.mod.fixture", "display_name": "Mini Mod", },
+  ],
+  "game_custom_data": {
+    "replace_paths": [
+      "common/state_traits",
+    ],
+  },
+}

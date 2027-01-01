@@ -6,17 +6,18 @@ installed (planned for the render command) the route search can move here for th
 Days = route cost / (ship speed x a factor), the factor timed once in game.
 """
 
-import os
 import re
 import struct
 
-from .pdx import parse_file, prov_id
+from .coords import node_row
+from .pdx import prov_id
 
 
 def map_size(p):
     """Width and height of provinces.png, read from its header."""
-    with open(p.file("map_data/provinces.png"), "rb") as f:
-        head = f.read(24)
+    if getattr(p, "map_w", 0) and getattr(p, "map_h", 0):
+        return p.map_w, p.map_h
+    head = p.read_bytes(p.file("map_data/provinces.png"))[:24]
     return struct.unpack(">II", head[16:24])
 
 
@@ -25,7 +26,7 @@ def _defines(p):
     vals = {}
     for path in p.folder_files("common/defines"):
         try:
-            tree = parse_file(path)
+            tree = p.parse_file(path)
         except Exception:
             continue
         for key, block in tree.items():
@@ -43,7 +44,7 @@ def ship_speeds(p):
     out = {}
     for path in p.folder_files("common/ship_types"):
         try:
-            tree = parse_file(path)
+            tree = p.parse_file(path)
         except Exception:
             continue
         for key, block in tree.items():
@@ -75,11 +76,11 @@ def network(p, adjacencies):
     path = p.file("common/travel_network/naval_network.txt")
     nodes, links = [], []
     if path:
-        text = open(path, "r", encoding="utf-8-sig", errors="replace").read()
+        text = p.read_text(path)
         ci = text.index("connections")
         # y in the file counts from the bottom of the map: turn it round to match provinces.png
         for m in re.findall(r"province=(\w+)\s+x=(-?[\d.]+)\s+y=(-?[\d.]+)\s+type=(\w+)", text[:ci]):
-            nodes.append([prov_id(m[0]), round(float(m[1]) % W, 1), round(H - float(m[2]), 1), m[3]])
+            nodes.append([prov_id(m[0]), round(float(m[1]) % W, 1), round(float(node_row(float(m[2]), H)), 1), m[3]])
         n = len(nodes)
         for a, b in re.findall(r"from=(\d+)\s+to=(\d+)", text[ci:]):
             if int(a) < n and int(b) < n:
@@ -104,8 +105,7 @@ def network(p, adjacencies):
     return {
         "width": W,
         "height": H,
-        "file": path
-        and os.path.relpath(path, p.mod if p.source(path) == "mod" else p.game).replace("\\", "/"),
+        "file": path and p.rel_path(path).replace("\\", "/"),
         "file_source": path and p.source(path),
         "nodes": nodes,
         "links": links,
@@ -126,7 +126,7 @@ def state_ports(p, H):
     pos = {}
     path = p.file("gfx/map/map_object_data/generated_map_object_locators_port.txt")
     if path:
-        text = open(path, "r", encoding="utf-8-sig", errors="replace").read()
+        text = p.read_text(path)
         for m in re.finditer(r"id\s*=\s*(\d+)\s+position\s*=\s*\{\s*([-\d.]+)\s+[-\d.]+\s+([-\d.]+)", text):
             pos[m.group(1)] = [round(float(m.group(2)), 1), round(H - float(m.group(3)), 1)]
     by_id = {str(st.get("id")): k for k, st in p.states.items() if st.get("id") is not None}
