@@ -18,6 +18,7 @@ import { setMapDomain } from "../app/shell.js";
 // 10-screen-pixel hit-gated dblclick insertion with hover '+' ghost indicator, and local Ctrl+Z/Y draft undo.
 
 export const HUB_WORD = { city: "town", farm: "farm", mine: "mine", port: "port", wood: "logging camp" };
+let _roadOpenGen = 0;
 
 // Curvature-preserving Ramer-Douglas-Peucker simplification (always preserves start & end hubs)
 export function rdpSimplify(pts, eps = 3.5) {
@@ -78,36 +79,56 @@ export async function loadRoads(key) {
 
 export function roadHtml(key) {
   const s = key && S.D.states.find((x) => x.key === key);
+  if (S.RR && (!s || s.sea || key !== S.RR.from || !S.RD || S.RD.state !== S.RR.from)) {
+    // Always keep the open planner visible and bound to its own origin state even if selection changes
+    return `<div class="edbox">${roadPlannerHtml()}</div>`;
+  }
   if (!s || s.sea) return "";
   let h = `<div class="edbox">`;
   if (!S.RD || S.RD.state !== key) { if (S.rdLoading !== key) loadRoads(key); return h + `<div class="busy">Reading the links…</div></div>`; }
   if (S.RD.error) return h + `<div class="issue warning">${esc(S.RD.error)}</div></div>`;
   const kinds = Object.keys(S.RD.hubs);
-  h += `<div class="sub">${esc(S.RD.name)} has ${S.RD.links.length} link(s) (on the map: <b class="rail-swatch">railways</b> dashed black/white, <b class="road-swatch">roads</b> solid brown). Spots: ${kinds.map((k) => HUB_WORD[k]).join(", ") || "none (it needs map pictures first)"}.</div>`;
+  h += `<div class="sub">${esc(S.RD.name)} has ${S.RD.links.length} link(s) (on the map: <b class="rail-swatch">railways</b> dashed black/white, <b class="road-swatch">roads</b> solid brown). Spots: ${kinds.map((k) => esc(HUB_WORD[k] || k)).join(", ") || "none (it needs map pictures first)"}.</div>`;
+  if (S.RR) h += roadPlannerHtml();
   h += `<div class="row"><button type="button" class="small" id="edRdToCityScale">City Scale &amp; Road Width…</button></div>`;
-  h += `<table>${S.RD.neighbours.map((n, i) => `<tr><td>${esc(n.name)}${n.via !== "border" ? ` <span class="sub">(across ${esc(n.via === "sea" ? "the sea" : n.via)})</span>` : ""}</td>
-    <td class="sub">${n.links.length ? n.links.map((l) => `${l.type} ${HUB_WORD[l.from_kind] || l.from_kind}–${HUB_WORD[l.to_kind] || l.to_kind}`).join(", ") : "no link"}</td>
-    <td><button type="button" data-rdplan="${i}">Plan</button></td></tr>`).join("")}</table>`;
   const inner = S.RD.links.filter((l) => l.to === S.RD.state);
-  if (inner.length) h += `<div class="sub">Inside the state: ${inner.map((l) => `${l.type} ${HUB_WORD[l.from_kind] || l.from_kind}–${HUB_WORD[l.to_kind] || l.to_kind}`).join(", ")}.</div>`;
+  h += `<div class="sub"><b>Inside ${esc(S.RD.name)}</b></div>`;
+  if (inner.length) {
+    h += `<table>${inner.map((l, i) => `<tr><td>${esc(HUB_WORD[l.from_kind] || l.from_kind)} – ${esc(HUB_WORD[l.to_kind] || l.to_kind)}</td>
+      <td class="sub">${esc(l.type)}</td>
+      <td><button type="button" data-rdinner="${i}">Plan</button></td></tr>`).join("")}</table>`;
+  } else {
+    h += `<div class="sub">No internal hub-to-hub links yet.</div>`;
+  }
+  if (kinds.length >= 2) {
+    h += `<div class="row"><button type="button" id="edRdInnerNew" class="small">Plan internal link</button></div>`;
+  }
+  h += `<div class="sub"><b>Neighbouring states</b></div>`;
+  h += `<table>${S.RD.neighbours.map((n, i) => `<tr><td>${esc(n.name)}${n.via !== "border" ? ` <span class="sub">(across ${esc(n.via === "sea" ? "the sea" : n.via)})</span>` : ""}</td>
+    <td class="sub">${n.links.length ? n.links.map((l) => `${esc(l.type)} ${esc(HUB_WORD[l.from_kind] || l.from_kind)}–${esc(HUB_WORD[l.to_kind] || l.to_kind)}`).join(", ") : "no link"}</td>
+    <td><button type="button" data-rdplan="${i}">Plan</button></td></tr>`).join("")}</table>`;
   h += `<div class="rt-row">Kind <select aria-label="Kind of link" class="keep-order" id="edRdType"><option value="railway"${S.rrType === "railway" ? " selected" : ""}>Railway</option><option value="road"${S.rrType === "road" ? " selected" : ""}>Road</option></select>
     <button type="button" id="edRdAll" class="main">Connect to all neighbours</button></div>
     <div class="sub">Neighbours with no link get one, town to town; links of the other kind become this kind (their path stays).</div>`;
   if (S.RD.links.length) h += `<div class="rt-row"><button type="button" id="edRdRedo">Redo routes along the ground</button>
     Long detours: <select aria-label="Long detours" class="keep-order" id="edRdDetour"><option value="keep"${S.rdDetour === "keep" ? " selected" : ""}>keep the old path</option><option value="take"${S.rdDetour === "take" ? " selected" : ""}>take the new path anyway</option></select></div>`;
-  if (S.RR) h += roadPlannerHtml();
   return h + `</div>`;
 }
 
 export function roadPlannerHtml() {
-  const hubsOf = (key) => key === S.RD.state ? Object.keys(S.RD.hubs) : (S.RR.toHubs || ["city"]);
-  const sel = (id, key, cur) => `<select aria-label="${id.endsWith("From") ? "From" : "To"}" class="keep-order" id="${id}">${hubsOf(key).map((k) => `<option value="${k}"${k === cur ? " selected" : ""}>${HUB_WORD[k] || k}</option>`).join("")}</select>`;
+  const fromHubs = S.RR.fromHubs || (S.RD ? Object.keys(S.RD.hubs) : ["city"]);
+  const toHubs = S.RR.to === S.RR.from ? fromHubs : (S.RR.toHubs || ["city"]);
+  const sel = (id, list, cur) => `<select aria-label="${id.endsWith("From") ? "From" : "To"}" class="keep-order" id="${id}">${list.map((k) => `<option value="${esc(k)}"${k === cur ? " selected" : ""}>${esc(HUB_WORD[k] || k)}</option>`).join("")}</select>`;
   const len = S.RR.points.reduce((a, p, i) => i ? a + Math.hypot(p[0] - S.RR.points[i - 1][0], p[1] - S.RR.points[i - 1][1]) : 0, 0);
   const canUndo = (S.RR.undoStack || []).length > 0;
   const canRedo = (S.RR.redoStack || []).length > 0;
-  return `<div class="sec-card">
-    <h3>Route planner: ${esc(S.RD.name)} → ${esc(S.RR.toName)}</h3>
-    <div class="rt-row">From ${sel("edRrFrom", S.RD.state, S.RR.from_kind)} to ${sel("edRrTo", S.RR.to, S.RR.to_kind)} as <select aria-label="Kind of link" class="keep-order" id="edRrType"><option value="railway"${S.RR.type === "railway" ? " selected" : ""}>railway</option><option value="road"${S.RR.type === "road" ? " selected" : ""}>road</option></select></div>
+  const canCommit = S.RR.points.length >= 2 && !S.inFlight;
+  const title = S.RR.to === S.RR.from
+    ? `Route planner: Inside ${esc(S.RR.fromName)}`
+    : `Route planner: ${esc(S.RR.fromName)} → ${esc(S.RR.toName)}`;
+  return `<div class="sec-card" id="edRoadPlannerCard">
+    <h3>${title}</h3>
+    <div class="rt-row">From ${sel("edRrFrom", fromHubs, S.RR.from_kind)} to ${sel("edRrTo", toHubs, S.RR.to_kind)} as <select aria-label="Kind of link" class="keep-order" id="edRrType"><option value="railway"${S.RR.type === "railway" ? " selected" : ""}>railway</option><option value="road"${S.RR.type === "road" ? " selected" : ""}>road</option></select></div>
     <div class="sub">${S.RR.points.length} handle(s) · ~${fmt(Math.round(len))} units${S.RR.water ? ` · <span class="problem">crosses ${S.RR.water} px water</span>` : ""}${S.RR.existing ? " · replaces link" : ""}.</div>
     <label class="lay-chk"><input type="checkbox" id="edRrRaw"${S.RR.rawMode ? " checked" : ""}> Edit raw 6px nodes</label>
     <div class="row">
@@ -115,9 +136,9 @@ export function roadPlannerHtml() {
       <button type="button" class="small" id="edRrUndo"${canUndo ? "" : " disabled"} title="Local draft undo (Ctrl+Z)">Draft Undo</button>
       <button type="button" class="small" id="edRrRedo"${canRedo ? "" : " disabled"} title="Local draft redo (Ctrl+Y)">Draft Redo</button>
     </div>
-    <div class="sub"><b>Drag</b> handles · <b>Double-click</b> within 10px of route (hover <b>+</b>) to add · <b>Right-click</b> handle to remove.</div>
+    <div class="sub"><b>Drag</b> handles · <b>Double-click</b> within 10px (hover <b>+</b>) to add · <b>Right-click</b> handle to remove · <b>Enter</b> to add route.</div>
     <div class="row">
-      <button type="button" id="edRrUse" class="main">Add route to change list</button>
+      <button type="button" id="edRrUse" class="main"${canCommit ? "" : " disabled"}>Add route to change list</button>
       <button type="button" id="edRrSuggest">Suggest again</button>
       ${S.RR.existing ? `<button type="button" id="edRrDel" class="danger">Remove link</button>` : ""}
       <button type="button" id="edRrClose">Close</button>
@@ -125,27 +146,99 @@ export function roadPlannerHtml() {
   </div>`;
 }
 
-export async function openRoad(n, fromKind, toKind) {
-  const nb = S.RD.neighbours[n];
-  const info = await getJSON("/api/edit/roads?state=" + encodeURIComponent(nb.key)).catch(() => ({ hubs: { city: 1 } }));
-  S.RR = {
-    n, to: nb.key, toName: nb.name, toHubs: Object.keys(info.hubs || { city: 1 }),
-    type: S.rrType, points: [], rawPoints: [], rawMode: false, water: 0,
-    undoStack: [], redoStack: [], hoverInsert: null,
-  };
-  const ex = S.RD.links.find((l) => l.to === nb.key && (!fromKind || l.from_kind === fromKind) && (!toKind || l.to_kind === toKind));
-  S.RR.from_kind = fromKind || (ex ? ex.from_kind : "city");
-  S.RR.to_kind = toKind || (ex ? ex.to_kind : "city");
-  const same = S.RD.links.find((l) => l.to === nb.key && l.from_kind === S.RR.from_kind && l.to_kind === S.RR.to_kind);
-  S.RR.existing = !!same;
-  if (same) {
-    S.RR.type = same.type;
-    S.RR.rawPoints = same.points.map((p) => p.slice());
+function findMatchingRoadLink(links, fromKey, toKey, fromKind, toKind) {
+  const isSelf = toKey === fromKey;
+  for (const l of links || []) {
+    if (l.to !== toKey) continue;
+    if (l.from_kind === fromKind && l.to_kind === toKind) return { link: l, reversed: false };
+    if (isSelf && l.from_kind === toKind && l.to_kind === fromKind) return { link: l, reversed: true };
+  }
+  return null;
+}
+
+export async function openRoad(target, fromKind, toKind) {
+  if (!S.RD) return;
+  if (S.CR && S.closeCanalPlan) S.closeCanalPlan();
+  const gen = ++_roadOpenGen;
+  const originState = S.RD.state;
+  const originName = S.RD.name;
+  const originLinks = (S.RD.links || []).slice();
+  const myHubs = Object.keys(S.RD.hubs || {});
+  const isSelf = target === "self";
+  if (isSelf) {
+    if (myHubs.length < 2) {
+      S.editMsg = `${originName} needs at least two hub pictures to plan an internal road or railway.`;
+      editPanel();
+      return;
+    }
+    const fk = fromKind && myHubs.includes(fromKind) ? fromKind : myHubs[0];
+    let tk = toKind && myHubs.includes(toKind) ? toKind : (myHubs.find((k) => k !== fk) || myHubs[0]);
+    if (tk === fk) tk = myHubs.find((k) => k !== fk) || tk;
+    S.RR = {
+      n: "self", from: originState, fromName: originName, fromHubs: myHubs,
+      to: originState, toName: originName, toHubs: myHubs,
+      from_kind: fk, to_kind: tk,
+      type: S.rrType, points: [], rawPoints: [], rawMode: false, water: 0,
+      undoStack: [], redoStack: [], hoverInsert: null, dirty: false,
+    };
+  } else {
+    const nb = S.RD.neighbours[target];
+    if (!nb) return;
+    const info = await getJSON("/api/edit/roads?state=" + encodeURIComponent(nb.key)).catch(() => ({ hubs: { city: 1 } }));
+    if (gen !== _roadOpenGen) return;
+    const toHubs = Object.keys(info.hubs || { city: 1 });
+    S.RR = {
+      n: target, from: originState, fromName: originName, fromHubs: myHubs,
+      to: nb.key, toName: nb.name, toHubs,
+      type: S.rrType, points: [], rawPoints: [], rawMode: false, water: 0,
+      undoStack: [], redoStack: [], hoverInsert: null, dirty: false,
+    };
+    const ex = originLinks.find((l) => l.to === nb.key && (!fromKind || l.from_kind === fromKind) && (!toKind || l.to_kind === toKind));
+    S.RR.from_kind = fromKind || (ex ? ex.from_kind : (myHubs[0] || "city"));
+    S.RR.to_kind = toKind || (ex ? ex.to_kind : (toHubs[0] || "city"));
+  }
+  const hit = findMatchingRoadLink(originLinks, S.RR.from, S.RR.to, S.RR.from_kind, S.RR.to_kind);
+  S.RR.existing = !!hit;
+  if (hit) {
+    S.RR.type = hit.link.type;
+    const pts = hit.link.points.map((p) => p.slice());
+    if (hit.reversed) pts.reverse();
+    S.RR.rawPoints = pts;
     S.RR.points = rdpSimplify(S.RR.rawPoints, 3.5);
+    S.RR.dirty = false;
   } else {
     await suggestRoad();
+    if (gen !== _roadOpenGen || !S.RR) return;
+    S.RR.dirty = S.RR.points.length >= 2;
   }
-  roadZoom(); editPanel(); draw();
+  roadZoom();
+  editPanel();
+  if ($("edScroll")) $("edScroll").scrollTop = 0;
+  draw();
+}
+
+export async function commitRoadPlan() {
+  if (S.inFlight || !S.RR || !S.RR.points || S.RR.points.length < 2) return false;
+  const fromKey = S.RR.from || (S.RD && S.RD.state);
+  if (!fromKey) return false;
+  const j = await editSend("op", {
+    op: {
+      op: "road",
+      type: S.RR.type,
+      from: fromKey,
+      from_kind: S.RR.from_kind,
+      to: S.RR.to,
+      to_kind: S.RR.to_kind,
+      points: S.RR.points,
+    },
+  });
+  if (j) {
+    S.RR = null;
+    editPanel();
+    draw();
+    return true;
+  }
+  return false;
 }
 
 export function thinPoints(P, every) {
@@ -157,14 +250,18 @@ export function thinPoints(P, every) {
 }
 
 export async function suggestRoad() {
+  if (!S.RR) return;
+  const fromKey = S.RR.from || (S.RD && S.RD.state);
   status(`<span class="busy">Finding a ${S.RR.type === "road" ? "road" : "railway"} path that follows the ground…</span>`);
-  const r = await fetch(`/api/edit/road_suggest?from=${S.RD.state}&from_kind=${S.RR.from_kind}&to=${S.RR.to}&to_kind=${S.RR.to_kind}&type=${S.RR.type}`);
+  const r = await fetch(`/api/edit/road_suggest?from=${encodeURIComponent(fromKey)}&from_kind=${encodeURIComponent(S.RR.from_kind)}&to=${encodeURIComponent(S.RR.to)}&to_kind=${encodeURIComponent(S.RR.to_kind)}&type=${encodeURIComponent(S.RR.type)}`);
   const j = await r.json();
   if (!r.ok) { S.editMsg = j.error; status(`<span class="problem">${esc(j.error)}</span>`); return; }
+  if (!S.RR) return;
   if (S.RR.points.length) pushRoadUndo();
   S.RR.rawPoints = j.points.map((p) => p.slice());
   S.RR.points = S.RR.rawMode ? S.RR.rawPoints.map((p) => p.slice()) : rdpSimplify(S.RR.rawPoints, 3.0);
   S.RR.water = j.water;
+  S.RR.dirty = true;
   status(`<span>Suggested ${j.type || "path"}: ~${fmt(Math.round(j.length))} map units${j.water ? `, crossing ${j.water} px water` : ""}.</span>`);
 }
 
@@ -179,6 +276,23 @@ export function roadZoom() {
 
 export function roadWire(on) {
   on("edRdToCityScale", () => setMapDomain("towns"));
+  const inner = (S.RD && S.RD.links ? S.RD.links : []).filter((l) => l.to === S.RD.state);
+  document.querySelectorAll("[data-rdinner]").forEach((b) => (b.onclick = () => {
+    const l = inner[+b.dataset.rdinner];
+    if (l) openRoad("self", l.from_kind, l.to_kind);
+  }));
+  on("edRdInnerNew", () => {
+    const kinds = Object.keys((S.RD && S.RD.hubs) || {});
+    const existingPairs = new Set(inner.map((l) => [l.from_kind, l.to_kind].sort().join(":")));
+    let pickA = kinds[0], pickB = kinds[1] || kinds[0];
+    outer: for (let i = 0; i < kinds.length; i++) {
+      for (let j = i + 1; j < kinds.length; j++) {
+        const pair = [kinds[i], kinds[j]].sort().join(":");
+        if (!existingPairs.has(pair)) { pickA = kinds[i]; pickB = kinds[j]; break outer; }
+      }
+    }
+    openRoad("self", pickA, pickB);
+  });
   document.querySelectorAll("[data-rdplan]").forEach((b) => (b.onclick = () => openRoad(+b.dataset.rdplan)));
   const t = $("edRdType"); if (t) t.onchange = () => { S.rrType = t.value; };
   on("edRdAll", () => editSend("op", { op: { op: "roads_connect", state: S.RD.state, type: S.rrType } }).then((j) => { if (j) { S.RR = null; editPanel(); } }));
@@ -186,12 +300,46 @@ export function roadWire(on) {
   on("edRdRedo", () => { status('<span class="busy">Re-planning the routes along the ground…</span>'); editSend("op", { op: { op: "roads_redo", state: S.RD.state, detours: S.rdDetour } }).then((j) => { if (j) { S.RR = null; editPanel(); } }); });
   if (!S.RR) return;
   const f = $("edRrFrom"), to = $("edRrTo"), ty = $("edRrType"), rawChk = $("edRrRaw");
-  if (f) f.onchange = () => openRoad(S.RR.n, f.value, to.value);
-  if (to) to.onchange = () => openRoad(S.RR.n, f.value, to.value);
-  if (ty) ty.onchange = () => { S.RR.type = ty.value; };
+  // Guard against stale/null S.RD while S.RR stays open (e.g. after undo/edit:refresh)
+  const retargetRoad = async (nextFrom, nextTo) => {
+    if (!S.RR) return;
+    if (!S.RD || S.RD.state !== S.RR.from) {
+      const info = await getJSON("/api/edit/roads?state=" + encodeURIComponent(S.RR.from)).catch(() => null);
+      if (info && !info.error) S.RD = info;
+    }
+    if (!S.RR) return;
+    if (S.RR.n === "self") {
+      openRoad("self", nextFrom, nextTo);
+      return;
+    }
+    const nbIdx = S.RD && S.RD.neighbours ? S.RD.neighbours.findIndex((n) => n.key === S.RR.to) : -1;
+    if (nbIdx >= 0) {
+      openRoad(nbIdx, nextFrom, nextTo);
+    } else {
+      // Fallback if neighbour list wasn't loaded: update kinds directly & re-suggest
+      S.RR.from_kind = nextFrom;
+      S.RR.to_kind = nextTo;
+      await suggestRoad();
+      roadZoom();
+      editPanel();
+      draw();
+    }
+  };
+  if (f) f.onchange = () => {
+    let nextTo = to.value;
+    if (S.RR.n === "self" && f.value === nextTo) nextTo = S.RR.from_kind;
+    retargetRoad(f.value, nextTo);
+  };
+  if (to) to.onchange = () => {
+    let nextFrom = f.value;
+    if (S.RR.n === "self" && to.value === nextFrom) nextFrom = S.RR.to_kind;
+    retargetRoad(nextFrom, to.value);
+  };
+  if (ty) ty.onchange = () => { S.RR.type = ty.value; S.RR.dirty = true; };
   if (rawChk) rawChk.onchange = () => {
     pushRoadUndo();
     S.RR.rawMode = !!rawChk.checked;
+    S.RR.dirty = true;
     if (S.RR.rawMode) {
       const dense = canalCurve(S.RR.points, 6);
       S.RR.points = dense.map((p) => [+p[0].toFixed(2), +p[1].toFixed(2)]);
@@ -204,19 +352,17 @@ export function roadWire(on) {
     pushRoadUndo();
     S.RR.points = rdpSimplify(S.RR.points, 4.5);
     S.RR.rawMode = false;
+    S.RR.dirty = true;
     editPanel(); draw();
   });
   on("edRrUndo", () => { S.splineUndo("road"); });
   on("edRrRedo", () => { S.splineRedo("road"); });
   on("edRrSuggest", () => suggestRoad().then(() => { editPanel(); draw(); }));
   on("edRrClose", () => { S.RR = null; editPanel(); draw(); });
-  on("edRrUse", () => {
-    const key = S.RD.state;
-    editSend("op", { op: { op: "road", type: S.RR.type, from: key, from_kind: S.RR.from_kind, to: S.RR.to, to_kind: S.RR.to_kind, points: S.RR.points } })
-      .then((j) => { if (j) { S.RR = null; editPanel(); } });
-  });
+  on("edRrUse", () => { commitRoadPlan(); });
   on("edRrDel", () => {
-    const key = S.RD.state;
+    const key = S.RR.from || (S.RD && S.RD.state);
+    if (!key || S.inFlight) return;
     editSend("op", { op: { op: "road_remove", from: key, from_kind: S.RR.from_kind, to: S.RR.to, to_kind: S.RR.to_kind } })
       .then((j) => { if (j) { S.RR = null; editPanel(); } });
   });
@@ -225,18 +371,20 @@ export function roadWire(on) {
 export function drawRoads() {
   const s = view.scale;
   ctx.lineJoin = "round"; ctx.lineCap = "round";
-  for (const l of S.RD.links || []) {
-    if (l.points.length < 2) continue;
-    const u = unwrapPolyline(l.points, S.W);
-    ctx.beginPath(); u.forEach((p, k) => (k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
-    if (l.type === "railway") {
-      ctx.setLineDash([]); ctx.strokeStyle = "#111"; ctx.lineWidth = 3 / s; ctx.stroke();
-      ctx.setLineDash([4 / s, 4 / s]); ctx.strokeStyle = "#f2f2f2"; ctx.lineWidth = 1.6 / s; ctx.stroke(); ctx.setLineDash([]);
-    } else { ctx.strokeStyle = "#5a3412"; ctx.lineWidth = 3 / s; ctx.stroke(); ctx.strokeStyle = "#c8893c"; ctx.lineWidth = 1.8 / s; ctx.stroke(); }
-  }
-  for (const [, h] of Object.entries(S.RD.hubs || {})) {
-    ctx.fillStyle = "#ffd24a"; ctx.strokeStyle = "#000"; ctx.lineWidth = 1 / s;
-    ctx.beginPath(); ctx.arc(h.at[0], h.at[1], 3 / s, 0, 7); ctx.fill(); ctx.stroke();
+  if (S.RD) {
+    for (const l of S.RD.links || []) {
+      if (l.points.length < 2) continue;
+      const u = unwrapPolyline(l.points, S.W);
+      ctx.beginPath(); u.forEach((p, k) => (k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+      if (l.type === "railway") {
+        ctx.setLineDash([]); ctx.strokeStyle = "#111"; ctx.lineWidth = 3 / s; ctx.stroke();
+        ctx.setLineDash([4 / s, 4 / s]); ctx.strokeStyle = "#f2f2f2"; ctx.lineWidth = 1.6 / s; ctx.stroke(); ctx.setLineDash([]);
+      } else { ctx.strokeStyle = "#5a3412"; ctx.lineWidth = 3 / s; ctx.stroke(); ctx.strokeStyle = "#c8893c"; ctx.lineWidth = 1.8 / s; ctx.stroke(); }
+    }
+    for (const [, h] of Object.entries(S.RD.hubs || {})) {
+      ctx.fillStyle = "#ffd24a"; ctx.strokeStyle = "#000"; ctx.lineWidth = 1 / s;
+      ctx.beginPath(); ctx.arc(h.at[0], h.at[1], 3 / s, 0, 7); ctx.fill(); ctx.stroke();
+    }
   }
   if (!S.RR || S.RR.points.length < 2) return;
   const uPts = unwrapPolyline(S.RR.points, S.W);
@@ -287,6 +435,7 @@ export function setup() {
     obj.redoStack = obj.redoStack || [];
     obj.redoStack.push(obj.points.map((p) => p.slice()));
     obj.points = obj.undoStack.pop();
+    obj.dirty = true;
     editPanel(); draw();
     return true;
   };
@@ -296,13 +445,21 @@ export function setup() {
     obj.undoStack = obj.undoStack || [];
     obj.undoStack.push(obj.points.map((p) => p.slice()));
     obj.points = obj.redoStack.pop();
+    obj.dirty = true;
     editPanel(); draw();
     return true;
   };
 
+  S.commitRoadPlan = commitRoadPlan;
+
   registerBanner({
-    order: 60, active: () => !!S.RR, stop: "Close the planner", onStop: () => { S.RR = null; editPanel(); draw(); },
-    text: () => "Route planner: drag handles, double-click within 10px (+) to add, right-click handle to remove, Ctrl+Z for local draft undo.",
+    order: 60,
+    active: () => !!S.RR,
+    action: "Add route (Enter)",
+    onAction: () => { commitRoadPlan(); },
+    stop: "Close the planner",
+    onStop: () => { S.RR = null; editPanel(); draw(); },
+    text: () => "Route planner: drag handles · dbl-click (+) add · right-click remove",
   });
 
   // Hover '+' ghost indicator on road segments
@@ -324,14 +481,20 @@ export function setup() {
     down(ev) {
       if (!(S.RR && S.editOn && ev.button === 0)) return false;
       const k = roadHandleAt(ev);
-      if (!(k > 0 && k < S.RR.points.length - 1)) return false;
-      pushRoadUndo();
-      S.rrDrag = k; return true;
+      if (k > 0 && k < S.RR.points.length - 1) {
+        pushRoadUndo();
+        S.rrDrag = k; return true;
+      }
+      // Consume clicks landing directly on the active spline so dblclick insertion never triggers map selection
+      const [mx, my] = mapPoint(ev);
+      if (k >= 0 || closestSegmentHit(S.RR.points, wrapX(mx, S.W), my, 10)) return true;
+      return false;
     },
     move(ev) {
       if (S.rrDrag === null) return false;
       const [x, y] = mapPoint(ev);
       S.RR.points[S.rrDrag] = [+wrapX(x, S.W).toFixed(2), +y.toFixed(2)];
+      S.RR.dirty = true;
       draw(); return true;
     },
     up() {
@@ -345,6 +508,7 @@ export function setup() {
       if (!hit) return true; // Strictly gated: >10 screen px away does NOT insert a stray vertex
       pushRoadUndo();
       S.RR.points.splice(hit.seg + 1, 0, [hit.x, hit.y]);
+      S.RR.dirty = true;
       S.RR.hoverInsert = null;
       editPanel(); draw();
       return true;
@@ -355,7 +519,7 @@ export function setup() {
       ev.preventDefault();
       if (k === 0 || k === S.RR.points.length - 1) { status("<span>The two ends stay on the spots. Pick other spots with From and To.</span>"); return true; }
       pushRoadUndo();
-      S.RR.points.splice(k, 1); editPanel(); draw();
+      S.RR.points.splice(k, 1); S.RR.dirty = true; editPanel(); draw();
       return true;
     },
   });

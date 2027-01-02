@@ -546,10 +546,11 @@ class RoadOps:
 
     def _op_road_remove(self, op):
         fa, fb = (op.get("from") or "").upper(), (op.get("to") or "").upper()
+        ka, kb = op.get("from_kind") or "city", op.get("to_kind") or "city"
         net, mp = self._road_net()
         hubs_a, hubs_b = self.road_hubs(fa, net), self.road_hubs(fb, net)
-        a = hubs_a.get(op.get("from_kind") or "city")
-        b = hubs_b.get(op.get("to_kind") or "city")
+        a = hubs_a.get(ka)
+        b = hubs_b.get(kb)
         gone = [
             s
             for s, pts in net.strips.items()
@@ -560,9 +561,10 @@ class RoadOps:
         for s in gone:
             net.drop_strip(s)
         self.bin_put(mp, net.dump())
-        self.note(
-            f"Removed the link from {self.p.state_name(fa)}'s {op.get('from_kind')} to {self.p.state_name(fb)}'s {op.get('to_kind')}."
-        )
+        if fa == fb:
+            self.note(f"Removed the link inside {self.p.state_name(fa)} ({ka} to {kb}).")
+        else:
+            self.note(f"Removed the link from {self.p.state_name(fa)}'s {ka} to {self.p.state_name(fb)}'s {kb}.")
 
     def _op_roads_connect(self, op):
         key = (op.get("state") or "").upper()
@@ -698,37 +700,59 @@ class RoadOps:
 
 
 def describe_road(p, op):
-    return (
-        f"{(op.get('type') or 'road').capitalize()} from {p.state_name((op.get('from') or '').upper())}'s {op.get('from_kind') or 'city'} "
-        f"to {p.state_name((op.get('to') or '').upper())}'s {op.get('to_kind') or 'city'}"
-    )
+    fa = (op.get("from") or "").upper()
+    fb = (op.get("to") or "").upper()
+    ka = op.get("from_kind") or "city"
+    kb = op.get("to_kind") or "city"
+    if fa == fb:
+        return f"{(op.get('type') or 'road').capitalize()} inside {p.state_name(fa)} ({ka} to {kb})"
+    return f"{(op.get('type') or 'road').capitalize()} from {p.state_name(fa)}'s {ka} to {p.state_name(fb)}'s {kb}"
 
 
 def card_road(c, op):
     """A road or railway drawn in the roads planner (road_ops.py)."""
     a, b = (op.get("from") or "").upper(), (op.get("to") or "").upper()
+    ka, kb = op.get("from_kind") or "city", op.get("to_kind") or "city"
     kind = op.get("type") or "road"
     c.splnet_step()
+    rail_note = (
+        "(a railway may only show once a state has a Railway building; if neither has one, build one first, or use the console) "
+        if kind == "railway"
+        else ""
+    )
+    if a == b:
+        c.add(
+            f"Zoom in on {c.where(a)}. A {kind} should run inside {c.sname(a)} from its {ka} to its {kb} "
+            f"along the route you drew {rail_note}and there should be no second line between the same two spots."
+        )
+        return
     c.add(
         f"Zoom in on the border of {c.where(a)} and {c.where(b)}. A {kind} should run from {c.sname(a)}'s "
-        f"{op.get('from_kind') or 'city'} to {c.sname(b)}'s {op.get('to_kind') or 'city'} along the route you drew "
-        + (
-            "(a railway may only show once a state has a Railway building; if neither has one, build one first, or use the "
-            "console) "
-            if kind == "railway"
-            else ""
-        )
-        + "and there should be no second line between the same two places."
+        f"{ka} to {c.sname(b)}'s {kb} along the route you drew {rail_note}"
+        "and there should be no second line between the same two places."
     )
 
 
 def describe_road_remove(p, op):
-    return f"Remove the link from {p.state_name((op.get('from') or '').upper())}'s {op.get('from_kind')} to {p.state_name((op.get('to') or '').upper())}'s {op.get('to_kind')}"
+    fa = (op.get("from") or "").upper()
+    fb = (op.get("to") or "").upper()
+    ka = op.get("from_kind") or "city"
+    kb = op.get("to_kind") or "city"
+    if fa == fb:
+        return f"Remove the link inside {p.state_name(fa)} ({ka} to {kb})"
+    return f"Remove the link from {p.state_name(fa)}'s {ka} to {p.state_name(fb)}'s {kb}"
 
 
 def card_road_remove(c, op):
     a, b = (op.get("from") or "").upper(), (op.get("to") or "").upper()
+    ka, kb = op.get("from_kind") or "city", op.get("to_kind") or "city"
     c.splnet_step()
+    if a == b:
+        c.add(
+            f"Zoom in on {c.where(a)}: the road or railway inside {c.sname(a)} between its {ka} and {kb} "
+            "should be gone, and the other lines there should look as before."
+        )
+        return
     c.add(
         f"Zoom in on the border of {c.where(a)} and {c.where(b)}: the road or railway between "
         f"{c.sname(a)} and {c.sname(b)} should be gone, and the other lines there should look as before."

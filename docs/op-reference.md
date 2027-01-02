@@ -4,7 +4,7 @@ Made from the edit registry by `python map.py ops --write` (engine/op_reference.
 
 An op is one edit as JSON, e.g. `{"op": "move", "provinces": ["x28CEC2"], "to": "STATE_POSEN"}`. The browser sends ops to `/api/edit/op`; on the command line, `python map.py edit ops edits.json` takes a list of them. A field with a default may be left out; when a field an edit needs is missing or wrong, the edit says so in plain words and changes nothing. Only the fields an edit's own function reads are listed; an edit can pass the op on to shared helpers that read more (the module says which).
 
-45 edits in 18 feature modules.
+46 edits in 18 feature modules.
 
 ## state_ops
 
@@ -167,6 +167,19 @@ Example:
 ## province_ops
 
 Province edits: split a province along a line, paint (a new province, or move a border), merge.
+
+### `import_provinces`
+
+Import an external provinces.png (cached by SHA-1 or from a local path) as one undoable edit, optionally cleaning anti-aliasing fringes and syncing new/removed provinces and locators.
+
+- `aa_max_px` (default `3`)
+- `clean_aa` (default `false`)
+- `filename`
+- `import_sha1`
+- `path`
+- `sync` (default `true`)
+
+Test card steps: its own.
 
 ### `merge_provinces`
 
@@ -717,6 +730,7 @@ Kinds of problem with a "Fix it for me" button, and the function behind each:
 | `/api/edit/city_layout` | GET | an open mod |
 | `/api/edit/damage` | GET | an editable mod |
 | `/api/edit/hubs` | GET | an editable mod |
+| `/api/edit/import_provinces_preview` | POST | an editable mod |
 | `/api/edit/lanes` | GET | an editable mod |
 | `/api/edit/people` | GET | an editable mod |
 | `/api/edit/port` | GET | an editable mod |

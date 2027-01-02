@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vic3map"
-version = "2.0.0"
+version = "2.0.1"
 description = "Offline studio map and starting-setup editor for Victoria 3 mods, in the web browser."
 readme = "README.md"
 license = {text = "GPL-3.0-or-later"}

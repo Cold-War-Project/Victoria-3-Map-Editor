@@ -10,9 +10,9 @@ import { setMapDomain, setMapMode, setWorkspace, updateStatusTool } from "./shel
 import { clearSelection } from "../edit/edit.js";
 import { editPanel } from "../edit/panel.js";
 import { editSend } from "../edit/send.js";
-import { stopBanner, updateBanner } from "../edit/picks.js";
+import { startPick, stopBanner, triggerBannerAction, updateBanner } from "../edit/picks.js";
 import { waterSel } from "../features/water.js";
-import { confirmKnifeCut } from "../features/shapes.js";
+import { brushSizeLabel } from "../features/shapes.js";
 import { rebuildSelection } from "../map/selection.js";
 import { draw } from "../map/view.js";
 
@@ -24,7 +24,7 @@ const TOOL_HINTS = {
   owner_brush: "Owner Brush · Drag to paint ownership · Alt+Click Eyedropper · [/] radius · Space+Drag pan",
   eyedropper: "Eyedropper (I) · Click any province to sample its State or Owner for the Brush",
   knife: "Straight Knife (C) · Click two points to slice provinces · Click shaded half to pick new side",
-  pixel_brush: "Pixel / Border Brush · Drag to paint province pixels · [/] radius (1–20px) · Space+Drag pan",
+  pixel_brush: "Pixel / Border Brush · Drag to paint province pixels · [/] size (1×1 px to 20 px) · Space+Drag pan",
   terrain_brush: "Terrain Brush · Drag to paint province terrain · [/] radius (1–60px) · Space+Drag pan",
   hub_drag: "Hub & Locator Drag · Drag C/P/F/M/W pins inside their state · Red dashed tethers show misplaced hubs",
 };
@@ -107,8 +107,17 @@ export function activateTool(tool) {
     emit("tool:knife");
   } else if (tool === "pixel_brush") {
     setMapDomain("provinces");
-    S.provTool = "paint";
-    if (wrap) wrap.classList.add("painting");
+    if (!S.paintProv) {
+      const landSel = [...(S.editSel || [])].filter((i) => S.D && S.D.ptype[i] === 0);
+      if (landSel.length === 1) S.paintProv = S.D.provinces[landSel[0]];
+    }
+    if (S.paintProv) {
+      S.provTool = "paint";
+      if (wrap) wrap.classList.add("painting");
+    } else {
+      S.paintAutoArm = true;
+      startPick("paintprov", "Click the province to paint " + (S.paintMode === "new" ? "inside" : "with") + ".", "edPaintPick");
+    }
   } else if (tool === "terrain_brush") {
     setMapDomain("provinces");
     S.selTool = "tbrush";
@@ -126,10 +135,11 @@ export function activateTool(tool) {
 
 function adjustBrushRadius(delta) {
   if (S.provTool === "paint") {
-    S.brush = Math.max(1, Math.min(20, (S.brush || 2) + delta));
+    S.brush = Math.max(0, Math.min(20, (S.brush ?? 2) + delta));
     const el = $("edBrush"), v = $("edBrushV");
     if (el) el.value = String(S.brush);
-    if (v) v.textContent = String(S.brush);
+    if (v) v.textContent = brushSizeLabel(S.brush);
+    updateBanner();
     draw();
     return true;
   }
@@ -144,7 +154,7 @@ function adjustBrushRadius(delta) {
     S.mapBrushRadius = Math.max(1, Math.min(60, (S.mapBrushRadius || 12) + delta * 2));
     const el = $("edMapBrushRad"), v = $("edMapBrushRadV");
     if (el) el.value = String(S.mapBrushRadius);
-    if (v) v.textContent = String(S.mapBrushRadius);
+    if (v) v.textContent = `${S.mapBrushRadius} px`;
     draw();
     return true;
   }
@@ -173,14 +183,16 @@ export function setup() {
       return true;
     }
 
-    // Strict guard: never fire map hotkeys or banner cancel while a dialog is open or user is typing
-    if (dialogOpen() || isEditableTarget(ev.target)) return false;
-
-    if (ctrl && k === "s") {
+    // Ctrl+S opens Review & Save (even from planner dropdown/checkbox/slider controls) unless a modal dialog is open
+    if (ctrl && k === "s" && !dialogOpen()) {
       ev.preventDefault();
       setWorkspace("review");
       return true;
     }
+
+    // Strict guard: never fire map hotkeys or banner cancel while a dialog is open or user is typing
+    if (dialogOpen() || isEditableTarget(ev.target)) return false;
+
     if (ctrl && k === "z" && !ev.shiftKey) {
       ev.preventDefault();
       if (S.RR) { if (S.splineUndo) S.splineUndo("road"); return true; }
@@ -196,10 +208,15 @@ export function setup() {
       return true;
     }
 
-    if (ev.key === "Enter" && S.workspace === "map" && S.lineA && S.lineB && !S.editPick && S.lineProvs && S.lineProvs.length) {
-      ev.preventDefault();
-      confirmKnifeCut();
-      return true;
+    if (ev.key === "Enter" && S.workspace === "map") {
+      // Never hijack Enter when focus is on a button, link, summary, or tab (WCAG 2.1.1)
+      if (ev.target && ev.target.closest && ev.target.closest("button, a, summary, [role='button'], [role='tab']")) {
+        return false;
+      }
+      if (triggerBannerAction()) {
+        ev.preventDefault();
+        return true;
+      }
     }
 
     if (ev.key === "Escape") {

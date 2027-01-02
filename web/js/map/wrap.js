@@ -36,9 +36,9 @@ export function unwrapPolyline(pts, W = S.W) {
  * Keep view.ox normalized modulo (S.W * view.scale) so infinite east-west panning never drifts.
  */
 export function normalizeViewX(cssW) {
-  if (!S.W || !view.scale) return;
+  if (!S.W || !view.scale || !Number.isFinite(view.scale) || !Number.isFinite(view.ox)) return;
   const worldPx = S.W * view.scale;
-  if (worldPx <= 0) return;
+  if (!Number.isFinite(worldPx) || worldPx <= 0) return;
   const center = (cssW || 0) * 0.5;
   let ox = view.ox;
   while (ox > center + worldPx * 0.5) ox -= worldPx;
@@ -50,7 +50,7 @@ export function normalizeViewX(cssW) {
  * Exact integer world shifts (k * S.W) whose [shift, shift + S.W] interval intersects the viewport [0, cssW].
  */
 export function visibleWorldShifts(cssW) {
-  if (!S.W || !view.scale) return [0];
+  if (!S.W || !view.scale || !Number.isFinite(view.scale) || !Number.isFinite(view.ox)) return [0];
   const minX = -view.ox / view.scale;
   const maxX = (cssW - view.ox) / view.scale;
   const k0 = Math.floor(minX / S.W);

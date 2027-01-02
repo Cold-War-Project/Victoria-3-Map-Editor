@@ -6,12 +6,20 @@ import { draw, toMap } from "../map/view.js";
 import { editPanel } from "../edit/panel.js";
 import { editSend } from "../edit/send.js";
 import { registerBox } from "../edit/boxes.js";
-import { registerBanner, registerPick, startPick } from "../edit/picks.js";
+import { registerBanner, registerPick, startPick, updateBanner } from "../edit/picks.js";
 import { isNone, pIndex } from "../core/mapdata.js";
 import { unwrapDeltaX, wrapX } from "../map/wrap.js";
 import { ctx, view } from "../core/canvas.js";
 import { syncToolStrip } from "../app/keymap.js";
-// ---------- province shapes: visual Straight Knife (Half A/B preview), 1-20px Pixel/Border brush, merge ----------
+// ---------- province shapes: visual Straight Knife (Half A/B preview), 1x1–20px Pixel/Border brush, merge ----------
+
+export function brushSizeLabel(r) {
+  const n = Number(r);
+  if (!Number.isFinite(n) || n <= 0) return "1×1 px";
+  if (n === 1) return "3×3 (+)";
+  const d = n * 2 + 1;
+  return `${d}×${d} (r=${n})`;
+}
 
 export function provLabel(id) {
   const i = pIndex(id);
@@ -101,9 +109,13 @@ export function drawStraightKnifeOverlay() {
     const pickA = (S.lineSide === h.sideAKey) || (S.lineSide === "smaller" && h.countA <= h.countB);
     const pickB = (S.lineSide === h.sideBKey) || (S.lineSide === "smaller" && h.countB < h.countA);
     ctx.fillStyle = pickA ? "rgba(37, 99, 235, 0.50)" : "rgba(37, 99, 235, 0.22)";
-    for (const [x, y, w] of h.stripsA) ctx.fillRect(x, y, w, 1);
+    ctx.beginPath();
+    for (const [x, y, w] of h.stripsA) ctx.rect(x, y, w, 1);
+    ctx.fill();
     ctx.fillStyle = pickB ? "rgba(245, 158, 11, 0.50)" : "rgba(245, 158, 11, 0.22)";
-    for (const [x, y, w] of h.stripsB) ctx.fillRect(x, y, w, 1);
+    ctx.beginPath();
+    for (const [x, y, w] of h.stripsB) ctx.rect(x, y, w, 1);
+    ctx.fill();
 
     // Floating pixel count labels on Half A and Half B
     ctx.save();
@@ -176,10 +188,10 @@ function cutHtml() {
 function paintHtml() {
   return `<div class="rt-row"><label><input type="radio" name="edPaintMode" value="new"${S.paintMode === "new" ? " checked" : ""}> Paint a new province inside</label></div>
     <div class="rt-row"><label><input type="radio" name="edPaintMode" value="grow"${S.paintMode === "grow" ? " checked" : ""}> Move a border (border brush: takes land from one neighbour)</label></div>
-    <div class="rt-row">Province <b class="grow">${S.paintProv ? esc(provLabel(S.paintProv)) : "none picked"}</b><button type="button" id="edPaintPick">Pick on map</button></div>
-    <div class="rt-row">Brush size <input aria-label="Brush size" type="range" id="edBrush" min="1" max="20" value="${S.brush}" class="grow"><span id="edBrushV">${S.brush}</span> px</div>
-    <div class="row"><button type="button" id="edPaint" class="${S.provTool === "paint" ? "main on" : "main"}"${S.paintProv ? "" : " disabled"}>${S.provTool === "paint" ? "Stop painting" : "Start painting"}</button></div>
-    <div class="sub">${S.provTool === "paint" ? "Painting: hold left mouse and drag. Space+Drag or Middle-Drag pans. Radius capped at 1–20 px." : (S.paintMode === "new" ? "A new province is painted strictly inside the picked province." : "Each stroke takes land from one neighbour without creating or deleting provinces.")}</div>`;
+    <div class="rt-row"><span class="sub">Province</span><b class="grow imp-fname" title="${esc(S.paintProv ? provLabel(S.paintProv) : "")}">${S.paintProv ? esc(provLabel(S.paintProv)) : "none picked"}</b><button type="button" id="edPaintPick" class="small">Pick on map</button></div>
+    <div class="rt-row">Brush size <input aria-label="Brush size" type="range" id="edBrush" min="0" max="20" step="1" value="${S.brush}" class="grow"><span id="edBrushV" class="slider-val">${brushSizeLabel(S.brush)}</span></div>
+    <div class="row"><button type="button" id="edPaint" class="${S.provTool === "paint" ? "main on" : "main"}"${S.paintProv || S.provTool === "paint" ? "" : " disabled"}>${S.provTool === "paint" ? "Stop painting" : "Start painting"}</button></div>
+    <div class="sub">${S.provTool === "paint" ? "Painting: hold left mouse and drag. Space+Drag or Middle-Drag pans. Minimum size is 1×1 px (up to 20 px radius)." : (S.paintMode === "new" ? "A new province is painted strictly inside the picked province." : "Each stroke takes land from one neighbour without creating or deleting provinces.")}</div>`;
 }
 
 function mergeProvHtml() {
@@ -206,13 +218,17 @@ export function provToolsWire(on) {
   });
   const side = $("edLineSide");
   if (side) side.onchange = () => { S.lineSide = side.value; draw(); };
-  on("edCut", () => editSend("op", { op: { op: "split_line", provinces: S.lineProvs, a: S.lineA, b: S.lineB, new_side: S.lineSide } }).then((j) => {
-    if (j) { S.lineA = S.lineB = S.lineHalves = null; S.lineProvs = []; syncToolStrip(); editPanel(); draw(); }
-  }));
-  for (const r of document.querySelectorAll("input[name=edPaintMode]")) r.onchange = () => { S.paintMode = r.value; };
+  on("edCut", () => { confirmKnifeCut(); });
+  for (const r of document.querySelectorAll("input[name=edPaintMode]")) r.onchange = () => { S.paintMode = r.value; editPanel(); };
   const b = $("edBrush");
-  if (b) b.oninput = () => { S.brush = Math.max(1, Math.min(20, +b.value || 2)); $("edBrushV").textContent = S.brush; draw(); };
-  on("edPaintPick", () => startPick("paintprov", "Click the province to paint " + (S.paintMode === "new" ? "inside" : "with") + ".", "edPaintPick"));
+  if (b) b.oninput = () => {
+    const raw = parseInt(b.value, 10);
+    S.brush = Number.isFinite(raw) ? Math.max(0, Math.min(20, raw)) : 2;
+    $("edBrushV").textContent = brushSizeLabel(S.brush);
+    updateBanner();
+    draw();
+  };
+  on("edPaintPick", () => { S.paintAutoArm = false; startPick("paintprov", "Click the province to paint " + (S.paintMode === "new" ? "inside" : "with") + ".", "edPaintPick"); });
   on("edPaint", () => {
     S.provTool = S.provTool === "paint" ? null : "paint";
     if (S.provTool) { S.selTool = null; S.brushMode = null; }
@@ -248,21 +264,41 @@ export function provToolsClick(h) {
     draw();
     return true;
   }
-  if (S.editPick === "paintprov") { S.editPick = null; S.paintProv = id; editPanel(); return true; }
+  if (S.editPick === "paintprov") {
+    S.editPick = null;
+    S.paintProv = id;
+    if (S.paintAutoArm) {
+      S.paintAutoArm = false;
+      S.provTool = "paint";
+      S.selTool = null;
+      S.brushMode = null;
+      if ($("mapwrap")) $("mapwrap").classList.add("painting");
+      syncToolStrip();
+    }
+    editPanel();
+    draw();
+    return true;
+  }
   if (S.editPick === "mergeinto") { S.editPick = null; S.mergeInto = id; editPanel(); return true; }
   return false;
 }
 
 export function sendPaint(points) {
-  if (!S.paintProv || points.length < 1) return;
+  if (!points || points.length < 1) return;
+  if (!S.paintProv) {
+    S.editMsg = "Pick a province to paint inside or with first (click 'Pick on map').";
+    editPanel();
+    return;
+  }
+  const radius = S.brush <= 0 ? 0.5 : Math.min(20, S.brush);
   const op = S.paintMode === "new"
-    ? { op: "paint", target: "new", inside: S.paintProv, points, radius: Math.min(20, S.brush) }
-    : { op: "paint", target: S.paintProv, points, radius: Math.min(20, S.brush), border: true };
+    ? { op: "paint", target: "new", inside: S.paintProv, points, radius }
+    : { op: "paint", target: S.paintProv, points, radius, border: true };
   editSend("op", { op }).then(() => draw());
 }
 
 export function confirmKnifeCut() {
-  if (!(S.editOn && S.lineA && S.lineB && S.lineProvs && S.lineProvs.length)) return false;
+  if (S.inFlight || !(S.editOn && S.lineA && S.lineB && S.lineProvs && S.lineProvs.length)) return false;
   editSend("op", { op: { op: "split_line", provinces: S.lineProvs, a: S.lineA, b: S.lineB, new_side: S.lineSide } }).then((j) => {
     if (j) { S.lineA = S.lineB = S.lineHalves = null; S.lineProvs = []; syncToolStrip(); editPanel(); draw(); }
   });
@@ -271,12 +307,13 @@ export function confirmKnifeCut() {
 
 export function setup() {
   registerBox({ id: "cut", tab: "provinces", order: 10, title: "Straight Knife (Cut with a line)", help: "Cut provinces in two along a straight line with live Half A/B preview.", guide: "g-provincespage", open: true, html: cutHtml, wire: provToolsWire });
-  registerBox({ id: "paint", tab: "provinces", order: 20, title: "Paint and border brush", help: "Paint a new province inside one, or move a border (1–20 px).", guide: "g-provincespage", open: true, html: paintHtml, wire: provToolsWire });
+  registerBox({ id: "paint", tab: "provinces", order: 20, title: "Paint and border brush", help: "Paint a new province inside one, or move a border (1×1 px to 20 px radius).", guide: "g-provincespage", open: true, html: paintHtml, wire: provToolsWire });
   registerBox({ id: "merge-provinces", tab: "provinces", order: 30, title: "Merge provinces", help: "Join the selected provinces into one you pick.", guide: "g-provincespage", empty: "Select the provinces to merge away first (click them), then pick the one they join.", html: mergeProvHtml, wire: provToolsWire });
 
   const forgetLine = () => { S.lineA = S.lineB = S.lineHover = S.lineHalves = null; S.lineProvs = []; syncToolStrip(); draw(); };
   registerPick(["lineA", "lineB"], provToolsClick, { offMap: true, cancel: forgetLine });
-  registerPick(["paintprov", "mergeinto"], provToolsClick);
+  registerPick("paintprov", provToolsClick, { cancel: () => { S.paintAutoArm = false; } });
+  registerPick("mergeinto", provToolsClick);
 
   onEvent("tool:knife", () => {
     S.lineA = S.lineB = S.lineHover = S.lineHalves = null;
@@ -300,7 +337,7 @@ export function setup() {
   registerBanner({
     order: 30, active: () => S.provTool === "paint", stop: "Stop painting",
     onStop: () => { S.provTool = null; S.paintStroke = null; $("mapwrap").classList.remove("painting"); syncToolStrip(); editPanel(); },
-    text: () => `Painting ${S.paintMode === "new" ? "a new province inside" : "with"} ${esc(S.paintProv || "")} (${S.brush} px): hold left mouse and drag. Space+Drag pans.`,
+    text: () => `${S.paintMode === "new" ? "Paint new province in" : "Border brush:"} ${esc(S.paintProv || "")} (${brushSizeLabel(S.brush)}) · drag to paint · Space+Drag pans`,
   });
 
   // Direct click on Half A or Half B shaded preview chooses which half becomes the new province

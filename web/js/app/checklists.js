@@ -48,6 +48,26 @@ const WORKFLOWS = [
       { text: "Review, Save & verify in-game with Cities.DrawDebugLines", match: () => false, jump: () => setWorkspace("review") },
     ],
   },
+  {
+    id: "import_png",
+    title: "Import External provinces.png",
+    steps: [
+      { text: "Optional: load a tracing guide in Layers → Reference overlay", match: () => !!(S.REF_OVERLAY && S.REF_OVERLAY.bitmap), jump: () => { setWorkspace("map"); setMapDomain("provinces"); } },
+      { text: "Open Provs → Import external provinces.png & preview your PNG", match: () => !!S.IMP, jump: () => { setWorkspace("map"); setMapDomain("provinces"); } },
+      { text: "Clean anti-aliasing fringes & import into change list", match: (w) => /import external/i.test(w), jump: () => { setWorkspace("map"); setMapDomain("provinces"); } },
+      { text: "Review diffs, validator & Save to mod", match: () => false, jump: () => setWorkspace("review") },
+    ],
+  },
+  {
+    id: "plan_roads",
+    title: "Plan Internal & Neighbour Railways",
+    steps: [
+      { text: "Double-click a state & open the Roads domain", match: () => !!(S.RD && !S.RD.error), jump: () => { setWorkspace("map"); setMapDomain("roads"); } },
+      { text: "Click Plan internal link or a neighbour's Plan button", match: () => !!S.RR, jump: () => { setWorkspace("map"); setMapDomain("roads"); } },
+      { text: "Curve handles, then click Add route (Enter) or press Enter", match: (w) => /road|railway/i.test(w), jump: () => { setWorkspace("map"); setMapDomain("roads"); } },
+      { text: "Review diffs & Save to mod", match: () => false, jump: () => setWorkspace("review") },
+    ],
+  },
 ];
 
 let activeWorkflow = "borders";
@@ -83,6 +103,14 @@ export function toggleChecklist(force) {
   const card = $("checkCard"), btn = $("railChecklist");
   if (!card) return;
   const open = force !== undefined ? !!force : card.hidden;
+  if (open) {
+    // Collapse Layers popover so bottom-left HUD never collides with top-left modes bar at 1280x720
+    const pop = $("layersPop"), lbtn = $("layersBtn");
+    if (pop && pop.style.display === "block") {
+      pop.style.display = "none";
+      if (lbtn) lbtn.setAttribute("aria-expanded", "false");
+    }
+  }
   card.hidden = !open;
   if (btn) {
     btn.classList.toggle("active", open);

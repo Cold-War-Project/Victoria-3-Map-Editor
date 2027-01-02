@@ -27,7 +27,7 @@ __all__ = ["Handler", "serve", "state"]
 open_project = routes.open_project
 
 
-MAX_BODY_BYTES = 16 * 1024 * 1024  # 16 MB request body cap
+MAX_BODY_BYTES = 32 * 1024 * 1024  # 32 MB request body cap (supports large provinces.png imports)
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -47,11 +47,24 @@ export function drawEditOverlay(shift = 0) {
   }
   if (S.paintStroke && S.paintStroke.length) {
     const u = unwrapPolyline(S.paintStroke, S.W);
-    ctx.strokeStyle = "rgba(255,210,74,0.55)"; ctx.fillStyle = "rgba(255,210,74,0.55)";
-    ctx.lineWidth = S.brush * 2; ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.beginPath(); ctx.moveTo(u[0][0] + 0.5, u[0][1] + 0.5);
-    for (const p of u) ctx.lineTo(p[0] + 0.5, p[1] + 0.5);
-    if (u.length === 1) ctx.lineTo(u[0][0] + 0.51, u[0][1] + 0.5);
-    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,210,74,0.55)"; ctx.fillStyle = "rgba(255,210,74,0.65)";
+    if ((S.brush ?? 2) <= 0) {
+      ctx.beginPath();
+      ctx.rect(Math.round(u[0][0]), Math.round(u[0][1]), 1, 1);
+      for (let k = 1; k < u.length; k++) {
+        const [x0, y0] = u[k - 1], [x1, y1] = u[k];
+        const steps = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+        for (let t = 1; t <= steps; t++) {
+          ctx.rect(Math.round(x0 + (x1 - x0) * t / steps), Math.round(y0 + (y1 - y0) * t / steps), 1, 1);
+        }
+      }
+      ctx.fill();
+    } else {
+      ctx.lineWidth = S.brush * 2; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(u[0][0] + 0.5, u[0][1] + 0.5);
+      for (const p of u) ctx.lineTo(p[0] + 0.5, p[1] + 0.5);
+      if (u.length === 1) ctx.lineTo(u[0][0] + 0.51, u[0][1] + 0.5);
+      ctx.stroke();
+    }
   }
 }

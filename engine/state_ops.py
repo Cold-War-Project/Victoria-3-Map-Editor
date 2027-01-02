@@ -967,7 +967,7 @@ class StateOps:
         pm = self.pm()
         H, W = pm.shape
         seas = {cint(x) for x in self._sea_set()} if hasattr(self, "_sea_set") else {cint(x) for x in self.p.seas}
-        if not seas:
+        if not seas or not self._has_pixels(cint(pid)):
             return set()
         ys, xs = self._where(pid)
         touched = set()

@@ -11,6 +11,7 @@ export function closeProjectBitmaps() {
   try { if (S.HILLSHADE && S.HILLSHADE.close) S.HILLSHADE.close(); } catch (e) {}
   try { if (S.SHORELINE && S.SHORELINE.close) S.SHORELINE.close(); } catch (e) {}
   try { if (S.rawBitmap && S.rawBitmap.close) S.rawBitmap.close(); } catch (e) {}
+  try { if (S.REF_OVERLAY && S.REF_OVERLAY.bitmap && S.REF_OVERLAY.bitmap.close) S.REF_OVERLAY.bitmap.close(); } catch (e) {}
 }
 
 export function resetProjectState() {
@@ -27,6 +28,8 @@ export function resetProjectState() {
   S.TERR = null;
   S.HILLSHADE = null;
   S.SHORELINE = null;
+  S.REF_OVERLAY = null;
+  S._needsFitView = false;
   S.TOWNS = null;
   S.peoDrafts = {};
   S.ADJ = null;

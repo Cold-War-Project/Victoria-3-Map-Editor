@@ -42,7 +42,7 @@ def _others(mod):
         for d in sorted(os.listdir(base)):
             if d.lower() != me and _first_word(d) == word and os.path.isdir(os.path.join(base, d)):
                 out.append(_mod_name(os.path.join(base, d)))
-    return out
+    return list(dict.fromkeys(out))
 
 
 class Card:

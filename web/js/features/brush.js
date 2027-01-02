@@ -246,10 +246,11 @@ export function drawBrushOverlay() {
     }
   }
 
-  // 2. Scale-accurate circular hover ring for all active brushes
+  // 2. Scale-accurate hover cursor for all active brushes
   if (!S.mouseMap) return;
   const [mx, my] = S.mouseMap;
   let radius = 0;
+  let isSinglePixel = false;
   let color = "#3b82f6";
   let showPixelGrid = false;
   if (S.brushMode === "state" || S.brushMode === "owner") {
@@ -259,13 +260,41 @@ export function drawBrushOverlay() {
     radius = S.tBrush || 6;
     color = "#22c55e";
   } else if (S.provTool === "paint") {
-    radius = S.brush || 2;
+    radius = S.brush ?? 2;
     color = "#f59e0b";
+    isSinglePixel = radius <= 0.5;
     showPixelGrid = view.scale >= 4;
   }
-  if (!radius) return;
+  if (!radius && !isSinglePixel) return;
 
   ctx.save();
+  if (isSinglePixel) {
+    // High-contrast 1x1 single-pixel outline (#0b1220 outer + #ffffff inner) plus 4-tick crosshair when zoomed out
+    ctx.strokeStyle = "#0b1220";
+    ctx.lineWidth = 2.8 / view.scale;
+    ctx.strokeRect(mx, my, 1, 1);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.35 / view.scale;
+    ctx.strokeRect(mx, my, 1, 1);
+    if (view.scale < 4) {
+      const cx = mx + 0.5, cy = my + 0.5;
+      const t0 = 3 / view.scale, t1 = 8 / view.scale;
+      ctx.beginPath();
+      ctx.moveTo(cx - t1, cy); ctx.lineTo(cx - t0, cy);
+      ctx.moveTo(cx + t0, cy); ctx.lineTo(cx + t1, cy);
+      ctx.moveTo(cx, cy - t1); ctx.lineTo(cx, cy - t0);
+      ctx.moveTo(cx, cy + t0); ctx.lineTo(cx, cy + t1);
+      ctx.strokeStyle = "#0b1220";
+      ctx.lineWidth = 2.8 / view.scale;
+      ctx.stroke();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.3 / view.scale;
+      ctx.stroke();
+    }
+    ctx.restore();
+    return;
+  }
+
   ctx.strokeStyle = "#0b1220";
   ctx.lineWidth = 3 / view.scale;
   ctx.beginPath();

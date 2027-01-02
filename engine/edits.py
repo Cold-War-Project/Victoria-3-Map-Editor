@@ -256,7 +256,7 @@ class Workspace(
 
     # ---------- replaying & checkpoints ----------
 
-    PIXEL_OPS = frozenset({"split_line", "paint", "merge_provinces", "subdivide", "tidy_slivers"})
+    PIXEL_OPS = frozenset({"split_line", "paint", "merge_provinces", "subdivide", "tidy_slivers", "import_provinces"})
 
     @classmethod
     def _is_pixel_op(cls, op):
@@ -317,6 +317,7 @@ class Workspace(
         self._bboxes = {k: list(v) for k, v in ckpt["_bboxes"].items()} if ckpt["_bboxes"] is not None else None
         self._op_dirty_list = [list(r) for r in ckpt.get("_op_dirty_list", [])]
         self._cur_op_dirty = None
+        self._ports_cache = None
         self._refs = {}
         self.p.vfs = pdx.VFS()
         self.p.seas = set(ckpt["seas"])
@@ -458,6 +459,7 @@ class Workspace(
         self._bboxes = None
         self._op_dirty_list = []
         self._cur_op_dirty = None
+        self._ports_cache = None
         self._painted = (
             set()
         )  # provinces the border brush changed (the checker looks for ones cut into pieces)
@@ -493,6 +495,8 @@ class Workspace(
         self.p.vfs = pdx.VFS(text_ov, bin_ov)
         if not light:
             self.p.reload_map()
+            if getattr(self, "pmap", None) is not None:
+                self.p.map_h, self.p.map_w = int(self.pmap.shape[0]), int(self.pmap.shape[1])
             self.p.reload_states()
             self.p.reload_terrain()
 
@@ -545,6 +549,26 @@ class Workspace(
                         state_only.add(v)
         for pid in getattr(self, "_painted", set()):
             direct_provs.add(pid)
+        if self.pmap_changed():
+            import numpy as np
+
+            cur_pm = self.pmap
+            base_pm = self._pm_base()
+            if cur_pm.shape == base_pm.shape:
+                diff = cur_pm != base_pm
+                changed_cols = set(np.unique(cur_pm[diff]).tolist()) | set(np.unique(base_pm[diff]).tolist())
+            else:
+                changed_cols = set(np.unique(cur_pm).tolist())
+            for col in changed_cols:
+                pid = pdx.cid(int(col))
+                st_now = cur_pstate.get(pid)
+                st_was = self.base_pstate.get(pid)
+                if st_now or st_was or pid in self.p.seas or pid in self.p.lakes:
+                    direct_provs.add(pid)
+                    if st_now:
+                        states.add(st_now)
+                    if st_was:
+                        states.add(st_was)
         provs = set(direct_provs)
         for sk in states:
             st = self.p.states.get(sk)

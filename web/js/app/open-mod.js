@@ -3,7 +3,7 @@ import { $, JSON_POST, esc } from "../core/dom.js";
 import { loadProject } from "../map/load.js";
 import { getJSON, postJSON } from "../core/api.js";
 import { closeWin, openWin, showMessage } from "./dialog.js";
-import { confirmLeaveDirty, updateTopBarEdits } from "./shell.js";
+import { confirmLeaveDirty, confirmOpenPlanner, updateTopBarEdits } from "./shell.js";
 // ---------- Merged Landing Screen, First-Run Game Folder Setup, Submod Layering & Async Safe Copy ----------
 
 let scJobId = null;
@@ -78,6 +78,7 @@ function selectedBaseMods(targetPath) {
 }
 
 export async function showOpen(canCancel) {
+  if (canCancel && !(await confirmOpenPlanner("open another mod"))) return null;
   if (canCancel && !(await confirmLeaveDirty("open another mod"))) return null;
   openWin("overlay");
   $("closeopen").hidden = !canCancel;

@@ -40,7 +40,7 @@ def _np():
 
 
 def _key(p):
-    parts = []
+    parts = [f"dim|{p.map_w}x{p.map_h}"]
     for rel in ("map_data/heightmap.png", "map_data/rivers.png", "map_data/heightmap.heightmap"):
         f = p.file(rel)
         parts.append(f"{f}|{os.path.getmtime(f) if f else 0}")

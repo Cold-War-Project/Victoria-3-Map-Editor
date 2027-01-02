@@ -43,6 +43,7 @@ def open_project(path, base_mods=None):
         state["land"] = None
         state["session_provinces"] = None
         state["pmap_patches"] = {}
+        state["pmap_png"] = None
         state["project"] = Project(path, state["game"], base_mods=base_mods or None)
     settings.put("last_mod", path)
     recents = [p for p in (settings.get("recents") or []) if os.path.normcase(p) != os.path.normcase(path)]
@@ -1236,6 +1237,7 @@ def edit(r):
     if action not in EDIT_ACTIONS:
         return 404, {"error": "unknown edit action"}
     before_sig = r.ws.pixel_sig()
+    before_dims = (p.map_w, p.map_h)
     before_dirty = [list(x) for x in getattr(r.ws, "_op_dirty_list", [])]
     try:
         result = _edit_action(r.ws, p, action, r.body)
@@ -1247,7 +1249,9 @@ def edit(r):
         # while `undo-save` restores an earlier provinces.png from backup.
         ws = state.get("ws")
         after_sig = ws.pixel_sig() if ws is not None else ""
-        if (action != "save" and after_sig != before_sig) or (
+        after_dims = (p.map_w, p.map_h)
+        dims_changed = after_dims != before_dims
+        if (action != "save" and (after_sig != before_sig or dims_changed)) or (
             action == "undo-save"
             and result
             and any("provinces.png" in f for f in result.get("files", []))
@@ -1257,7 +1261,9 @@ def edit(r):
             state["pmap_rev"] = new_rev
             patches = state.setdefault("pmap_patches", {})
             after_dirty = [list(x) for x in getattr(ws, "_op_dirty_list", [])] if ws is not None else []
-            if action == "op" and after_dirty:
+            if dims_changed or (action == "op" and (r.body.get("op") or {}).get("op") == "import_provinces"):
+                patches[new_rev] = None
+            elif action == "op" and after_dirty:
                 patches[new_rev] = list(after_dirty[-1])
             elif action == "undo" and before_dirty:
                 patches[new_rev] = list(before_dirty[-1])

@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-EDITOR_VERSION = "2.0.0"
+EDITOR_VERSION = "2.0.1"
 MAX_WEBP_TOTAL_BYTES = 5_000_000
 GUTTER = 46
 BADGE_R = 14
@@ -1203,14 +1203,16 @@ def render_manual_html(plates: dict[str, dict], vic3_ver: str) -> tuple[str, lis
             <tr><td><kbd>V</kbd> / <kbd>M</kbd> / <kbd>L</kbd></td><td>Select tool / Box select / Lasso select</td></tr>
             <tr><td><kbd>B</kbd> / <kbd>Shift</kbd>+<kbd>B</kbd> / <kbd>I</kbd> or <kbd>Alt</kbd>+Click</td><td>State Brush / Owner Brush / Eyedropper</td></tr>
             <tr><td><kbd>C</kbd></td><td>Straight Knife (cut province with a straight line)</td></tr>
-            <tr><td><kbd>[</kbd> / <kbd>]</kbd></td><td>Decrease / increase brush size (1–60 px province brush, 1–20 px pixel brush)</td></tr>
+            <tr><td><kbd>[</kbd> / <kbd>]</kbd></td><td>Decrease / increase brush size (1–60 px state/owner brush; <strong>1×1 px</strong> single pixel, 3×3 (+), up to 20 px radius pixel brush)</td></tr>
+            <tr><td><kbd>Enter</kbd></td><td>Confirm active Straight Knife cut, or add open Road / Canal route to the change list (when no button or text input is focused)</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Open <strong>3. Review &amp; Save</strong> (prompts first if an open Road or Canal draft has unsaved edits)</td></tr>
             <tr><td><kbd>1</kbd> / <kbd>2</kbd></td><td>Switch map mode to Owners / States</td></tr>
             <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Open the Command Palette (jump to any state, province, country, or command)</td></tr>
             <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Undo / Redo (operates on local spline draft while Roads/Canal planner is active)</td></tr>
             <tr><td><kbd>Esc</kbd></td><td>Cancel active pick/draw mode or close popovers</td></tr>
           </tbody>
         </table>
-        <p>Open {_btn("Layers")} at the bottom left of the Map workspace to blend <strong>Hillshade</strong> relief (0–100%), toggle <strong>Shoreline boundary</strong>, show <strong>Province IDs (at 6x+)</strong>, show <strong>Province borders (1x–1.5x)</strong>, or enable <strong>City footprints &amp; railways</strong> overlap rings.</p>
+        <p>Open {_btn("Layers")} at the bottom left of the Map workspace to blend <strong>Hillshade</strong> relief (0–100%), load a client-side <strong>Reference overlay (stretched to map)</strong> PNG/JPG/WebP tracing guide with live opacity beneath the borders, toggle <strong>Shoreline boundary</strong>, show <strong>Province IDs (at 6x+)</strong>, show <strong>Province borders (1x–1.5x)</strong>, or enable <strong>City footprints &amp; railways</strong> overlap rings.</p>
       </section>
     </article>
 
@@ -1263,10 +1265,22 @@ def render_manual_html(plates: dict[str, dict], vic3_ver: str) -> tuple[str, lis
         {_figure(plates.get("08-knife-hygiene"), "Provinces domain with Straight Knife, Pixel/Border Brush, and Archipelago-safe Map Hygiene.", "Provinces domain focused on a Brandenburg province with Straight Knife active")}
         {_steps_ol([
             "Click the <strong>Straight Knife</strong> (<kbd>C</kbd>) and click two points across a province to preview <strong>Half A</strong> and <strong>Half B</strong> (click either shaded half to switch sides), then press <kbd>Enter</kbd> or click <strong>Cut</strong>.",
-            "Use the <strong>Pixel / Border Brush</strong> (1–20 px) to sculpt province boundaries or paint a brand-new province inside an existing one; hub locators automatically follow their picture coordinates.",
+            "Use the <strong>Pixel / Border Brush</strong> (<strong>1×1 px</strong> single-pixel minimum, <code>3×3 (+)</code>, up to 20 px radius) to sculpt crisp single-pixel boundaries or paint a brand-new province inside an existing one; hub locators automatically follow their picture coordinates.",
             "Expand <strong>Straight Knife (Cut with a line)</strong> or <strong>Subdivide (More provinces)</strong> (live Voronoi preview) in the inspector to tune cut parameters and queue the edit.",
             "Run <strong>Map Hygiene &amp; Slivers</strong> to detect tiny slivers and disconnected fragments — the scanner is archipelago-safe and only proposes merging same-state, same-owner landlocked fragments."
         ], "08-knife-hygiene")}
+        <div class="anchor-sub" id="g-import-provinces">
+          <h4>Importing an External <code>provinces.png</code> &amp; Reference Image Overlays</h4>
+          <p>If you prefer painting province boundaries in Photoshop, GIMP, or Paint.NET, expand <strong>Import external provinces.png</strong> inside the <strong>Provs</strong> domain — or load a visual tracing guide in <strong>Layers → Reference overlay</strong>.</p>
+          <ol class="plain-steps">
+            <li>Click <strong>Choose PNG file…</strong> (up to 22 MB in-browser) or paste a local file path and click <strong>Preview path</strong> (supports larger local PNGs cleanly without browser base64 overhead).</li>
+            <li>Inspect the live preview card: changed pixel count, new and removed colours, hub pictures sitting on changed pixels, and whether dimensions match your current map.</li>
+            <li>If your image editor accidentally left smoothed edge fringes, tick <strong>Clean stray 1–3 px anti-aliasing fringes</strong> to merge those stray pixels into their neighbouring provinces and re-verify the cleaned preview live.</li>
+            <li>Keep <strong>Sync states, owners, terrain, and locators</strong> ticked (for same-size maps) to register new land provinces, drop vanished provinces, and repoint locators/straits/sea nodes in one undoable edit — or untick sync when replacing <code>map_data/provinces.png</code> with new map dimensions for a total conversion.</li>
+            <li>Click <strong>Import into change list</strong> (you can Undo/Redo the whole import cleanly, and review it in <strong>3. Review &amp; Save</strong> before anything writes to disk).</li>
+          </ol>
+          <p>Want to trace over an external reference map inside the editor without modifying <code>provinces.png</code>? Click <strong>Layers</strong> at the bottom left, click <strong>Load reference image…</strong>, and adjust <strong>Ref. opacity</strong> — the image stays strictly in your browser beneath crisp province/state borders.</p>
+        </div>
         <div class="anchor-sub" id="g-terrainpaint">
           <h4>Province Terrain Painting</h4>
           <p>Inside the <strong>Provs</strong> domain, open <strong>Terrain</strong> (or pick the <strong>Terrain Brush</strong>) to reassign gameplay terrain (plains, forest, mountains, desert, etc.) in <code>map_data/province_terrains.txt</code>. Gameplay terrain controls combat and movement speed without altering the 3D ground heightmap.</p>
@@ -1301,7 +1315,7 @@ def render_manual_html(plates: dict[str, dict], vic3_ver: str) -> tuple[str, lis
         {_steps_ol([
             "Switch to <strong>Terrain</strong> view to inspect elevation, rivers, and nearby towns along the isthmus.",
             "Open <strong>Straits and canals</strong>, click <strong>Pick From-Sea</strong> and <strong>Pick To-Sea</strong> on the two sea zones, choose <em>Canal</em>, and name the canal.",
-            f"Open <strong>Canal route and model</strong>: plan the path with forgiving spline handles (drag handles, double-click within 10px <code>+</code> to insert, right-click to delete, <kbd>Ctrl</kbd>+<kbd>Z</kbd> for local draft undo). Reuse a game canal model (Kiel, Suez, Panama) or configure {blender_link} to generate a custom mesh fitted to your route."
+            f"Open <strong>Canal route and model</strong>: plan the path with forgiving spline handles (drag handles, double-click within 10px <code>+</code> to insert, right-click to delete, <kbd>Ctrl</kbd>+<kbd>Z</kbd> for local draft undo), then click <strong>Add canal route (Enter)</strong> on the floating banner or press <kbd>Enter</kbd> to queue it. Reuse a game canal model (Kiel, Suez, Panama) or configure {blender_link} to generate a custom mesh fitted to your route."
         ], "10-canal-blender")}
         <div class="anchor-sub" id="g-straits">
           <h4>Natural Straits &amp; Land Crossings</h4>
@@ -1347,9 +1361,16 @@ def render_manual_html(plates: dict[str, dict], vic3_ver: str) -> tuple[str, lis
         {_figure(plates.get("13-roads-splines"), "Roads & Logistics domain over vanilla Brandenburg with Roads planner and Route Tester highlighted.", "Roads workspace over vanilla Brandenburg showing Roads and railways inspector and Route Tester button")}
         {_steps_ol([
             "Switch to the <strong>Roads</strong> domain and double-click a state to load its connected spline segments.",
-            "Open <strong>Roads and railways</strong> to drag handles smoothly, double-click within 10px (where the blue <code>+</code> badge appears) to insert a handle, right-click a handle to remove it, or press <kbd>Ctrl</kbd>+<kbd>Z</kbd> for local draft undo without losing your whole route.",
+            "Open <strong>Roads and railways</strong> to drag handles smoothly, double-click within 10px (where the blue <code>+</code> badge appears) to insert a handle, right-click a handle to remove it, or press <kbd>Ctrl</kbd>+<kbd>Z</kbd> for local draft undo. When finished, click <strong>Add route (Enter)</strong> on the floating map banner, click <strong>Add route to change list</strong> in the planner card, or press <kbd>Enter</kbd> (pressing <kbd>Ctrl</kbd>+<kbd>S</kbd> or leaving the tab while a modified draft is open prompts you so nothing is lost).",
             "Click the <strong>Route Tester</strong> (🧭) in the tool strip to test army march times or ship voyage times across your network."
         ], "13-roads-splines")}
+        <div class="anchor-sub" id="g-internal-roads">
+          <h4>Planning Internal Hub-to-Hub Roads &amp; Railways</h4>
+          <p>Inside <strong>Roads and railways</strong>, the <strong>Inside &lt;State&gt;</strong> section lists every existing road or railway connecting two hubs within the same state region (for example <em>town – mine</em> or <em>town – farm</em>). Click <strong>Plan</strong> beside any internal link to reshape or remove it, or click <strong>Plan internal link</strong> to connect any two hubs inside that state.</p>
+          <div class="callout-note">
+            <strong>Tip — Why moving a hub doesn't always move a nearby railway:</strong> In Victoria 3's <code>spline_network.splnet</code>, dragging a hub pin moves every road and railway actually anchored to that hub. If a railway still stays put underneath a moved hub, that hub has no spline anchor in the file — the track you see is another link passing right underneath its icon (for example, in vanilla Victoria 3, East Switzerland's farm hub has no anchor of its own; the line under it is East Switzerland's internal <em>town – mine</em> railway). Use <strong>Inside &lt;State&gt; → Plan</strong> to reshape that line or add a dedicated link to the hub.
+          </div>
+        </div>
         <div class="anchor-sub" id="g-land">
           <h4>Army Land Route Tester</h4>
           <p>Compare travel days between two land states across open ground, dirt roads, paved roads, and railways to check whether a new corridor or pass works as intended.</p>
@@ -1429,7 +1450,7 @@ def render_manual_html(plates: dict[str, dict], vic3_ver: str) -> tuple[str, lis
           <thead><tr><th>Edit / Feature</th><th>Victoria 3 Mod Files Written on Save</th></tr></thead>
           <tbody>
             <tr><td>State Brush / Move / Give / New / Merge / Remove State</td><td><code>map_data/state_regions/*.txt</code>, <code>common/history/states/*.txt</code>, <code>common/history/pops/*.txt</code>, <code>common/history/buildings/*.txt</code>, <code>localization/&lt;lang&gt;/*states*.yml</code></td></tr>
-            <tr><td>Straight Knife / Pixel Brush / Merge Provinces / Subdivide / Map Hygiene</td><td><code>map_data/provinces.png</code>, <code>map_data/default.map</code>, <code>map_data/province_terrains.txt</code>, <code>map_data/state_regions/*.txt</code>, <code>common/history/states/*.txt</code></td></tr>
+            <tr><td>Straight Knife / Pixel Brush / Import <code>provinces.png</code> / Merge Provinces / Subdivide / Map Hygiene</td><td><code>map_data/provinces.png</code>, <code>map_data/default.map</code>, <code>map_data/province_terrains.txt</code>, <code>map_data/state_regions/*.txt</code>, <code>common/history/states/*.txt</code>, <code>map_data/adjacencies.csv</code>, <code>common/travel_network/naval_network.txt</code></td></tr>
             <tr><td>Terrain Brush</td><td><code>map_data/province_terrains.txt</code></td></tr>
             <tr><td>Lake / Sea, Ports, Sea Lanes, Straits</td><td><code>map_data/default.map</code>, <code>map_data/state_regions/*.txt</code>, <code>map_data/adjacencies.csv</code>, <code>map_data/naval_network.txt</code>, <code>gfx/map/spline_network/spline_network.splnet</code></td></tr>
             <tr><td>Canal Route, Building &amp; Custom Mesh</td><td><code>map_data/adjacencies.csv</code>, <code>common/buildings/*.txt</code>, <code>gfx/map/map_object_data/*.txt</code>, <code>gfx/models/map_items/*.mesh</code> (when Blender builds a custom mesh)</td></tr>

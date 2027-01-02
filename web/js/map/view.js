@@ -1,5 +1,5 @@
 import { S } from "../core/store.js";
-import { emit } from "../core/bus.js";
+import { emit, onEvent } from "../core/bus.js";
 import { setDefaultTool, setPanRedraw, setupTools } from "../core/tools.js";
 import { $, esc, fmt } from "../core/dom.js";
 import { status } from "./load.js";
@@ -24,10 +24,13 @@ import { isNone } from "../core/mapdata.js";
 export function resize() {
   const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+  if (S._needsFitView && r.width > 0 && r.height > 0 && S.W && S.H) fitView();
   draw();
 }
 export function fitView() {
   const r = canvas.getBoundingClientRect();
+  if (!r.width || !r.height || !S.W || !S.H) { S._needsFitView = true; return; }
+  S._needsFitView = false;
   view.scale = Math.min(r.width / S.W, r.height / S.H);
   view.ox = (r.width - S.W * view.scale) / 2; view.oy = (r.height - S.H * view.scale) / 2;
 }
@@ -37,6 +40,8 @@ export function draw() {
   ctx.fillStyle = "#0d1117"; ctx.fillRect(0, 0, canvas.width, canvas.height);
   if (!S.modeCanvas) return;
   const cssW = canvas.width / dpr, cssH = canvas.height / dpr;
+  if (S._needsFitView && cssW > 0 && cssH > 0 && S.W && S.H) fitView();
+  if (!view.scale || !Number.isFinite(view.scale)) return;
   normalizeViewX(cssW);
   const shifts = visibleWorldShifts(cssW);
   ctx.imageSmoothingEnabled = view.scale < 1;
@@ -73,6 +78,28 @@ export function draw() {
     }
   }
 
+  // Layer 2b: Optional client-side external Reference Image Overlay (viewport-clipped, beneath crisp borders)
+  const refOp = S.layers ? Number(S.layers.refOverlayOpacity || 0) : 0;
+  if (S.REF_OVERLAY && S.REF_OVERLAY.bitmap && refOp > 0 && vh > 0 && S.W && S.H) {
+    const rw = S.REF_OVERLAY.w, rh = S.REF_OVERLAY.h;
+    const scaleX = rw / S.W, scaleY = rh / S.H;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, refOp));
+    for (const shift of shifts) {
+      const sx0 = Math.max(0, Math.floor(-view.ox / view.scale - shift));
+      const sx1 = Math.min(S.W, Math.ceil((cssW - view.ox) / view.scale - shift));
+      const sw = sx1 - sx0;
+      if (sw > 0) {
+        ctx.drawImage(
+          S.REF_OVERLAY.bitmap,
+          sx0 * scaleX, vy0 * scaleY, sw * scaleX, vh * scaleY,
+          sx0 + shift, vy0, sw, vh
+        );
+      }
+    }
+    ctx.restore();
+  }
+
   // Layer 3: 512x512 tiled crisp screen-space borders with 0.2x-16x LOD
   for (const shift of shifts) drawBorders(shift, cssW, cssH);
 
@@ -103,7 +130,7 @@ export function draw() {
   // Map-space overlays wrapped seamlessly across the east-west dateline
   if (S.mode === "terrain" && S.TERR) for (const shift of shifts) drawTowns(shift);
   if (S.CR && S.editOn) drawWrapped(cssW, () => drawCanalRoute());
-  if (S.RD && S.editOn && S.editView === "edit" && (S.editTab === "roads" || S.editTab === "state") && !S.RD.error) drawWrapped(cssW, () => drawRoads());
+  if (S.editOn && S.editView === "edit" && (S.RR || (S.RD && !S.RD.error && (S.editTab === "roads" || S.editTab === "state")))) drawWrapped(cssW, () => drawRoads());
   if (S.showStraits && S.ADJ) drawWrapped(cssW, () => drawStraits(dpr));
   if (S.routeOn) drawRoutes(shifts);
   drawWrapped(cssW, (shift) => drawEditOverlay(shift));
@@ -169,6 +196,14 @@ function wireLayersPopover() {
   if (!btn || !pop) return;
   btn.onclick = () => {
     const open = pop.style.display === "block";
+    if (!open) {
+      // Collapse bottom-left checklist so Layers popover never collides with top-left modes bar at 1280x720
+      const cc = $("checkCard"), cb = $("railChecklist");
+      if (cc && !cc.hidden) {
+        cc.hidden = true;
+        if (cb) { cb.classList.remove("active"); cb.setAttribute("aria-expanded", "false"); }
+      }
+    }
     pop.style.display = open ? "none" : "block";
     btn.setAttribute("aria-expanded", String(!open));
   };
@@ -194,6 +229,74 @@ function wireLayersPopover() {
   bindChk("layProvLabels", "provLabels");
   bindChk("layProvBorders", "forceProvBorders");
   bindChk("layCityFootprints", "cityFootprints", () => loadCityOverlay().then(() => { updateLayersBadge(); draw(); }).catch(() => {}));
+
+  // Client-side Reference Image Overlay (PNG/JPG/WebP tracing layer)
+  let refLoadGen = 0;
+  const refFile = $("layRefFile"), refPick = $("layRefPick"), refClear = $("layRefClear");
+  const refName = $("layRefName"), refOpRow = $("layRefOpRow"), refOp = $("layRefOpacity"), refOpVal = $("layRefOpacityVal");
+  const syncRefUI = () => {
+    const has = !!(S.REF_OVERLAY && S.REF_OVERLAY.bitmap);
+    if (refClear) refClear.hidden = !has;
+    if (refName) {
+      refName.hidden = !has;
+      const txt = has ? `${S.REF_OVERLAY.name} (${S.REF_OVERLAY.w}×${S.REF_OVERLAY.h})` : "";
+      refName.textContent = txt;
+      refName.title = txt;
+    }
+    if (refOpRow) refOpRow.hidden = !has;
+  };
+  if (refPick && refFile) refPick.onclick = () => refFile.click();
+  if (refFile) {
+    refFile.onchange = async () => {
+      const f = refFile.files && refFile.files[0];
+      if (!f) return;
+      const gen = ++refLoadGen;
+      try {
+        const bmp = await createImageBitmap(f);
+        if (gen !== refLoadGen) {
+          try { if (bmp && bmp.close) bmp.close(); } catch (e) {}
+          return;
+        }
+        try { if (S.REF_OVERLAY && S.REF_OVERLAY.bitmap && S.REF_OVERLAY.bitmap.close) S.REF_OVERLAY.bitmap.close(); } catch (e) {}
+        S.REF_OVERLAY = { bitmap: bmp, name: f.name, w: bmp.width, h: bmp.height };
+        if (!(S.layers.refOverlayOpacity > 0)) {
+          S.layers.refOverlayOpacity = 0.5;
+          if (refOp) refOp.value = "50";
+          if (refOpVal) refOpVal.textContent = "50%";
+        }
+        syncRefUI();
+        draw();
+      } catch (e) {
+        if (gen === refLoadGen) status(`<span class="problem">Could not decode reference image.</span>`);
+      } finally {
+        refFile.value = "";
+      }
+    };
+  }
+  if (refClear) {
+    refClear.onclick = () => {
+      refLoadGen++;
+      try { if (S.REF_OVERLAY && S.REF_OVERLAY.bitmap && S.REF_OVERLAY.bitmap.close) S.REF_OVERLAY.bitmap.close(); } catch (e) {}
+      S.REF_OVERLAY = null;
+      syncRefUI();
+      draw();
+    };
+  }
+  if (refOp) {
+    refOp.oninput = () => {
+      const v = Math.max(0, Math.min(100, +refOp.value || 0));
+      S.layers.refOverlayOpacity = v / 100;
+      if (refOpVal) refOpVal.textContent = `${v}%`;
+      draw();
+    };
+  }
+  onEvent("project:reset", () => {
+    refLoadGen++;
+    S.layers.refOverlayOpacity = 0.5;
+    if (refOp) refOp.value = "50";
+    if (refOpVal) refOpVal.textContent = "50%";
+    syncRefUI();
+  });
 }
 
 // what this part of the page does when the page starts
@@ -205,7 +308,9 @@ export function setup() {
     provLabels: false,
     forceProvBorders: false,
     cityFootprints: false,
+    refOverlayOpacity: 0.5,
   };
+  S.REF_OVERLAY = null;
   wireLayersPopover();
   canvas.addEventListener("wheel", (ev) => {
     ev.preventDefault();

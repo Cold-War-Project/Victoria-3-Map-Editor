@@ -59,10 +59,10 @@ export function canalHtml() {
       <button type="button" class="small" id="edCrUndo"${canUndo ? "" : " disabled"}>Draft Undo</button>
       <button type="button" class="small" id="edCrRedo"${canRedo ? "" : " disabled"}>Draft Redo</button>
     </div>
-    <div class="sub"><b>Drag</b> handles · <b>Double-click</b> within 10px (+) to add · <b>Right-click</b> handle to remove.</div>
+    <div class="sub"><b>Drag</b> handles · <b>Double-click</b> within 10px (+) to add · <b>Right-click</b> handle to remove · <b>Enter</b> to add route.</div>
     <div class="rt-row">Model <select aria-label="Model" class="keep-order grow" id="edCrModel">${[["kiel", "Game Kiel canal model"], ["suez", "Game Suez canal model"], ["panama", "Game Panama canal model"], ["blender", bStat.ready ? "Build custom mesh along route (Blender)" : "Build custom mesh (configure Blender in Settings first)"]].map(([v, l]) => `<option value="${v}"${S.CR.model === v ? " selected" : ""}${v === "blender" && !bStat.ready ? " disabled" : ""}>${l}</option>`).join("")}</select></div>
     ${S.CR.model === "blender" ? `<div class="rt-row">Channel width <input aria-label="Channel width" type="number" id="edCrWidth" min="0.4" max="3" step="0.1" value="${S.CR.width}" style="width:70px"> · lock gates <input aria-label="Lock gates" type="number" id="edCrGates" min="0" max="20" value="${S.CR.gates}" style="width:60px"></div>` : `<div class="sub">Game models keep their own shape; Blender builds a custom mesh fitted along your route.</div>`}
-    <div class="row"><button type="button" id="edCrUse" class="main">Add route to change list</button>${S.CROUTES[S.CR.key] ? `<button type="button" id="edCrDrop" class="danger">Remove the route and model…</button>` : ""}<button type="button" id="edCrClose">Close</button></div>`;
+    <div class="row"><button type="button" id="edCrUse" class="main"${S.CR.points.length >= 2 && !S.inFlight ? "" : " disabled"}>Add route to change list</button>${S.CROUTES[S.CR.key] ? `<button type="button" id="edCrDrop" class="danger">Remove the route and model…</button>` : ""}<button type="button" id="edCrClose">Close</button></div>`;
   return h;
 }
 
@@ -76,6 +76,17 @@ export async function loadCanalRoutes() {
   S.BLENDER = bs.ready ? bs.blender : null;
 }
 
+export async function commitCanalPlan() {
+  if (S.inFlight || !S.CR || !S.CR.points || S.CR.points.length < 2) return false;
+  if ($("edCrModel")) S.CR.model = $("edCrModel").value;
+  if ($("edCrWidth")) { S.CR.width = +$("edCrWidth").value || 1; S.CR.gates = +$("edCrGates").value || 0; }
+  const op = { op: "canal_model", key: S.CR.key, points: S.CR.points, model: S.CR.model };
+  if (S.CR.model === "blender") { op.width = S.CR.width; op.gates = S.CR.gates; status('<span class="busy">Blender is building the model…</span>'); }
+  const j = await editSend("op", { op });
+  if (j) { closeCanal(); S.CROUTES = null; editPanel(); draw(); return true; }
+  return false;
+}
+
 export function canalWire(on) {
   on("edCrBlenderCfg", () => openSettings());
   const keep = () => {
@@ -87,17 +98,14 @@ export function canalWire(on) {
   const sel = $("edCrKey"); if (sel) sel.onchange = () => openCanal(sel.value, false);
   for (const [id, k] of [["edCrHill", "hill"], ["edCrPull", "pull"]]) { const el = $(id); if (el) el.oninput = () => { S.CR[k] = +el.value; el.nextElementSibling.textContent = el.value; }; }
   on("edCrSuggest", () => suggestCanal());
-  on("edCrSimplify", () => { pushCanalUndo(); S.CR.points = rdpSimplify(S.CR.points, 3.5); canalInfo(); editPanel(); draw(); });
+  on("edCrSimplify", () => { pushCanalUndo(); S.CR.points = rdpSimplify(S.CR.points, 3.5); S.CR.dirty = true; canalInfo(); editPanel(); draw(); });
   on("edCrUndo", () => { if (S.splineUndo) S.splineUndo("canal"); });
   on("edCrRedo", () => { if (S.splineRedo) S.splineRedo("canal"); });
-  const m = $("edCrModel"); if (m) m.onchange = () => { keep(); editPanel(); };
+  const m = $("edCrModel"); if (m) m.onchange = () => { keep(); S.CR.dirty = true; editPanel(); };
+  if ($("edCrWidth")) $("edCrWidth").oninput = () => { keep(); S.CR.dirty = true; };
+  if ($("edCrGates")) $("edCrGates").oninput = () => { keep(); S.CR.dirty = true; };
   on("edCrClose", () => { closeCanal(); editPanel(); draw(); });
-  on("edCrUse", () => {
-    keep();
-    const op = { op: "canal_model", key: S.CR.key, points: S.CR.points, model: S.CR.model };
-    if (S.CR.model === "blender") { op.width = S.CR.width; op.gates = S.CR.gates; status('<span class="busy">Blender is building the model…</span>'); }
-    editSend("op", { op }).then((j) => { if (j) { S.CR.dirty = false; S.CROUTES = null; editPanel(); } });
-  });
+  on("edCrUse", () => { commitCanalPlan(); });
   on("edCrDrop", async () => {
     if (!(await askFirst({ title: `Remove the route and model of ${S.CR.key}?`, text: "The planned route and the canal model placed along it are taken out of the mod. The canal itself (the strait) stays.", undo: "can", ok: "Remove them", danger: true }))) return;
     editSend("op", { op: { op: "canal_model_remove", key: S.CR.key } }).then((j) => { if (j) { closeCanal(); S.CROUTES = null; editPanel(); draw(); } });
@@ -106,17 +114,18 @@ export function canalWire(on) {
 
 export async function openCanal(key, fresh) {
   const c = canalList().find((x) => x.key === key); if (!c) return;
+  S.RR = null;
   const saved = S.CROUTES[key];
   S.CR = {
     key, points: [], hill: 1, pull: 3,
     model: saved ? saved.model : (S.BLENDER ? "blender" : "kiel"),
     width: (saved && saved.width) || 1, gates: (saved && saved.gates) || 6,
-    info: null, undoStack: [], redoStack: [], hoverInsert: null,
+    info: null, undoStack: [], redoStack: [], hoverInsert: null, dirty: false,
   };
   if (S.mode !== "terrain") { S.crModeBefore = S.mode; setMode("terrain"); }
   if (!S.TERR) await loadTerrain();
   if (saved && !fresh) { S.CR.points = saved.points.map((p) => p.slice()); canalInfo(); }
-  else if (c.adj && c.adj.p1 && c.adj.p2) { S.CR.a = c.adj.p1; S.CR.b = c.adj.p2; await suggestCanal(); }
+  else if (c.adj && c.adj.p1 && c.adj.p2) { S.CR.a = c.adj.p1; S.CR.b = c.adj.p2; await suggestCanal(); if (S.CR && S.CR.points.length >= 2) S.CR.dirty = true; }
   else if (saved) { S.CR.points = saved.points.map((p) => p.slice()); canalInfo(); }
   canalZoom(); editPanel(); draw();
 }
@@ -137,7 +146,7 @@ export async function suggestCanal() {
   const j = await r.json();
   if (!r.ok) { S.editMsg = j.error; editPanel(); status(`<span class="problem">${esc(j.error)}</span>`); return; }
   if (S.CR.points.length) pushCanalUndo();
-  S.CR.points = j.points; canalInfo(); editPanel(); draw();
+  S.CR.points = j.points; S.CR.dirty = true; canalInfo(); editPanel(); draw();
   status(`<span>Suggested route: ${fmt(Math.round(j.length))} map units, highest ground ${fmt(j.high)}.</span>`);
 }
 
@@ -211,9 +220,16 @@ export function setup() {
     html: canalHtml, wire: canalWire });
   onEvent("edit:refresh", () => { S.CROUTES = null; });
   S.CR = null; S.crDrag = null; S.CROUTES = null; S.BLENDER = null; S.BLENDER_STATUS = null; S.crModeBefore = null;
+  S.commitCanalPlan = commitCanalPlan;
+  S.closeCanalPlan = closeCanal;
   registerBanner({
-    order: 50, active: () => !!S.CR, stop: "Close the planner", onStop: () => { closeCanal(); editPanel(); draw(); },
-    text: () => `Canal planner${S.crModeBefore ? " (Terrain view)" : ""}: drag handles, double-click within 10px (+) to add, right-click handle to remove, Ctrl+Z draft undo.`,
+    order: 50,
+    active: () => !!S.CR,
+    action: "Add route (Enter)",
+    onAction: () => { commitCanalPlan(); },
+    stop: "Close the planner",
+    onStop: () => { closeCanal(); editPanel(); draw(); },
+    text: () => `Canal planner${S.crModeBefore ? " (Terrain view)" : ""}: drag handles · dbl-click (+) add · right-click remove`,
   });
 
   canvas.addEventListener("mousemove", (ev) => {
@@ -234,9 +250,14 @@ export function setup() {
     down(ev) {
       if (!(S.CR && S.editOn && ev.button === 0)) return false;
       const k = canalHandleAt(ev);
-      if (k < 0) return false;
-      pushCanalUndo();
-      S.crDrag = k; return true;
+      if (k >= 0) {
+        pushCanalUndo();
+        S.crDrag = k; return true;
+      }
+      // Consume clicks landing directly on the active canal spline so dblclick insertion never triggers map selection
+      const [mx, my] = mapPoint(ev);
+      if (closestSegmentHit(S.CR.points, wrapX(mx, S.W), my, 10)) return true;
+      return false;
     },
     move(ev) {
       if (S.crDrag === null) return false;

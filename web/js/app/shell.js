@@ -222,11 +222,51 @@ export async function confirmLeaveDirty(reason = "switch workspaces") {
   return false;
 }
 
+export async function confirmOpenPlanner(reason = "switch workspaces") {
+  const dirtyRoad = !!(S.RR && S.RR.dirty);
+  const dirtyCanal = !!(S.CR && S.CR.dirty);
+  if (!dirtyRoad && !dirtyCanal) {
+    // Clean (unmodified) planner closes quietly without pestering
+    if (S.RR) { S.RR = null; editPanel(); draw(); }
+    else if (S.CR && S.closeCanalPlan) { S.closeCanalPlan(); editPanel(); draw(); }
+    return true;
+  }
+  const isRoad = dirtyRoad;
+  const choice = await askChoice({
+    title: isRoad ? "Route planner is still open" : "Canal planner is still open",
+    html: `<p>Your planned ${isRoad ? "road/railway" : "canal"} route hasn't been added to the change list yet. What would you like to do before you ${esc(reason)}?</p>`,
+    buttons: [
+      { id: "dlgStay", label: "Stay" },
+      { id: "dlgDiscard", label: "Discard draft", cls: "danger" },
+      { id: "dlgAdd", label: "Add route to change list", cls: "main" },
+    ],
+    focus: "dlgAdd",
+  });
+  if (choice === "dlgAdd") {
+    const ok = isRoad ? (S.commitRoadPlan && await S.commitRoadPlan()) : (S.commitCanalPlan && await S.commitCanalPlan());
+    return !!ok;
+  }
+  if (choice === "dlgDiscard") {
+    if (isRoad) S.RR = null;
+    else if (S.closeCanalPlan) S.closeCanalPlan();
+    editPanel();
+    draw();
+    return true;
+  }
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  return false;
+}
+
 export async function setWorkspace(ws, opts = {}) {
   if (!["map", "data", "review"].includes(ws)) return false;
   if (S.workspace === ws && !opts.force) return true;
+  const targetLabel = ws === "map" ? "1. Map" : ws === "data" ? "2. Data" : "3. Review & Save";
+  if (S.workspace === "map" && ws !== "map" && !opts.skipDirtyCheck) {
+    const ok = await confirmOpenPlanner(`open ${targetLabel}`);
+    if (!ok) return false;
+  }
   if (S.workspace === "data" && ws !== "data" && !opts.skipDirtyCheck) {
-    const ok = await confirmLeaveDirty(`open ${ws === "map" ? "1. Map" : "3. Review & Save"}`);
+    const ok = await confirmLeaveDirty(`open ${targetLabel}`);
     if (!ok) return false;
   }
   S.workspace = ws;

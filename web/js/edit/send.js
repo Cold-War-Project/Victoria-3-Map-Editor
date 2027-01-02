@@ -7,6 +7,9 @@ import { rebuildProvLookup } from "../core/mapdata.js";
 import { patchModeProvinces, patchModeRects, render } from "../map/draw.js";
 import { initBorders, invalidateBorderProvinces, invalidateBorderRects } from "../map/borders.js";
 import { scheduleLabelAnchors } from "../map/labels.js";
+import { rebuildSelection } from "../map/selection.js";
+import { draw, fitView } from "../map/view.js";
+import { loadTowns } from "../view/terrain.js";
 import { editLabel } from "./edit.js";
 import { editPanel } from "./panel.js";
 import { showMessage } from "../app/dialog.js";
@@ -107,15 +110,22 @@ async function _runOneEditSend(action, body, opts = {}) {
       }
       emit("provinces:changed", Object.assign({}, j, { patch: pmapPatched, full: fullPmapReload }));
     }
-    // Release S.inFlight BEFORE emitting edit:refresh so listeners (e.g. review.js) render settled button states
-    release();
-    emit("edit:refresh", j);
-    if (fullPmapReload || (pmapPatched && pmapPatched.rects.length) || changedProvs.length || namesChanged) {
-      scheduleLabelAnchors();
-    }
-    editLabel();
-    updateTopBarEdits();
+    // Update map canvas & borders BEFORE emitting edit:refresh so Workspace 2/3 mini-maps read fresh dimensions
     if (fullPmapReload) {
+      const dimsChanged = !S.modeCanvas || S.modeCanvas.width !== S.W || S.modeCanvas.height !== S.H;
+      if (dimsChanged) {
+        S.modeCanvas = new OffscreenCanvas(S.W, S.H);
+        try { if (S.HILLSHADE && S.HILLSHADE.close) S.HILLSHADE.close(); } catch (e) {}
+        try { if (S.SHORELINE && S.SHORELINE.close) S.SHORELINE.close(); } catch (e) {}
+        try { if (S.TERR && S.TERR.bitmap && S.TERR.bitmap.close) S.TERR.bitmap.close(); } catch (e) {}
+        S.HILLSHADE = null;
+        S.SHORELINE = null;
+        S.TERR = null;
+        S.TOWNS = null;
+        loadTowns().then(() => { if (S.W) draw(); }).catch(() => {});
+        fitView();
+      }
+      rebuildSelection();
       initBorders();
       render();
     } else {
@@ -132,6 +142,14 @@ async function _runOneEditSend(action, body, opts = {}) {
         patchModeProvinces([]);
       }
     }
+    // Release S.inFlight BEFORE emitting edit:refresh so listeners (e.g. review.js) render settled states
+    release();
+    emit("edit:refresh", j);
+    if (fullPmapReload || (pmapPatched && pmapPatched.rects.length) || changedProvs.length || namesChanged) {
+      scheduleLabelAnchors();
+    }
+    editLabel();
+    updateTopBarEdits();
     if (opts.onSuccess) {
       opts.onSuccess(j);
       status(`<span>${S.ES.edits.length} pending edit(s).</span>`);

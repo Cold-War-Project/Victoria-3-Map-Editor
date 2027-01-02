@@ -115,6 +115,15 @@
               <label class="lay-chk"><input type="checkbox" id="layProvLabels"> Province IDs (at 6x+)</label>
               <label class="lay-chk"><input type="checkbox" id="layProvBorders"> Province borders (1x–1.5x)</label>
               <label class="lay-chk"><input type="checkbox" id="layCityFootprints"> City footprints &amp; railways <span id="layerOverlapBadge"></span></label>
+              <hr class="lay-sep">
+              <div class="sub"><b>Reference overlay</b> (stretched to map)</div>
+              <input type="file" id="layRefFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Choose reference overlay image">
+              <div class="row">
+                <button type="button" id="layRefPick" class="small">Load reference image…</button>
+                <button type="button" id="layRefClear" class="small" hidden>Clear</button>
+              </div>
+              <div id="layRefName" class="sub lay-ref-name" hidden></div>
+              <label class="lay-row" id="layRefOpRow" hidden>Ref. opacity <input type="range" id="layRefOpacity" aria-label="Reference overlay opacity" min="0" max="100" step="5" value="50"><span id="layRefOpacityVal">50%</span></label>
             </div>
             <button type="button" id="layersBtn" aria-expanded="false" aria-controls="layersPop">Layers</button>
           </div>
@@ -286,6 +295,7 @@
           <tr><td><kbd class="kbd">[</kbd> / <kbd class="kbd">]</kbd></td><td>Decrease / Increase brush radius</td></tr>
           <tr><td><kbd class="kbd">1</kbd> / <kbd class="kbd">2</kbd></td><td>Switch map mode to Owners / States</td></tr>
           <tr><td><kbd class="kbd">Ctrl+Z</kbd> / <kbd class="kbd">Ctrl+Y</kbd></td><td>Undo / Redo (local draft undo when Spline Planner is open)</td></tr>
+          <tr><td><kbd class="kbd">Enter</kbd></td><td>Confirm active Straight Knife cut or add open Road / Canal planner route</td></tr>
           <tr><td><kbd class="kbd">Ctrl+S</kbd></td><td>Open 3. Review &amp; Save workspace</td></tr>
           <tr><td><kbd class="kbd">Ctrl+K</kbd> or <kbd class="kbd">/</kbd></td><td>Open Search &amp; Command Palette</td></tr>
           <tr><td><kbd class="kbd">Esc</kbd></td><td>Unwind one step: dialog → active tool/pick → selection</td></tr>

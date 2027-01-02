@@ -17,7 +17,14 @@ FIXTURES = _DATA["fixtures"]
 FIXTURE_BY_OP = {f["op"]: f for f in FIXTURES}
 
 # Ops added in v2 (tested in their own dedicated test suites)
-V2_NEW_OPS = {"city_scale", "city_type_growth", "merge_many", "naval_splines_density", "sea_lanes_rebuild"}
+V2_NEW_OPS = {
+    "city_scale",
+    "city_type_growth",
+    "import_provinces",
+    "merge_many",
+    "naval_splines_density",
+    "sea_lanes_rebuild",
+}
 
 
 def test_every_registered_op_has_fixture():

@@ -226,7 +226,10 @@ export function setup() {
   $("modes").addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b || !b.dataset.mode) return;
     S.mode = b.dataset.mode;
-    for (const x of $("modes").querySelectorAll("[data-mode]")) x.classList.toggle("on", x === b);
+    for (const x of $("modes").querySelectorAll("[data-mode]")) {
+      x.classList.toggle("on", x === b);
+      x.setAttribute("aria-pressed", String(x === b));
+    }
     $("lensSel").value = ""; $("lensSel").classList.remove("on");
     status('<span class="busy">Drawing…</span>');
     setTimeout(() => { render(); status(`<span><b>${esc(S.D.name)}</b></span><span>${b.textContent} map</span>`); }, 10);
@@ -241,7 +244,10 @@ export function setup() {
     S.lensId = id;
     S.lensOpt = def.options ? (def.options.includes(S.lensOpt) ? S.lensOpt : def.options[0]) : null;
     S.mode = "lens";
-    for (const x of $("modes").querySelectorAll("[data-mode]")) x.classList.remove("on");
+    for (const x of $("modes").querySelectorAll("[data-mode]")) {
+      x.classList.remove("on");
+      x.setAttribute("aria-pressed", "false");
+    }
     $("lensSel").classList.add("on");
     if (id === "seazones" && !S.showStraits) toggleStraits();
     render();
