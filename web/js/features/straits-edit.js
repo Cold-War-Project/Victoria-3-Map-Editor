@@ -37,12 +37,12 @@ export function nearestLand(x, y, notId, maxR) {
   }
   return null;
 }
-// walk from a point along a direction until land; [id, [x, y]] or null
-export function landAlong(x, y, ux, uy, maxD) {
+// walk from a point along a direction until land (optionally skipping notId); [id, [x, y]] or null
+export function landAlong(x, y, ux, uy, maxD, notId) {
   for (let d = 1; d <= (maxD || 260); d++) {
     const xx = Math.round(x + ux * d), yy = Math.round(y + uy * d); if (yy < 0 || yy >= S.H) return null;
     const i = S.pidx[yy * S.W + ((xx % S.W) + S.W) % S.W];
-    if (!isNone(i) && S.D.ptype[i] === 0 && S.D.pstate[i] >= 0) return [S.D.provinces[i], [xx, yy]];
+    if (!isNone(i) && S.D.ptype[i] === 0 && S.D.pstate[i] >= 0 && S.D.provinces[i] !== notId) return [S.D.provinces[i], [xx, yy]];
   }
   return null;
 }
@@ -56,14 +56,16 @@ export function straitSuggest(a, b, kind) {
 export function landSuggest(start, stop, kind) {
   let l1 = null, l2 = null;
   if (kind === "natural") {
-    // a strait: the shore on each side of the crossing, from its middle
+    // a strait: the shore on each side of the crossing, from its middle (distinct land provinces)
     const mx = (start[0] + stop[0]) / 2, my = (start[1] + stop[1]) / 2;
     let ux = stop[0] - start[0], uy = stop[1] - start[1]; const n = Math.hypot(ux, uy) || 1; ux /= n; uy /= n;
-    l1 = landAlong(mx, my, -uy, ux); l2 = landAlong(mx, my, uy, -ux);
+    l1 = landAlong(mx, my, -uy, ux);
+    l2 = landAlong(mx, my, uy, -ux, undefined, l1 && l1[0]);
   }
-  // a canal (or a strait with no shore found): the land at each end
+  // a canal (or a strait with no distinct shore found): distinct land provinces near each end
   if (!l1) l1 = nearestLand(start[0], start[1]);
-  if (!l2) l2 = nearestLand(stop[0], stop[1], l1 && l1[0]);
+  if (!l2 || (l1 && l2[0] === l1[0])) l2 = nearestLand(stop[0], stop[1], l1 && l1[0]);
+  if (!l2 && l1) l2 = nearestLand(start[0], start[1], l1[0]);
   return { land: [l1 ? l1[0] : null, l2 ? l2[0] : null], landAt: [l1 ? l1[1] : null, l2 ? l2[1] : null] };
 }
 export function straitHtml() {
@@ -86,9 +88,15 @@ export function straitHtml() {
     const missingLand = [];
     if (!S.STR.land[0]) missingLand.push("Land 1");
     if (!S.STR.land[1]) missingLand.push("Land 2");
+    const sameLand = Boolean(S.STR.land[0] && S.STR.land[1] && S.STR.land[0] === S.STR.land[1]);
     if (missingLand.length) {
       h += `<div class="issue warning" id="edStLandWarn">Missing ${esc(missingLand.join(" and "))}: click <b>Pick on map</b> beside ${esc(missingLand.join(" / "))} below before creating this crossing.</div>`;
+    } else if (sameLand) {
+      h += `<div class="issue warning" id="edStLandWarn">Land 1 and Land 2 cannot be the same province: click <b>Pick on map</b> beside Land 2 to choose a different land province.</div>`;
     }
+    const disAttr = missingLand.length
+      ? ` disabled title="Pick ${esc(missingLand.join(" and "))} first"`
+      : (sameLand ? ` disabled title="Land 1 and Land 2 must be two different land provinces"` : "");
     h += `<div class="rt-row"><label><input type="radio" name="edStKind" value="canal"${S.STR.kind === "canal" ? " checked" : ""}> Canal (man-made; opens when its building is built)</label></div>
       <div class="rt-row"><label><input type="radio" name="edStKind" value="natural"${S.STR.kind === "natural" ? " checked" : ""}> Natural strait (always open)</label></div>
       <div class="rt-row">Name <input aria-label="Name" type="text" id="edStName" placeholder="e.g. Welland Canal" class="grow" value="${esc(S.STR.name || "")}"></div>
@@ -98,7 +106,7 @@ export function straitHtml() {
       <div class="rt-row">Land 2 <b class="grow">${S.STR.land[1] ? esc(provLabel(S.STR.land[1])) : '<span class="err">none found</span>'}</b><button type="button" id="edStL1">Pick on map</button></div>
       <div class="rt-row"><label><input type="checkbox" id="edStFull"${S.STR.full ? " checked" : ""}> Blockading needs both sides</label></div>
       <div class="sub">The start and end are the closest points of the two seas (blue dots). Land 1 and 2 (pink) are ${S.STR.kind === "natural" ? "the shores on each side of the strait" : "the land at each end of the canal"}; whoever controls them controls the crossing.</div>
-      <div class="row"><button type="button" id="edStMake" class="main"${missingLand.length ? ` disabled title="Pick ${esc(missingLand.join(" and "))} first"` : ""}>Make the ${S.STR.kind === "natural" ? "strait" : "canal"}</button><button type="button" id="edStClear">Clear</button></div>`;
+      <div class="row"><button type="button" id="edStMake" class="main"${disAttr}>Make the ${S.STR.kind === "natural" ? "strait" : "canal"}</button><button type="button" id="edStClear">Clear</button></div>`;
   }
   const named = (S.ADJ || []).filter((x) => x.strait);
   if (named.length) h += `<div class="rt-row">Remove <select aria-label="The strait or canal to remove" id="edStDel" class="grow">${named.map((x) => `<option value="${esc(x.strait.key)}">${esc(straitName(x))} (${esc(x.strait.key)}${x.in_game ? ", the game's" : ""})</option>`).join("")}</select><button type="button" id="edStDelB" class="danger">Remove…</button></div>`;

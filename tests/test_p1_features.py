@@ -3,9 +3,11 @@
 import os
 
 import numpy as np
+import pytest
 from PIL import Image
 
 from engine import edits, lenses, project, routes, splnet, terrain, webapp
+from engine.errors import EditError
 from engine.pdx import cid, cint
 from engine.registry import Request
 
@@ -152,3 +154,42 @@ def test_merge_many_and_preview_unresolved_ref_warning(mini_sandbox):
     p2 = project.Project(mini_sandbox["mod"], mini_sandbox["game"])
     assert "REGION_BETA" not in p2.states
     assert "x440000" in p2.states["STATE_ALPHA"]["provinces"]
+
+
+def test_strait_rejects_duplicate_land_endpoints(mini_sandbox):
+    p = project.Project(mini_sandbox["mod"], mini_sandbox["game"])
+    ws = edits.Workspace(p)
+    seas = sorted(p.seas)
+    if len(seas) < 2:
+        lake = sorted(p.lakes)[0]
+        ws.apply({"op": "water", "provinces": [lake], "to": "sea", "new": {"key": "STATE_LAKE_TWO", "name": "Lake Two"}})
+        seas = sorted(p.seas)
+    s1, s2 = seas[0], seas[1]
+    land_provs = sorted(pid for pid in p.province_state if pid not in p.seas and pid not in p.lakes)
+    l1, l2 = land_provs[0], land_provs[1]
+    with pytest.raises(EditError, match="two different land provinces"):
+        ws.apply(
+            {
+                "op": "strait",
+                "from": s1,
+                "to": s2,
+                "kind": "natural",
+                "name": "Narrow Channel",
+                "start": [10, 10],
+                "stop": [20, 10],
+                "land": [l1, l1],
+            }
+        )
+    # Distinct land endpoints succeed
+    ws.apply(
+        {
+            "op": "strait",
+            "from": s1,
+            "to": s2,
+            "kind": "natural",
+            "name": "Narrow Channel",
+            "start": [10, 10],
+            "stop": [20, 10],
+            "land": [l1, l2],
+        }
+    )

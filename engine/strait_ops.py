@@ -125,6 +125,11 @@ class StraitOps:
         land = [prov_id(x) for x in (op.get("land") or []) if x]
         if len(land) != 2:
             raise EditError("Pick the land on each side (two land provinces).")
+        if land[0] == land[1]:
+            raise EditError(
+                "Land 1 and Land 2 must be two different land provinces "
+                "(Victoria 3 requires distinct land endpoints on straits and canals)."
+            )
         for x in land:
             if x in self.p.seas or x in self.p.lakes or x not in self.pstate:
                 raise EditError(f"{x} isn't land in a state.")
